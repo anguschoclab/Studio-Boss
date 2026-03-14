@@ -1,6 +1,7 @@
 import { GameState, ArchetypeKey, RivalStudio } from '../types';
 import { ARCHETYPES } from '../data/archetypes';
 import { generateStudioName, generateMotto } from '../generators/names';
+import { generateFamilies, generateTalentPool } from '../generators/talent';
 import { pick, randRange } from '../utils';
 
 export function initializeGame(studioName: string, archetype: ArchetypeKey): GameState {
@@ -26,6 +27,9 @@ export function initializeGame(studioName: string, archetype: ArchetypeKey): Gam
     };
   });
 
+  const families = generateFamilies(5);
+  const talentPool = generateTalentPool(50, families);
+
   return {
     studio: { name: studioName, archetype, prestige: arch.startingPrestige },
     projects: [],
@@ -41,5 +45,9 @@ export function initializeGame(studioName: string, archetype: ArchetypeKey): Gam
     week: 1,
     cash: arch.startingCash,
     financeHistory: [{ week: 1, cash: arch.startingCash, revenue: 0, costs: 0 }],
+    families,
+    talentPool,
+    contracts: [],
+    awards: [],
   };
 }
