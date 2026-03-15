@@ -1,6 +1,7 @@
 import { GameState, ArchetypeKey, RivalStudio, Buyer } from '../types';
 import { ARCHETYPES } from '../data/archetypes';
 import { generateStudioName, generateMotto } from '../generators/names';
+import { generateFamilies, generateTalentPool } from '../generators/talent';
 import { pick, randRange } from '../utils';
 
 export function initializeGame(studioName: string, archetype: ArchetypeKey): GameState {
@@ -26,13 +27,8 @@ export function initializeGame(studioName: string, archetype: ArchetypeKey): Gam
     };
   });
 
-  const initialBuyers: Buyer[] = [
-    { id: 'b-net-1', name: 'Globe Broadcasting', archetype: 'network', currentMandate: { type: 'broad_appeal', activeUntilWeek: 24 } },
-    { id: 'b-net-2', name: 'National Television', archetype: 'network', currentMandate: { type: 'comedy', activeUntilWeek: 16 } },
-    { id: 'b-str-1', name: 'ViewMax', archetype: 'streamer', currentMandate: { type: 'sci-fi', activeUntilWeek: 32 } },
-    { id: 'b-str-2', name: 'StreamFlix', archetype: 'streamer', currentMandate: { type: 'drama', activeUntilWeek: 20 } },
-    { id: 'b-pre-1', name: 'Premium TV', archetype: 'premium', currentMandate: { type: 'prestige', activeUntilWeek: 48 } },
-  ];
+  const families = generateFamilies(5);
+  const talentPool = generateTalentPool(50, families);
 
   return {
     studio: { name: studioName, archetype, prestige: arch.startingPrestige },
@@ -49,8 +45,9 @@ export function initializeGame(studioName: string, archetype: ArchetypeKey): Gam
     week: 1,
     cash: arch.startingCash,
     financeHistory: [{ week: 1, cash: arch.startingCash, revenue: 0, costs: 0 }],
-    buyers: initialBuyers,
+    families,
+    talentPool,
     contracts: [],
-    talentPool: [],
+    awards: [],
   };
 }
