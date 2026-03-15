@@ -74,20 +74,16 @@ export function runAwardsCeremony(state: GameState, currentWeek: number, year: n
     body: AwardBody,
     category: AwardCategory,
     evaluator: (p: Project) => number,
-    formatFilter: 'film' | 'tv' | 'unscripted' | 'both' = 'both'
+    formatFilter: 'film' | 'tv' | 'both' = 'both'
   ) => {
-        // Filter and score candidates in a single pass
-    const scored = eligibleProjects.reduce((acc, p) => {
-      if (formatFilter === 'both' || p.format === formatFilter) {
-        acc.push({
-          project: p,
-          score: evaluator(p) * (1 + (p.awardsProfile?.campaignStrength || 0) / 100)
-        });
-      }
-      return acc;
-    }, [] as { project: Project, score: number }[]).sort((a, b) => b.score - a.score);
+    const candidates = eligibleProjects.filter(p => formatFilter === 'both' || p.format === formatFilter);
+    if (candidates.length === 0) return;
 
-    if (scored.length === 0) return;
+    // Score all candidates
+    const scored = candidates.map(p => ({
+      project: p,
+      score: evaluator(p) * (1 + (p.awardsProfile?.campaignStrength || 0) / 100) // Campaign boosts score
+    })).sort((a, b) => b.score - a.score);
 
     // Top scorer wins, next few nominated (simplified logic)
     const winner = scored[0];
@@ -142,10 +138,6 @@ export function runAwardsCeremony(state: GameState, currentWeek: number, year: n
     evaluateAward('Primetime Emmys', 'Best Series', p =>
       (p.awardsProfile?.criticScore || 0) + (p.awardsProfile?.culturalHeat || 0) + (p.awardsProfile?.industryNarrativeScore || 0) * 0.5,
       'tv'
-    );
-    evaluateAward('Primetime Emmys', 'Best Documentary', p =>
-      (p.awardsProfile?.criticScore || 0) * 1.5 + (p.awardsProfile?.industryNarrativeScore || 0),
-      'unscripted'
     );
   }
 
