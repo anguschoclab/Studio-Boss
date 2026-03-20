@@ -154,37 +154,62 @@ export function runAwardsCeremony(state: GameState, currentWeek: number, year: n
     return { newAwards, prestigeChange, projectUpdates };
   }
 
-  // Find eligible projects (released within the last 52 weeks relative to the ceremony)
-  const eligibleProjects = state.projects.filter(
-    p => (p.status === 'released' || p.status === 'archived') &&
-         p.releaseWeek !== null &&
-         p.releaseWeek > currentWeek - 52 &&
-         p.awardsProfile !== undefined
-  );
-
-  if (eligibleProjects.length === 0) {
+  // ⚡ Bolt: Pre-filter configs so we don't process projects if no matching body exists
+  const configsThisWeek = AWARD_CONFIGS.filter(config => bodiesThisWeek.includes(config.body));
+  if (configsThisWeek.length === 0) {
     return { newAwards, prestigeChange, projectUpdates };
   }
 
-  // Helper to evaluate a specific award
-  const evaluateAward = (config: AwardConfig) => {
-    const candidates = eligibleProjects.filter(p => config.format === 'both' || p.format === config.format);
-    if (candidates.length === 0) return;
+  // ⚡ Bolt: Find eligible projects (released within the last 52 weeks relative to the ceremony)
+  // Replaced multiple filter passes with a single `reduce` pass to separate film vs tv candidates O(n).
+  const { eligibleFilm, eligibleTv } = state.projects.reduce(
+    (acc, p) => {
+      if ((p.status === 'released' || p.status === 'archived') &&
+          p.releaseWeek !== null &&
+          p.releaseWeek > currentWeek - 52 &&
+          p.awardsProfile !== undefined) {
+        if (p.format === 'film') acc.eligibleFilm.push(p);
+        else if (p.format === 'tv') acc.eligibleTv.push(p);
+      }
+      return acc;
+    },
+    { eligibleFilm: [] as Project[], eligibleTv: [] as Project[] }
+  );
 
-    // Score all candidates
-    const scored = candidates.map(p => ({
-      project: p,
-      score: config.evaluator(p) * (1 + (p.awardsProfile?.campaignStrength || 0) / 100) // Campaign boosts score
-    })).sort((a, b) => b.score - a.score);
+  if (eligibleFilm.length === 0 && eligibleTv.length === 0) {
+    return { newAwards, prestigeChange, projectUpdates };
+  }
 
-    // Top scorer wins, next few nominated (simplified logic)
-    const winner = scored[0];
+  // Evaluate all configs for bodies present this week
+  for (let i = 0; i < configsThisWeek.length; i++) {
+    const config = configsThisWeek[i];
+
+    // Select candidates directly from our pre-filtered arrays to avoid .filter() overhead
+    let candidates: Project[];
+    if (config.format === 'film') candidates = eligibleFilm;
+    else if (config.format === 'tv') candidates = eligibleTv;
+    else candidates = eligibleFilm.concat(eligibleTv);
+
+    if (candidates.length === 0) continue;
+
+    let bestProject = candidates[0];
+    let bestScore = -1;
+
+    // ⚡ Bolt: Find best score using a single loop to avoid .map() object allocation and .sort() O(n log n) overhead
+    for (let j = 0; j < candidates.length; j++) {
+      const p = candidates[j];
+      const score = config.evaluator(p) * (1 + (p.awardsProfile?.campaignStrength || 0) / 100);
+      if (score > bestScore) {
+        bestScore = score;
+        bestProject = p;
+      }
+    }
 
     // Threshold to actually win (don't give out awards if the year was terrible)
-    if (winner.score > 150) {
+    if (bestScore > 150) {
       newAwards.push({
         id: `award-${crypto.randomUUID()}`,
-        projectId: winner.project.id,
+        projectId: bestProject.id,
         name: config.category,
         category: config.category,
         body: config.body,
@@ -192,11 +217,11 @@ export function runAwardsCeremony(state: GameState, currentWeek: number, year: n
         year
       });
       prestigeChange += 10;
-      projectUpdates.push(`🏆 "${winner.project.title}" won ${config.category} at the ${config.body}!`);
-    } else if (winner.score > 100) {
+      projectUpdates.push(`🏆 "${bestProject.title}" won ${config.category} at the ${config.body}!`);
+    } else if (bestScore > 100) {
        newAwards.push({
         id: `award-${crypto.randomUUID()}`,
-        projectId: winner.project.id,
+        projectId: bestProject.id,
         name: config.category,
         category: config.category,
         body: config.body,
@@ -204,14 +229,7 @@ export function runAwardsCeremony(state: GameState, currentWeek: number, year: n
         year
       });
       prestigeChange += 2;
-      projectUpdates.push(`⭐ "${winner.project.title}" was nominated for ${config.category} at the ${config.body}.`);
-    }
-  };
-
-  // Evaluate all configs for bodies present this week
-  for (const config of AWARD_CONFIGS) {
-    if (bodiesThisWeek.includes(config.body)) {
-      evaluateAward(config);
+      projectUpdates.push(`⭐ "${bestProject.title}" was nominated for ${config.category} at the ${config.body}.`);
     }
   }
 
