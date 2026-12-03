@@ -93,7 +93,7 @@ export function handleMarketingPhase(
                 talentId: director.id,
                 severity: 70,
                 weeksRemaining: 8,
-                description: `Renowned director ${director.name} has publically disowned the studio's "sanitized" cut of "${p.title}", claiming their creative vision was compromised for commercial gain.`,
+                description: `Renowned director ${director.name} has publicly disowned the studio's "sanitized" cut of "${p.title}", claiming their creative vision was compromised for commercial gain.`,
                 isPublic: true,
                 weekDiscovered: 0,
               },
