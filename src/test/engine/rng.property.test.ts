@@ -106,21 +106,32 @@ describe("RandomGenerator properties", () => {
     );
   });
 
-  it("uuid is formatted and unique within a stream", () => {
+  it("uuid is canonical 8-4-4-4-12 hex, unique within a stream", () => {
     fc.assert(
       fc.property(seedArb, (seed) => {
         const rng = new RandomGenerator(seed);
         const ids = new Set<string>();
         for (let i = 0; i < 30; i++) {
           const id = rng.uuid("prj");
-          // Structural contract: 5 lowercase-hex segments, prefixed. NOTE: the
-          // last segment is 8 chars, not the canonical UUID 12 — part() caps at
-          // 8 hex chars so .slice(0, 12) is unreachable. Cosmetic only (ids are
-          // opaque); fixing it must not change the 5-draw consumption pattern.
-          expect(id).toMatch(/^prj-[0-9a-f]+(-[0-9a-f]+){4}$/);
+          expect(id).toMatch(/^prj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
           expect(ids.has(id)).toBe(false);
           ids.add(id);
         }
+      }),
+      { numRuns: NUM_RUNS },
+    );
+  });
+
+  it("uuid consumes exactly 5 draws — replay-critical stream contract", () => {
+    fc.assert(
+      fc.property(seedArb, (seed) => {
+        const withUuid = new RandomGenerator(seed);
+        withUuid.uuid();
+        const manual = new RandomGenerator(seed);
+        for (let i = 0; i < 5; i++) manual.next();
+        expect(withUuid.getState()).toBe(manual.getState());
+        // And the streams continue identically afterward:
+        expect(stream(withUuid, 5)).toEqual(stream(manual, 5));
       }),
       { numRuns: NUM_RUNS },
     );
