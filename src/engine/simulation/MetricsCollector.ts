@@ -258,7 +258,7 @@ Top TV Genre ROI: ${last.tvGenreROI?.genre} (${last.tvGenreROI?.roi.toFixed(2)}x
 A-List Count: ${last.averageA_ListCount}
 Avg TV Rating (18-49): ${last.avgNielsenKeyDemo.toFixed(2)}
 Cut Variety: Theatrical (${last.cutCounts["theatrical"]}), DirCut (${last.cutCounts["directors_cut"]}), Sanitized (${last.cutCounts["sanitized"]})
-Total Bailout Cash (Artifical): ${format(last.totalBailoutCash)}
+Total Bailout Cash (Artificial): ${format(last.totalBailoutCash)}
 ------------------------------------------
     `;
   }

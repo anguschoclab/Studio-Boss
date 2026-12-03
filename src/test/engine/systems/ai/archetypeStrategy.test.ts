@@ -23,7 +23,7 @@ const mockMarket: MarketState = {
 
 describe("AI Archetype Strategy (AgentBrain)", () => {
   describe("evaluatePackageOffer", () => {
-    it("offeres a package deal when motivation is THE_PACKAGER", () => {
+    it("offers a package deal when motivation is THE_PACKAGER", () => {
       const rng = mockRandomSeed("seed");
       const agency = createMockAgency({ currentMotivation: "THE_PACKAGER" });
       const lead = createMockTalent({ id: "lead", prestige: 50, agencyId: agency.id });

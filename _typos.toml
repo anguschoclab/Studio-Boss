@@ -1,0 +1,21 @@
+# typos-cli configuration — Studio-Boss
+# Triaged 2026-12-03. Two real typos fixed in the same pass (player-facing
+# "publically" in MarketingHandler, "offeres" in a test description).
+
+[files]
+extend-exclude = [
+  "docs/archive/**",   # frozen history — verbatim artifacts
+]
+
+[default.extend-words]
+# --- Industry/domain acronyms ---
+AVOD = "AVOD"        # Advertising Video On Demand — industry term
+# --- Deliberate abbreviations ---
+fo = "fo"            # franchiseOriginal culture-axis locals
+FO = "FO"
+opps = "opps"        # opponents/opportunities arrays in tests
+Opps = "Opps"
+Consol = "Consol"    # consolidated abbrev. in sim scripts
+mis = "mis"          # hyphenated prefix usage
+lookin = "lookin"    # deliberate tabloid dialect ("lookin' totally exhausted")
+ND = "ND"            # NDA acronym fragment
