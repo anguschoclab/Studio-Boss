@@ -55,7 +55,15 @@ export class RandomGenerator {
       Math.floor(this.next() * 0xffffffff)
         .toString(16)
         .padStart(8, "0");
-    const id = `${part()}-${part().slice(0, 4)}-${part().slice(0, 4)}-${part().slice(0, 4)}-${part().slice(0, 12)}`;
+    const p1 = part();
+    const p2 = part();
+    const p3 = part();
+    const p4 = part();
+    const p5 = part();
+    // Canonical shape needs 32 hex chars; p2's otherwise-discarded tail supplies
+    // the final segment's extra 4, so no additional RNG draws are consumed and
+    // the stream position after uuid() is unchanged.
+    const id = `${p1}-${p2.slice(0, 4)}-${p3.slice(0, 4)}-${p4.slice(0, 4)}-${p5}${p2.slice(4)}`;
     return prefix ? `${prefix}-${id}` : id;
   }
 
