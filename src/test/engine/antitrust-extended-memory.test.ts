@@ -3,7 +3,7 @@ import { tickAntitrust, isAcquirerBlockedByAntitrust } from "@/engine/systems/in
 import type { AntitrustEvent } from "@/engine/systems/industry/Antitrust";
 import type { StateImpact } from "@/engine/types";
 import { defaultSimMemory } from "@/engine/core/simMemory";
-import { createMockGameState, createMockRival } from "./generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 import * as utils from "@/engine/utils";
 
 function makeRivalDict(count: number, cash: number): Record<string, any> {

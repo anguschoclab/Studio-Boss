@@ -1,10 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { StudioAutomation } from "@/engine/simulation/StudioAutomation";
-import {
-  createMockGameState,
-  createMockRival,
-  createMockProject,
-} from "@/test/utils/mockFactories";
+import { createMockGameState, createMockRival, createMockProject } from "@/test/factories";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { GameState, RivalStudio } from "@/engine/types";
 

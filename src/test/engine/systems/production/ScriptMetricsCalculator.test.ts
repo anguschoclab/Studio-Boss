@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ScriptMetricsCalculator } from "@/engine/systems/production/ScriptMetricsCalculator";
-import { createMockProject } from "@/test/utils/mockFactories";
+import { createMockProject } from "@/test/factories";
 import { ScriptedProject, ScriptEvent, ScriptMetrics } from "@/engine/types";
 
 describe("ScriptMetricsCalculator", () => {

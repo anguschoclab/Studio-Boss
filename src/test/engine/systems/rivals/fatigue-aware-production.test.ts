@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createMockGameState, createMockRival } from "../../generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 import { buildFatigueAwareGenreWeights } from "@/engine/systems/rivals/rivalProduction";
 import type { RivalStudio, Franchise, IPAsset, Project, GameState } from "@/engine/types";
 

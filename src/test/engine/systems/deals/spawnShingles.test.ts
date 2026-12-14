@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { tickShingleSystem } from "@/engine/systems/deals/ShingleSystem";
 import type { RandomGenerator } from "@/engine/utils/rng";
 import type { StateImpact } from "@/engine/types";
-import { createMockGameState, createMockRival } from "../../generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 
 // Forced RNG — deterministic values under every spawn gate, pick() returns the
 // first eligible pool member so assertions pin pool membership + ordering.

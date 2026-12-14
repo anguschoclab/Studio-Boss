@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { selectAwardsEligibleProjects, selectAwardsOddsById } from "@/store/selectors";
-import { createMockGameState } from "../mockFactory";
+import { createMockGameState } from "@/test/factories";
 import type { Project, AwardsProfile } from "@/engine/types";
 
 const mockAwardsProfile: AwardsProfile = {

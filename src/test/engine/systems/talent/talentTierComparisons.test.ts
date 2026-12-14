@@ -12,7 +12,7 @@ import {
   createMockTalent,
   createMockProject,
   createMockContract,
-} from "../../generators/mockFactory";
+} from "@/test/factories";
 
 const baseEntities = {
   projects: {},

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { RandomGenerator } from "@/engine/utils/rng";
-import { createMockGameState, createMockRival } from "../../generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 import { tickRivalAwardsCampaigns } from "@/engine/systems/ai/RivalAwardsCampaigner";
 import type { RivalStudio, Project, GameState, StateImpact } from "@/engine/types";
 

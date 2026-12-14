@@ -7,7 +7,7 @@ import {
 import { tickFinance } from "../../../engine/systems/finance/financeTick";
 import { Project, StateImpact } from "../../../engine/types";
 import { RandomGenerator } from "../../../engine/utils/rng";
-import { createMockGameState } from "../../mockFactory";
+import { createMockGameState } from "@/test/factories";
 
 const mockProjectDev: import("../../../engine/types").Project = {
   id: "proj-1",

@@ -9,11 +9,7 @@ import {
 import { RandomGenerator } from "../../../engine/utils/rng";
 import { TalentRelationship } from "../../../engine/types/relationship.types";
 import { Clique } from "../../../engine/types/clique.types";
-import {
-  createMockGameState,
-  createMockTalent,
-  createMockContract,
-} from "../generators/mockFactory";
+import { createMockGameState, createMockTalent, createMockContract } from "@/test/factories";
 
 function makeRng(seed = 999): RandomGenerator {
   return new RandomGenerator(seed);

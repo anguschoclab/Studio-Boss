@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useGameStore } from "@/store/gameStore";
-import { createMockGameState, createMockProject } from "../utils/mockFactories";
+import { createMockGameState, createMockProject } from "@/test/factories";
 import { type ProjectId } from "@/engine/types/shared.types";
 
 /**

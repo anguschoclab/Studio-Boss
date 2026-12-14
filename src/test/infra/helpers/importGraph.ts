@@ -29,7 +29,13 @@ const CODE_FILE = /\.[cm]?[jt]sx?$/;
 const ASSET_FILE = /\.(css|scss|png|jpg|jpeg|gif|svg|ico|webp|woff2?|ttf|otf)$/i;
 
 export function trackedFiles(root: string): string[] {
-  return execSync("git ls-files", { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+  return execSync("git ls-files --cached --others --exclude-standard", {
+    cwd: root,
+    encoding: "utf8",
+  })
+    .split("\n")
+    .filter(Boolean)
+    .filter((file) => fs.existsSync(path.join(root, file)));
 }
 
 export function buildImportGraph(root: string): ImportGraphResult {

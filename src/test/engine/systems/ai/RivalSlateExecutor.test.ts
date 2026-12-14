@@ -4,11 +4,7 @@ import { RivalPlan } from "@/engine/systems/ai/rival/plan.types";
 import { RivalRevenueCalculator } from "@/engine/systems/rivals/RivalRevenueCalculator";
 import { applyImpacts } from "@/engine/core/impactReducer";
 import { RandomGenerator } from "@/engine/utils/rng";
-import {
-  createMockGameState,
-  createMockRival,
-  createMockProject,
-} from "../../generators/mockFactory";
+import { createMockGameState, createMockRival, createMockProject } from "@/test/factories";
 import type { Project } from "@/engine/types";
 
 function emptyPlan(rivalId: string, week: number): RivalPlan {

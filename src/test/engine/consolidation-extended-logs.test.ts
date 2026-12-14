@@ -4,7 +4,7 @@ import type { ConsolidationEvent } from "@/engine/systems/industry/Consolidation
 import { RegulatorSystem } from "@/engine/systems/industry/RegulatorSystem";
 import type { StateImpact } from "@/engine/types";
 import { defaultSimMemory } from "@/engine/core/simMemory";
-import { createMockGameState, createMockRival } from "./generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 import * as utils from "@/engine/utils";
 
 function findConsolidationLogImpact(impacts: StateImpact[]): ConsolidationEvent[] | undefined {

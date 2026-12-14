@@ -4,11 +4,7 @@ import {
   cycleFromHeat,
   stanceFor,
 } from "@/engine/systems/ai/WorldAssessment";
-import {
-  createMockGameState,
-  createMockRival,
-  createMockProject,
-} from "../../generators/mockFactory";
+import { createMockGameState, createMockRival, createMockProject } from "@/test/factories";
 
 describe("WorldAssessment — shared AI blackboard", () => {
   it("is a pure function of state (no RNG, deterministic)", () => {
@@ -19,7 +15,7 @@ describe("WorldAssessment — shared AI blackboard", () => {
   });
 
   it("censuses rival-owned active projects from canonical entities, not rival.projects", () => {
-    const rival = createMockRival({ id: "riv-1", projects: {} });
+    const rival = createMockRival({ id: "riv-1", cash: 50_000_000, projects: {} });
     const state = createMockGameState({ week: 10 });
     state.entities.rivals = { "riv-1": rival };
     state.entities.projects = {
@@ -35,8 +31,8 @@ describe("WorldAssessment — shared AI blackboard", () => {
 
     const world = buildWorldAssessment(state);
     expect(world.studioStandings["riv-1"].activeProjects).toBe(2);
-    // runway = cash / weekly burn; cash 50M, burn 1M → 50 weeks
-    expect(world.studioStandings["riv-1"].runwayWeeks).toBe(50);
+    // runway = cash / weekly burn; cash 50M, burn 1.25M → 40 weeks
+    expect(world.studioStandings["riv-1"].runwayWeeks).toBe(40);
   });
 
   it("marks negative-cash rivals distressed", () => {

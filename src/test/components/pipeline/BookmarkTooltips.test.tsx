@@ -27,7 +27,7 @@ import { useGameStore } from "@/store/gameStore";
 import { useUIStore } from "@/store/uiStore";
 import { ProjectCard } from "@/components/pipeline/ProjectCard";
 import { TalentCard } from "@/components/talent/TalentCard";
-import { createMockProject, createMockTalent } from "@/test/utils/mockFactories";
+import { createMockProject, createMockTalent } from "@/test/factories";
 
 describe("Bookmark Tooltips", () => {
   beforeEach(() => {

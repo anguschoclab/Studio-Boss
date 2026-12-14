@@ -7,7 +7,7 @@ import {
 import { applyImpacts } from "@/engine/core/impactReducer";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { countKeys } from "@/engine/utils";
-import { createMockGameState, createMockRival } from "../../generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 import type { StateImpact, SeriesProject, Project } from "@/engine/types";
 
 describe("AI Motivation Engine (Target C1)", () => {

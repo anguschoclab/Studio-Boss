@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { GameState } from "@/engine/types";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { tickMarketing } from "@/engine/systems/marketing/MarketingSystem";
-import { createMockProject } from "@/test/utils/mockFactories";
+import { createMockProject } from "@/test/factories";
 
 /**
  * Helpers to build a minimal deterministic GameState for marketing tests.

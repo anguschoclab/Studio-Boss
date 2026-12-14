@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { advanceRumors } from "../../../engine/systems/rumors";
 import { Rumor, Talent } from "../../../engine/types";
-import { createMockGameState } from "../../utils/mockFactories";
+import { createMockGameState } from "@/test/factories";
 
 import * as utils from "../../../engine/utils";
 import { secureRandom } from "../../../engine/utils";

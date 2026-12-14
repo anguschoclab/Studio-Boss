@@ -18,7 +18,7 @@ import {
   ProjectType,
   ProjectFormat,
 } from "@/engine/types";
-import { defaultSimMemory } from "@/engine/core/simMemory";
+import { CURRENT_SAVE_VERSION, defaultSimMemory } from "@/engine/core/simMemory";
 
 export const createMockTalent = (overrides: Partial<Talent> = {}): Talent =>
   ({
@@ -45,9 +45,9 @@ export const createMockTalent = (overrides: Partial<Talent> = {}): Talent =>
   }) as unknown as Talent;
 
 export const createMockProject = (overrides: Partial<Project> = {}): Project => {
-  const id = overrides.id || "mock-project";
-  const type = overrides.type || "FILM";
-  const title = overrides.title || "Mock Project";
+  const id = overrides.id ?? "mock-project";
+  const type = overrides.type ?? "FILM";
+  const title = overrides.title ?? "Mock Project";
 
   const commonAwardsProfile: AwardsProfile = {
     criticScore: 0,
@@ -70,28 +70,28 @@ export const createMockProject = (overrides: Partial<Project> = {}): Project => 
     title,
     type: type as ProjectType,
     format: "film" as ProjectFormat,
-    genre: overrides.genre || "Drama",
-    budgetTier: overrides.budgetTier || "mid",
-    budget: overrides.budget || 10000000,
-    weeklyCost: overrides.weeklyCost || 250000,
-    targetAudience: overrides.targetAudience || "General",
-    flavor: overrides.flavor || "A mock project.",
-    state: overrides.state || "development",
-    buzz: overrides.buzz || 50,
-    weeksInPhase: overrides.weeksInPhase || 0,
-    developmentWeeks: overrides.developmentWeeks || 10,
-    productionWeeks: overrides.productionWeeks || 20,
-    revenue: overrides.revenue || 0,
-    weeklyRevenue: overrides.weeklyRevenue || 0,
+    genre: overrides.genre ?? "Drama",
+    budgetTier: overrides.budgetTier ?? "mid",
+    budget: overrides.budget ?? 10000000,
+    weeklyCost: overrides.weeklyCost ?? 250000,
+    targetAudience: overrides.targetAudience ?? "General",
+    flavor: overrides.flavor ?? "A mock project.",
+    state: overrides.state ?? "development",
+    buzz: overrides.buzz ?? 50,
+    weeksInPhase: overrides.weeksInPhase ?? 0,
+    developmentWeeks: overrides.developmentWeeks ?? 10,
+    productionWeeks: overrides.productionWeeks ?? 20,
+    revenue: overrides.revenue ?? 0,
+    weeklyRevenue: overrides.weeklyRevenue ?? 0,
     releaseWeek: overrides.releaseWeek !== undefined ? overrides.releaseWeek : null,
     activeCrisis: overrides.activeCrisis !== undefined ? overrides.activeCrisis : null,
-    momentum: overrides.momentum || 50,
-    progress: overrides.progress || 0,
-    accumulatedCost: overrides.accumulatedCost || 0,
-    ownerId: overrides.ownerId || "player-studio",
-    reviewScore: overrides.reviewScore || 50,
-    awards: overrides.awards || [],
-    awardsProfile: overrides.awardsProfile || commonAwardsProfile,
+    momentum: overrides.momentum ?? 50,
+    progress: overrides.progress ?? 0,
+    accumulatedCost: overrides.accumulatedCost ?? 0,
+    ownerId: overrides.ownerId ?? "player-studio",
+    reviewScore: overrides.reviewScore ?? 50,
+    awards: overrides.awards ?? [],
+    awardsProfile: overrides.awardsProfile ?? commonAwardsProfile,
     ...overrides,
   };
 
@@ -100,10 +100,10 @@ export const createMockProject = (overrides: Partial<Project> = {}): Project => 
     const series: SeriesProject = {
       ...baseProperties,
       type: "SERIES",
-      format: seriesOverrides.format || "tv",
-      activeRoles: seriesOverrides.activeRoles || [],
-      scriptEvents: seriesOverrides.scriptEvents || [],
-      scriptHeat: seriesOverrides.scriptHeat || 50,
+      format: seriesOverrides.format ?? "tv",
+      activeRoles: seriesOverrides.activeRoles ?? [],
+      scriptEvents: seriesOverrides.scriptEvents ?? [],
+      scriptHeat: seriesOverrides.scriptHeat ?? 50,
       tvDetails: {
         currentSeason: 1,
         episodesOrdered: 10,
@@ -121,10 +121,10 @@ export const createMockProject = (overrides: Partial<Project> = {}): Project => 
   const film: FilmProject = {
     ...baseProperties,
     type: "FILM",
-    format: filmOverrides.format || "film",
-    activeRoles: filmOverrides.activeRoles || [],
-    scriptEvents: filmOverrides.scriptEvents || [],
-    scriptHeat: filmOverrides.scriptHeat || 50,
+    format: filmOverrides.format ?? "film",
+    activeRoles: filmOverrides.activeRoles ?? [],
+    scriptEvents: filmOverrides.scriptEvents ?? [],
+    scriptHeat: filmOverrides.scriptHeat ?? 50,
   };
   return film;
 };
@@ -132,7 +132,7 @@ export const createMockProject = (overrides: Partial<Project> = {}): Project => 
 export const createMockGameState = (overrides: Partial<GameState> = {}): GameState =>
   ({
     week: 1,
-    gameSeed: 42,
+    gameSeed: 12345,
     tickCount: 0,
     rngState: 12345,
     game: { currentWeek: 1 },
@@ -142,11 +142,12 @@ export const createMockGameState = (overrides: Partial<GameState> = {}): GameSta
       talents: {},
       contracts: {},
       rivals: {},
+      shingles: {},
       contractsByProjectId: {},
       contractsByTalentId: {},
     },
     finance: {
-      cash: 5000000,
+      cash: 100000000,
       ledger: [],
       weeklyHistory: [],
       marketState: createMockMarketState(),
@@ -158,6 +159,7 @@ export const createMockGameState = (overrides: Partial<GameState> = {}): GameSta
       archetype: "major",
       prestige: 50,
       ownedPlatforms: [],
+      bookmarks: [],
       internal: {
         projectHistory: [],
         projects: {},
@@ -166,12 +168,13 @@ export const createMockGameState = (overrides: Partial<GameState> = {}): GameSta
       snapshotHistory: [],
       activeCampaigns: {},
     },
-    market: { opportunities: [], buyers: [] },
+    market: { opportunities: [], trends: [], activeMarketEvents: [], buyers: [] },
     industry: {
       families: [],
       agencies: [],
       agents: [],
       awards: [],
+      rumors: [],
       scandals: [],
     },
     deals: { activeDeals: [], pendingOffers: [], expiredDeals: [] },
@@ -183,7 +186,7 @@ export const createMockGameState = (overrides: Partial<GameState> = {}): GameSta
     history: [],
     eventHistory: [],
     weekSummaries: [],
-    saveVersion: 2,
+    saveVersion: CURRENT_SAVE_VERSION,
     simMemory: defaultSimMemory(),
     ...overrides,
   }) as unknown as GameState;
@@ -263,7 +266,7 @@ export const createMockRival = (overrides: Partial<RivalStudio> = {}): RivalStud
 });
 
 export const createMockBuyer = (overrides: Partial<Buyer> = {}): Buyer => {
-  const archetype = overrides.archetype || "streamer";
+  const archetype = overrides.archetype ?? "streamer";
   const baseDefaults = {
     id: "mock-buyer",
     name: "Mock Buyer",
@@ -278,11 +281,12 @@ export const createMockBuyer = (overrides: Partial<Buyer> = {}): Buyer => {
     const streamer: StreamerPlatform = {
       ...baseDefaults,
       archetype: "streamer",
-      subscribers: streamerOverrides.subscribers || 1000000,
-      churnRate: streamerOverrides.churnRate || 0.05,
-      contentLibraryQuality: streamerOverrides.contentLibraryQuality || 50,
-      marketingSpend: streamerOverrides.marketingSpend || 10000,
-      subscriberHistory: streamerOverrides.subscriberHistory || [],
+      subscribers: streamerOverrides.subscribers ?? 1000000,
+      churnRate: streamerOverrides.churnRate ?? 0.05,
+      contentLibraryQuality: streamerOverrides.contentLibraryQuality ?? 50,
+      marketingSpend: streamerOverrides.marketingSpend ?? 10000,
+      subscriberHistory: streamerOverrides.subscriberHistory ?? [],
+      ...streamerOverrides,
     };
     return streamer;
   }
@@ -292,7 +296,8 @@ export const createMockBuyer = (overrides: Partial<Buyer> = {}): Buyer => {
     const premium: PremiumPlatform = {
       ...baseDefaults,
       archetype: "premium",
-      prestigeBonus: premiumOverrides.prestigeBonus || 20,
+      prestigeBonus: premiumOverrides.prestigeBonus ?? 20,
+      ...premiumOverrides,
     };
     return premium;
   }
@@ -300,6 +305,7 @@ export const createMockBuyer = (overrides: Partial<Buyer> = {}): Buyer => {
   const network: NetworkPlatform = {
     ...baseDefaults,
     archetype: "network",
+    ...(overrides as Partial<NetworkPlatform>),
   };
   return network;
 };

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { StreamingViewershipTracker } from "@/engine/systems/production/StreamingViewershipTracker";
 import { StreamingViewershipHistory } from "@/engine/types/project.types";
 import { RandomGenerator } from "@/engine/utils/rng";
-import { createMockProject, createMockBuyer } from "./utils/mockFactories";
+import { createMockProject, createMockBuyer } from "@/test/factories";
 
 describe("StreamingViewershipTracker", () => {
   const rng = new RandomGenerator(123);

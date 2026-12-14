@@ -4,7 +4,7 @@ import {
   calculateCompatibility,
   calculatePowerCoupleRating,
 } from "@/engine/systems/talent/relationshipCompatibility";
-import { createMockTalent } from "../../../utils/mockFactories";
+import { createMockTalent } from "@/test/factories";
 
 // Compatibility is a sum of five signals — age proximity, shared country,
 // the personality matrix, archetype match/clash, and tier distance — all in

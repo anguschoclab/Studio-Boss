@@ -15,7 +15,7 @@ import {
   createMockProject,
   createMockTalent,
   createMockContract,
-} from "../../../utils/mockFactories";
+} from "@/test/factories";
 
 describe("RelationshipSystem - Award Nominee Tracking", () => {
   it("should return false when no awards exist", () => {

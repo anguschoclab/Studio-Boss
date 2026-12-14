@@ -6,7 +6,7 @@ import {
   checkNaturalFormation,
 } from "@/engine/systems/talent/relationshipFormation";
 import { RandomGenerator } from "@/engine/utils/rng";
-import { createMockTalent } from "../../../utils/mockFactories";
+import { createMockTalent } from "@/test/factories";
 import { GameState } from "@/engine/types";
 
 function makeState(overrides: {

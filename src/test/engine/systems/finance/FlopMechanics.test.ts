@@ -7,11 +7,7 @@ import {
   applyFlopPenalties,
   processFlops,
 } from "../../../../engine/systems/finance/FlopMechanics";
-import {
-  createMockGameState,
-  createMockProject,
-  createMockRival,
-} from "../../../utils/mockFactories";
+import { createMockGameState, createMockProject, createMockRival } from "@/test/factories";
 import { GameState } from "../../../../engine/types";
 
 describe("FlopMechanics", () => {
