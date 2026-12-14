@@ -14,8 +14,8 @@ vi.mock("@/store/uiStore", () => ({
   useUIStore: vi.fn(),
 }));
 
-// Mock Framer Motion
-vi.mock("framer-motion", () => ({
+// Mock motion (stripped synchronous rendering)
+vi.mock("motion/react", () => ({
   motion: {
     div: ({ children, ...props }: any) => <div {...props}>{children}</div>,
   },
