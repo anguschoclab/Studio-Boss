@@ -96,9 +96,9 @@ describe("declared dependencies", () => {
     expect(pkg.devDependencies).toHaveProperty("canvas");
   });
 
-  it("@types/dompurify is not in dependencies and is in devDependencies", () => {
+  it("@types/dompurify is fully pruned (dompurify v3 ships its own types)", () => {
     expect(pkg.dependencies || {}).not.toHaveProperty("@types/dompurify");
-    expect(pkg.devDependencies).toHaveProperty("@types/dompurify");
+    expect(pkg.devDependencies || {}).not.toHaveProperty("@types/dompurify");
   });
 
   it("playwright-fixture.ts is gone or its package is declared", () => {

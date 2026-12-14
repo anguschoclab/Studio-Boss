@@ -1,4 +1,3 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   RouterProvider,
   createRouter,
@@ -8,7 +7,6 @@ import {
 } from "@tanstack/react-router";
 import { Suspense, lazy } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useArchetypeTheme } from "@/hooks/useArchetypeTheme";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
@@ -18,8 +16,6 @@ import NotFound from "./pages/NotFound";
 const NewGame = lazy(() => import("./pages/NewGame"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 
-const queryClient = new QueryClient();
-
 import { GlobalThemeProvider } from "./components/Theme/GlobalThemeProvider";
 
 const rootRoute = createRootRoute({
@@ -28,7 +24,6 @@ const rootRoute = createRootRoute({
       <Suspense fallback={null}>
         <Outlet />
       </Suspense>
-      <Toaster />
       <Sonner />
     </GlobalThemeProvider>
   ),
@@ -74,11 +69,9 @@ const App = () => {
   useKeyboardShortcuts();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider delayDuration={300}>
+          <TooltipProvider delayDuration={300}>
         <RouterProvider router={router} />
       </TooltipProvider>
-    </QueryClientProvider>
   );
 };
 
