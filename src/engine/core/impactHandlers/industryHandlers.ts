@@ -320,30 +320,6 @@ export function handleRivalUpdated(state: GameState, impact: StateImpact): GameS
   };
 }
 
-export function handleMergerOffered(state: GameState, impact: StateImpact): GameState {
-  const merger = (impact.payload as { merger?: import("@/engine/types/studio.types").MergerOffer })
-    .merger;
-  if (!merger) return state;
-  return {
-    ...state,
-    industry: {
-      ...state.industry,
-      activeMergers: [...(state.industry.activeMergers || []), merger],
-    },
-  };
-}
-
-export function handleMergerResolved(state: GameState, impact: StateImpact): GameState {
-  const { offerId } = impact.payload as { offerId: string };
-  return {
-    ...state,
-    industry: {
-      ...state.industry,
-      activeMergers: (state.industry.activeMergers || []).filter((m) => m.id !== offerId),
-    },
-  };
-}
-
 // News is carried on impact.newsEvents and collected by
 // WeekCoordinator.buildSummary into WeekSummary.newsEvents. Handlers must not
 // write a state.news field — that shape was removed, and writing it is a dead

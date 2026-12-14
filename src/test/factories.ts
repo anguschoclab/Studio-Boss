@@ -18,7 +18,8 @@ import {
   ProjectType,
   ProjectFormat,
 } from "@/engine/types";
-import { CURRENT_SAVE_VERSION, defaultSimMemory } from "@/engine/core/simMemory";
+import { defaultSimMemory } from "@/engine/core/simMemory";
+import { emptyRelationshipsState } from "@/engine/types/relationship.types";
 
 export const createMockTalent = (overrides: Partial<Talent> = {}): Talent =>
   ({
@@ -135,7 +136,6 @@ export const createMockGameState = (overrides: Partial<GameState> = {}): GameSta
     gameSeed: 12345,
     tickCount: 0,
     rngState: 12345,
-    game: { currentWeek: 1 },
     entities: {
       projects: {},
       releasedProjectIds: [],
@@ -160,12 +160,6 @@ export const createMockGameState = (overrides: Partial<GameState> = {}): GameSta
       prestige: 50,
       ownedPlatforms: [],
       bookmarks: [],
-      internal: {
-        projectHistory: [],
-        projects: {},
-        contracts: [],
-      },
-      snapshotHistory: [],
       activeCampaigns: {},
     },
     market: { opportunities: [], trends: [], activeMarketEvents: [], buyers: [] },
@@ -177,16 +171,15 @@ export const createMockGameState = (overrides: Partial<GameState> = {}): GameSta
       rumors: [],
       scandals: [],
     },
-    deals: { activeDeals: [], pendingOffers: [], expiredDeals: [] },
+    deals: { activeDeals: [], expiredDeals: [] },
     talentAgentRelationships: {},
-    relationships: {
-      relationships: {},
-    },
+    relationships: emptyRelationshipsState(),
     culture: { genrePopularity: {} },
     history: [],
     eventHistory: [],
     weekSummaries: [],
-    saveVersion: CURRENT_SAVE_VERSION,
+    tvRecommendations: { recommendations: {} },
+    pendingDecisions: [],
     simMemory: defaultSimMemory(),
     ...overrides,
   }) as unknown as GameState;

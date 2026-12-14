@@ -38,7 +38,7 @@ export const createMarketingSlice: StateCreator<GameStore, [], [], MarketingSlic
     const state = get().gameState;
     if (!state) return;
 
-    const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
+    const rng = new RandomGenerator(state.rngState);
     const result = launchAwardsCampaignEngine(state, projectId, tierKey, rng, targetCategories);
     if (!result) return;
 

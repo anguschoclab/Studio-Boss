@@ -116,8 +116,6 @@ const handlerRegistry: {
     };
   },
   RIVAL_UPDATED: industryHandlers.handleRivalUpdated,
-  MERGER_OFFERED: industryHandlers.handleMergerOffered,
-  MERGER_RESOLVED: industryHandlers.handleMergerResolved,
   HEADLINE_POSTED: industryHandlers.handleHeadlinePosted,
   INDUSTRY_RUMORS_UPDATED: industryHandlers.handleIndustryRumorsUpdated,
 

@@ -5,11 +5,6 @@ export const UNREACHABLE_PRODUCTION_BASELINE = [
 
 export const MODULE_LAYOUT_COLLISIONS_BASELINE: string[] = [];
 
-export const RNG_BOUNDARY_BASELINE = [
-  "src/store/storeUtils.ts: randRange",
-  "src/store/storeUtils.ts: generateId",
-];
-
 export const ARCHITECTURE_BOUNDARY_BASELINE = [
   "src/components/achievements/AchievementsPanel.tsx -> @/engine/systems/AchievementsSystem",
   "src/components/deals/DealsDesk.tsx -> @/engine/systems/buyers",

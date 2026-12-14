@@ -48,8 +48,6 @@ const CANONICAL: Record<string, Record<string, unknown>> = {
   FINANCE_SNAPSHOT_ADDED: { snapshot: { week: 1 } },
   SYNC_M_A_FUNDS: { amount: 5 },
   INDUSTRY_UPDATE: { update: {} },
-  MERGER_OFFERED: { offer: { id: "m1" } },
-  MERGER_RESOLVED: { offerId: "m1" },
   SYSTEM_TICK: { week: 1 },
   MODAL_TRIGGERED: { modalType: "SUMMARY", payload: {} },
   SHINGLE_CREATED: { shingle: { id: "sh1" } },

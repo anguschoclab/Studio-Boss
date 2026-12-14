@@ -38,7 +38,7 @@ export const createProjectEventsSlice: StateCreator<GameStore, [], [], ProjectEv
       if (!state) return s;
       const project = state.entities.projects[projectId as ProjectId];
       if (!project) return s;
-      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
+      const rng = new RandomGenerator(state.rngState);
       const projectContracts = getContractsByProjectId(
         state.entities.contractsByProjectId,
         state.entities.contracts,
@@ -64,7 +64,7 @@ export const createProjectEventsSlice: StateCreator<GameStore, [], [], ProjectEv
       // Ratings are locked once a film is released to the market.
       if (project.state === "released" || project.state === "post_release") return s;
 
-      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
+      const rng = new RandomGenerator(state.rngState);
       const projectContracts = getContractsByProjectId(
         state.entities.contractsByProjectId,
         state.entities.contracts,

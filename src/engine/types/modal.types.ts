@@ -84,3 +84,17 @@ export interface ModalPayloadMap {
 }
 
 export type ModalPayload = ModalPayloadMap[ModalType];
+
+/**
+ * A blocking player decision persisted in canonical game state. Discriminated
+ * on `type` with the same vocabulary as the modal system; `createdWeek` orders
+ * rehydration after load.
+ */
+export type PendingDecision = {
+  [K in ModalType]: {
+    id: string;
+    type: K;
+    payload: ModalPayloadMap[K];
+    createdWeek: number;
+  };
+}[ModalType];

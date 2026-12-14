@@ -60,4 +60,30 @@ describe("Simulation Determinism", () => {
     expect(stateA.simMemory?.buyerMemory).toEqual(stateB.simMemory?.buyerMemory);
     expect(stateA.entities.projects).toEqual(stateB.entities.projects);
   });
+
+  it("produces identical results when one run is interrupted by save/reload checkpoints", { timeout: 240000 }, () => {
+    // T3 checkpoint extension: the simulation must be bit-identical whether it
+    // runs uninterrupted or is serialized/deserialized mid-run — the tick
+    // stream derives from (gameSeed, week), never from ambient position.
+    let uninterrupted = initializeGame(STUDIO_NAME, ARCHETYPE, SEED);
+    let checkpointed = initializeGame(STUDIO_NAME, ARCHETYPE, SEED);
+
+    for (let i = 0; i < 10; i++) {
+      uninterrupted = advanceWeek(uninterrupted).newState;
+
+      // Every third week, the checkpointed run round-trips through JSON
+      // exactly as a save/reload would.
+      if (i % 3 === 2) {
+        checkpointed = JSON.parse(JSON.stringify(checkpointed)) as typeof checkpointed;
+      }
+      checkpointed = advanceWeek(checkpointed).newState;
+    }
+
+    expect(checkpointed.week).toBe(uninterrupted.week);
+    expect(checkpointed.finance).toEqual(uninterrupted.finance);
+    expect(checkpointed.studio).toEqual(uninterrupted.studio);
+    expect(checkpointed.entities.rivals).toEqual(uninterrupted.entities.rivals);
+    expect(checkpointed.entities.projects).toEqual(uninterrupted.entities.projects);
+    expect(checkpointed.entities.talents).toEqual(uninterrupted.entities.talents);
+  });
 });

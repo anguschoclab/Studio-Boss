@@ -34,11 +34,13 @@ function makeContract(projectId: string, talentId: string) {
   };
 }
 
+const wrap = (state: unknown) => ({ version: 3, savedAt: 1713552000000, state });
+
 describe("saveSchema integrity", () => {
   const validState = initializeGame("Integrity Test", "major");
 
   it("accepts the initializeGame fixture", () => {
-    expect(validateSaveData(validState).success).toBe(true);
+    expect(validateSaveData(wrap(validState)).success).toBe(true);
   });
 
   it("accepts empty entity maps (new-game boundary)", () => {
@@ -53,7 +55,7 @@ describe("saveSchema integrity", () => {
         contractsByTalentId: {},
       },
     };
-    expect(validateSaveData(state).success).toBe(true);
+    expect(validateSaveData(wrap(state)).success).toBe(true);
   });
 
   it("rejects an entity missing required fields (project without state)", () => {
@@ -67,7 +69,7 @@ describe("saveSchema integrity", () => {
         projects: { ...validState.entities.projects, [project.id]: broken },
       },
     };
-    const result = validateSaveData(state);
+    const result = validateSaveData(wrap(state));
     expect(result.success).toBe(false);
   });
 
@@ -80,7 +82,7 @@ describe("saveSchema integrity", () => {
         contracts: { ...validState.entities.contracts, [contract.id]: contract },
       },
     };
-    const result = validateSaveData(state);
+    const result = validateSaveData(wrap(state));
     expect(result.success).toBe(false);
     if (!result.success) expect(result.error).toContain(contract.id);
   });
@@ -96,7 +98,7 @@ describe("saveSchema integrity", () => {
         contracts: { ...validState.entities.contracts, [contract.id]: contract },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 
   it("rejects ghost ids in contractsByProjectId index", () => {
@@ -112,7 +114,7 @@ describe("saveSchema integrity", () => {
         },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 
   it("rejects releasedProjectIds referencing missing projects", () => {
@@ -123,7 +125,7 @@ describe("saveSchema integrity", () => {
         releasedProjectIds: ["never-existed"],
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 
   it("accepts saves with legacy studio.internal.projects ghost keys (mirror is no longer canonical)", () => {
@@ -140,7 +142,7 @@ describe("saveSchema integrity", () => {
         },
       },
     };
-    expect(validateSaveData(state).success).toBe(true);
+    expect(validateSaveData(wrap(state)).success).toBe(true);
   });
 
   it("rejects record key / entity.id mismatch", () => {
@@ -152,15 +154,15 @@ describe("saveSchema integrity", () => {
         talents: { ...validState.entities.talents, wrongKey: { ...talent, id: "real-id" } },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 
   it("rejects NaN week", () => {
-    expect(validateSaveData({ ...validState, week: NaN }).success).toBe(false);
+    expect(validateSaveData(wrap({ ...validState, week: NaN })).success).toBe(false);
   });
 
   it("rejects Infinity tickCount", () => {
-    expect(validateSaveData({ ...validState, tickCount: Infinity }).success).toBe(false);
+    expect(validateSaveData(wrap({ ...validState, tickCount: Infinity })).success).toBe(false);
   });
 
   it("rejects a project record entry missing id", () => {
@@ -174,7 +176,7 @@ describe("saveSchema integrity", () => {
         projects: { ...validState.entities.projects, ghost: broken },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 });
 
@@ -193,15 +195,15 @@ describe("saveSchema load-bearing fields", () => {
   });
 
   it("rejects a project with an unknown type", () => {
-    expect(validateSaveData(withProject({ type: "VIDEO_GAME" })).success).toBe(false);
+    expect(validateSaveData(wrap(withProject({ type: "VIDEO_GAME" }))).success).toBe(false);
   });
 
   it("rejects a project with an unknown lifecycle state", () => {
-    expect(validateSaveData(withProject({ state: "limbo" })).success).toBe(false);
+    expect(validateSaveData(wrap(withProject({ state: "limbo" }))).success).toBe(false);
   });
 
   it("rejects a project missing title", () => {
-    expect(validateSaveData(withProject({ title: undefined })).success).toBe(false);
+    expect(validateSaveData(wrap(withProject({ title: undefined }))).success).toBe(false);
   });
 
   it("rejects a talent missing name", () => {
@@ -214,7 +216,7 @@ describe("saveSchema load-bearing fields", () => {
         talents: { ...validState.entities.talents, [talent.id]: talent },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 
   it("rejects a talent with an unknown tier", () => {
@@ -226,7 +228,7 @@ describe("saveSchema load-bearing fields", () => {
         talents: { ...validState.entities.talents, [talent.id]: talent },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 
   it("rejects a contract missing projectId", () => {
@@ -239,7 +241,7 @@ describe("saveSchema load-bearing fields", () => {
         contracts: { ...validState.entities.contracts, [contract.id]: contract },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 
   it("rejects a contract with a non-numeric fee", () => {
@@ -251,7 +253,7 @@ describe("saveSchema load-bearing fields", () => {
         contracts: { ...validState.entities.contracts, [contract.id]: contract },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 
   it("rejects a rival missing cash", () => {
@@ -264,7 +266,7 @@ describe("saveSchema load-bearing fields", () => {
         rivals: { ...validState.entities.rivals, [rival.id]: rival },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 
   it("rejects a rival with an unknown archetype", () => {
@@ -276,6 +278,6 @@ describe("saveSchema load-bearing fields", () => {
         rivals: { ...validState.entities.rivals, [rival.id]: rival },
       },
     };
-    expect(validateSaveData(state).success).toBe(false);
+    expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 });

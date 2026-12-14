@@ -12,11 +12,10 @@ export type SaveResult =
 
 export async function saveGame(slot: number, state: GameState): Promise<SaveResult> {
   try {
-    // 1. Offload to background worker (OPFS)
-    await persistenceService.save(slot, { ...state, savedAt: Date.now() });
+    // 1. Offload to background worker (OPFS) — the worker wraps the runtime
+    // state in the persistence envelope (version + timestamp).
+    await persistenceService.save(slot, state);
     return { ok: true };
-
-    // 2. We skip synchronous metadata cache for now, or we could store it in OPFS too.
   } catch (e) {
     if (e instanceof Error && e.name === "PersistenceUnavailableError") {
       return { ok: false, reason: "worker-unavailable", error: e };
@@ -26,13 +25,24 @@ export async function saveGame(slot: number, state: GameState): Promise<SaveResu
   }
 }
 
+interface SaveEnvelope {
+  version: number;
+  savedAt: number;
+  state: GameState;
+}
+
+async function loadEnvelope(slot: number): Promise<SaveEnvelope | null> {
+  const envelope = (await persistenceService.load(slot)) as SaveEnvelope | null;
+  if (!envelope || typeof envelope !== "object" || !envelope.state) return null;
+  return envelope;
+}
+
 export async function loadGame(slot: number): Promise<GameState | null> {
   try {
-    // 1. Fetch from background worker (OPFS)
-    const state = await persistenceService.load(slot);
-    if (!state) return null;
+    const envelope = await loadEnvelope(slot);
+    if (!envelope) return null;
 
-    return migrateSave(state as GameState);
+    return migrateSave(envelope.state);
   } catch (e) {
     console.error("[SaveLoad] Failed to load game state", e);
     return null;
@@ -50,8 +60,9 @@ export async function getSaveSlots(): Promise<SaveSlotInfo[]> {
   const slots: SaveSlotInfo[] = [];
 
   for (let i = 0; i < 3; i++) {
-    const state = await loadGame(i);
-    if (state) {
+    const envelope = await loadEnvelope(i).catch(() => null);
+    if (envelope) {
+      const state = envelope.state;
       slots.push({
         slot: i,
         exists: true,
@@ -59,7 +70,7 @@ export async function getSaveSlots(): Promise<SaveSlotInfo[]> {
         archetype: state.studio.archetype || "major",
         week: state.week || 1,
         cash: state.finance.cash || 0,
-        timestamp: state.savedAt || 0,
+        timestamp: envelope.savedAt || 0,
       });
     } else {
       slots.push({

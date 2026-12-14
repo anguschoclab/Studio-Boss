@@ -30,25 +30,25 @@ describe("saveLoad", () => {
     expect(result).toBeNull();
   });
 
-  it("returns null when the loaded save fails version migration", async () => {
-    const staleState = { ...initializeGame("Stale Studio", "indie"), saveVersion: 0 };
-    vi.mocked(persistenceService.load).mockResolvedValue(staleState);
+  it("returns null when the worker payload is structurally unexpected", async () => {
+    // Wrong-version saves never reach loadGame — the envelope schema rejects
+    // them inside the worker (see saveSchema.canonical.test.ts). What loadGame
+    // must survive is a payload that isn't an envelope at all.
+    vi.mocked(persistenceService.load).mockResolvedValue({ not: "an envelope" });
 
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const result = await loadGame(1);
 
     expect(result).toBeNull();
-    expect(consoleSpy).toHaveBeenCalledWith(
-      expect.stringContaining("Failed to load game state"),
-      expect.any(Error)
-    );
-    consoleSpy.mockRestore();
   });
 
   it("backfills simMemory when loading a save that lacks it", async () => {
     const state = initializeGame("Backfill Studio", "indie");
     const { simMemory: _dropped, ...withoutSimMemory } = state;
-    vi.mocked(persistenceService.load).mockResolvedValue(withoutSimMemory);
+    vi.mocked(persistenceService.load).mockResolvedValue({
+      version: 3,
+      savedAt: 1713552000000,
+      state: withoutSimMemory,
+    });
 
     const result = await loadGame(1);
 
@@ -59,13 +59,15 @@ describe("saveLoad", () => {
   it("saves and loads game state correctly", async () => {
     const mockState = initializeGame("Save Studio", "major");
     vi.mocked(persistenceService.save).mockResolvedValue(true);
-    vi.mocked(persistenceService.load).mockResolvedValue(mockState);
+    vi.mocked(persistenceService.load).mockResolvedValue({
+      version: 3,
+      savedAt: 1713552000000,
+      state: mockState,
+    });
 
     await saveGame(0, mockState);
-    expect(persistenceService.save).toHaveBeenCalledWith(
-      0,
-      expect.objectContaining({ ...mockState, savedAt: expect.any(Number) })
-    );
+    // Runtime state is passed through untouched — the worker owns enveloping.
+    expect(persistenceService.save).toHaveBeenCalledWith(0, mockState);
 
     const loaded = await loadGame(0);
     expect(loaded).toEqual(mockState);
@@ -77,7 +79,7 @@ describe("saveLoad", () => {
 
     // Setup: Slot 1 exists, Slot 0 and 2 do not
     vi.mocked(persistenceService.load).mockImplementation(async (slot) => {
-      if (slot === 1) return mockState;
+      if (slot === 1) return { version: 3, savedAt: 1713552000000, state: mockState };
       return null;
     });
 

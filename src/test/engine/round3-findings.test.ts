@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import { emptyRelationshipsState } from "@/engine/types/relationship.types";
 import { applyImpacts } from "@/engine/core/impactReducer";
 import { advanceWeek, resetAdvanceWeekCache } from "@/engine/core/weekAdvance";
 import { defaultSimMemory } from "@/engine/core/simMemory";
@@ -79,6 +80,7 @@ describe("F-035: CLIQUE_UPDATED must rebuild memberCliqueMap", () => {
     } as Clique;
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         cliques: {
           cliques: { c1: clique },
           memberCliqueMap: { t1: ["c1"], t2: ["c1"] },

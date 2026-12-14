@@ -285,8 +285,12 @@ ipcMain.handle("save-game", async (event, slot, state) => {
     const saveDir = await getSaveDir();
     const savePath = path.join(saveDir, `slot_${slot}.sb`);
 
+    // The persistence envelope owns format versioning and timestamps; runtime
+    // state carries neither. Mirrors the OPFS worker format.
+    const envelope = { version: 3, savedAt: Date.now(), state };
+
     // Add file size limit (10MB max)
-    const jsonString = JSON.stringify(state, null, 2);
+    const jsonString = JSON.stringify(envelope, null, 2);
     if (jsonString.length > 10 * 1024 * 1024) {
       console.error("Save file too large:", jsonString.length);
       return false;

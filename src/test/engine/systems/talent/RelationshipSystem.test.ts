@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { emptyRelationshipsState } from "@/engine/types/relationship.types";
 import {
   haveCompeted,
   areFriends,
@@ -70,7 +71,6 @@ describe("RelationshipSystem - Award Nominee Tracking", () => {
         festivalSubmissions: [],
         rumors: [],
         scandals: [],
-        activeMergers: [],
       },
     });
 
@@ -111,7 +111,6 @@ describe("RelationshipSystem - Award Nominee Tracking", () => {
         festivalSubmissions: [],
         rumors: [],
         scandals: [],
-        activeMergers: [],
       },
     });
 
@@ -152,7 +151,6 @@ describe("RelationshipSystem - Award Nominee Tracking", () => {
         festivalSubmissions: [],
         rumors: [],
         scandals: [],
-        activeMergers: [],
       },
     });
 
@@ -164,6 +162,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return true for friends with sufficient strength", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -186,6 +185,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return false for friends with insufficient strength", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -213,6 +213,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return true for rivals with sufficient negative strength", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -235,6 +236,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return true for enemies with sufficient negative strength", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -257,6 +259,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return false for rivals with insufficient negative strength", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -279,6 +282,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return true for romantic relationships with sufficient strength", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -301,6 +305,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return false for romantic relationships with insufficient strength", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -323,6 +328,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return all relationships for a talent", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -376,6 +382,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return positive chemistry for friends", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -400,6 +407,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return negative chemistry for rivals", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -424,6 +432,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return bonus chemistry for romantic relationships", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -455,6 +464,7 @@ describe("RelationshipSystem - Query Functions", () => {
   it("should return negative chemistry for ex-relationships", () => {
     const state = createMockGameState({
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",
@@ -573,6 +583,7 @@ describe("RelationshipSystem - tickRelationshipSystem", () => {
         contractsByTalentId: {},
       },
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "talent-1-talent-2": {
             id: "talent-1-talent-2",

@@ -15,7 +15,7 @@ import { CreateProjectParams } from "../../../store/storeUtils";
  * Handles the resolution of expired project auctions.
  */
 export const OpportunitySystem = {
-  tick(state: GameState, _rng: RandomGenerator): StateImpact[] {
+  tick(state: GameState, rng: RandomGenerator): StateImpact[] {
     const impacts: StateImpact[] = [];
     const expired = state.market.opportunities.filter((o) => o.expirationWeek <= state.week);
 
@@ -61,7 +61,7 @@ export const OpportunitySystem = {
         attachedTalentIds: opp.attachedTalentIds,
       };
 
-      const { project, newContracts } = buildProjectAndContracts(state, params);
+      const { project, newContracts } = buildProjectAndContracts(state, params, rng);
 
       // Acquisition cost is paid via FUNDS_DEDUCTED/FINANCE_TRANSACTION only —
       // not folded into project.budget (would skew ROI).

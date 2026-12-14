@@ -1,5 +1,6 @@
 import { StateCreator } from "zustand";
 import { GameStore } from "../gameStore";
+import { RandomGenerator } from "@/engine/utils/rng";
 import {
   executeAcquisition,
   executeSabotage,
@@ -25,8 +26,9 @@ export const createRivalSlice: StateCreator<GameStore, [], [], RivalSlice> = (se
   acquireRival: (targetId) => {
     const s = get();
     if (!s.gameState) return;
-    const result = executeAcquisition(s.gameState, targetId);
-    set({ gameState: result.state });
+    const rng = new RandomGenerator(s.gameState.rngState);
+    const result = executeAcquisition(s.gameState, targetId, rng);
+    set({ gameState: { ...result.state, rngState: rng.getState() } });
     if (result.newsEvents.length > 0) {
       get().appendNewsEvents(result.newsEvents);
     }
@@ -35,15 +37,18 @@ export const createRivalSlice: StateCreator<GameStore, [], [], RivalSlice> = (se
   corporateSabotage: (targetId) => {
     set((s) => {
       if (!s.gameState) return s;
-      return { gameState: executeSabotage(s.gameState, targetId) };
+      const rng = new RandomGenerator(s.gameState.rngState);
+      const next = executeSabotage(s.gameState, targetId, rng);
+      return { gameState: { ...next, rngState: rng.getState() } };
     });
   },
 
   poachExec: (targetId) => {
     const s = get();
     if (!s.gameState) return;
-    const result = executePoach(s.gameState, targetId);
-    set({ gameState: result.state });
+    const rng = new RandomGenerator(s.gameState.rngState);
+    const result = executePoach(s.gameState, targetId, rng);
+    set({ gameState: { ...result.state, rngState: rng.getState() } });
     if (result.newsEvents.length > 0) {
       get().appendNewsEvents(result.newsEvents);
     }

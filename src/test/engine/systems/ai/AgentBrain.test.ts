@@ -78,7 +78,6 @@ describe("Agent Brain (Target C2)", () => {
           name: "Player Studio",
           archetype: "major",
           prestige: 50,
-          internal: { projectHistory: [], projects: {}, contracts: [] },
         },
         entities: {
           projects: {

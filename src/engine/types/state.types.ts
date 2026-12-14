@@ -187,8 +187,6 @@ export type ImpactType =
   | "FINANCE_SNAPSHOT_ADDED"
   | "SYNC_M_A_FUNDS"
   | "INDUSTRY_UPDATE"
-  | "MERGER_OFFERED"
-  | "MERGER_RESOLVED"
   | "SYSTEM_TICK"
   | "MODAL_TRIGGERED"
   | "SHINGLE_CREATED"
@@ -391,7 +389,6 @@ export interface SystemTickImpact extends BaseImpact {
     week?: number;
     tickCount?: number;
     __studioUpdate?: Record<string, unknown>;
-    studioIdentity?: Record<string, unknown>;
     newAchievementId?: string;
     deathEvents?: unknown[];
     deathCount?: number;
@@ -575,14 +572,6 @@ export interface DiscoveryStateUpdatedImpact extends BaseImpact {
   type: "DISCOVERY_STATE_UPDATED";
   payload: { discovery: Partial<import("./discovery.types").DiscoveryState> };
 }
-export interface MergerOfferedImpact extends BaseImpact {
-  type: "MERGER_OFFERED";
-  payload: { offer: import("./studio.types").MergerOffer };
-}
-export interface MergerResolvedImpact extends BaseImpact {
-  type: "MERGER_RESOLVED";
-  payload: { offerId: string; accepted: boolean };
-}
 export interface FranchiseUpdatedImpact extends BaseImpact {
   type: "FRANCHISE_UPDATED";
   payload: { franchiseId: string; update: Partial<import("./franchise.types").Franchise> };
@@ -696,8 +685,6 @@ export type StateImpact =
   | GuestStarOpportunityImpact
   | GuestStarBookedImpact
   | DiscoveryStateUpdatedImpact
-  | MergerOfferedImpact
-  | MergerResolvedImpact
   | FranchiseUpdatedImpact
   | VaultAssetUpdatedImpact
   | FormatLicensedImpact
