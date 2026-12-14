@@ -35,7 +35,6 @@ const handlerRegistry: {
   FUNDS_CHANGED: financeHandlers.handleFundsChanged,
   LEDGER_UPDATED: financeHandlers.handleLedgerUpdated,
   FINANCE_SNAPSHOT_ADDED: financeHandlers.handleFinanceSnapshotAdded,
-  SYNC_M_A_FUNDS: financeHandlers.handleSyncMAFunds,
   FUNDS_DEDUCTED: financeHandlers.handleFundsDeducted,
   FINANCE_TRANSACTION: financeHandlers.handleFinanceTransaction,
   MARKET_EVENT_UPDATED: financeHandlers.handleMarketEventUpdated,
@@ -55,7 +54,6 @@ const handlerRegistry: {
       },
     };
   },
-  AWARD_WON: projectHandlers.handleAwardWon,
   PILOT_GRADUATED: projectHandlers.handlePilotGraduated,
 
   // Talent handlers
@@ -128,7 +126,6 @@ const handlerRegistry: {
   // IP handlers
   FRANCHISE_UPDATED: ipHandlers.handleFranchiseUpdated,
   VAULT_ASSET_UPDATED: ipHandlers.handleVaultAssetUpdated,
-  FORMAT_LICENSED: ipHandlers.handleFormatLicensed,
   IP_UPDATED: ipHandlers.handleIpUpdated,
 
   // TV handlers
