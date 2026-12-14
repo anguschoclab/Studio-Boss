@@ -530,7 +530,7 @@ const DemoBreakdownCard = ({ show }: { show: SeriesProject }) => {
                   fontSize: 10,
                   fontWeight: 900,
                 }}
-                formatter={(value: number) => [`${value.toFixed(2)}`, "RTG"]}
+                formatter={(value) => [`${(value as number).toFixed(2)}`, "RTG"]}
               />
               <Bar dataKey="rating" name="RTG" radius={0}>
                 {demoData.map((entry, idx) => (

@@ -397,8 +397,8 @@ export const FinancePanel = () => {
                           marginBottom: "16px",
                           fontStyle: "italic",
                         }}
-                        formatter={(value: number, name: string) => [
-                          formatMoney(value).toUpperCase(),
+                        formatter={(value, name) => [
+                          formatMoney(value as number).toUpperCase(),
                           name === "histCash" ? "ACTUAL CASH" : "PROJECTED CASH",
                         ]}
                       />

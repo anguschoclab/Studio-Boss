@@ -50,7 +50,7 @@ export const SubscriberTrendChart: React.FC<SubscriberTrendChartProps> = ({ plat
             itemStyle={{ color: "hsl(var(--primary))" }}
             labelStyle={{ color: "rgba(255,255,255,0.5)" }}
             labelFormatter={(week) => `Week ${week}`}
-            formatter={(value: number) => [value.toLocaleString(), "Subscribers"]}
+            formatter={(value) => [(value as number).toLocaleString(), "Subscribers"]}
           />
           <Area
             type="monotone"

@@ -152,7 +152,7 @@ export const YearInReviewChart = () => {
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
               }}
-              formatter={(value: number) => [formatMoney(value as number), ""]}
+              formatter={(value) => [formatMoney(value as number), ""]}
             />
             <ReferenceLine
               y={0}
