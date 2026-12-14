@@ -16,7 +16,12 @@ describe("Bun version alignment", () => {
     const match = pkg.packageManager.match(/^bun@(.+)$/);
     expect(match).not.toBeNull();
     const version = match![1];
-    expect(ciYml).toContain(`bun-version: ${version}`);
+    // CI declares the version once in env and references it per job; the env
+    // value must equal packageManager and steps must not diverge or float.
+    expect(ciYml).toContain(`BUN_VERSION: "${version}"`);
+    expect(ciYml).toContain("bun-version: ${{ env.BUN_VERSION }}");
     expect(ciYml).not.toContain("bun-version: latest");
+    const literalPins = ciYml.match(/bun-version: "\d/g);
+    expect(literalPins).toBeNull();
   });
 });

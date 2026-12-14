@@ -6,7 +6,7 @@
       Content Security Policy.
       script-src: 'self' + sha256 of the Vite dev react-refresh preamble —
       no 'unsafe-inline', so injected inline scripts cannot execute.
-      If @vitejs/plugin-react-swc is upgraded and the preamble changes, dev
+      If @vitejs/plugin-react is upgraded and the preamble changes, dev
       mode will report a CSP violation and this hash must be regenerated.
       style-src keeps 'unsafe-inline' (required: Vite injects <style> tags in
       dev, Tailwind/Radix emit inline styles). fonts.googleapis.com is needed

@@ -6,11 +6,13 @@ import { useUIStore } from "@/store/uiStore";
 import type { GameState, Project, AwardsProfile, CampaignData } from "@/engine/types";
 
 // Mock ResizeObserver
-(global as any).ResizeObserver = vi.fn().mockImplementation(() => ({
+(global as any).ResizeObserver = vi.fn().mockImplementation(function () {
+  return {
   observe: vi.fn(),
   unobserve: vi.fn(),
   disconnect: vi.fn(),
-}));
+};
+});
 
 // Mock recharts
 vi.mock("recharts", () => ({

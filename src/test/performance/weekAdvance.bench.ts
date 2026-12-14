@@ -1,4 +1,4 @@
-import { describe, bench } from "vitest";
+import { describe, test } from "vitest";
 import { advanceWeek } from "@/engine/core/weekAdvance";
 import { GameState, Project, Contract } from "@/engine/types";
 
@@ -73,10 +73,9 @@ const CONTRACTS_PER_PROJECT = 50;
 const state = createMockState(PROJECT_COUNT, CONTRACTS_PER_PROJECT);
 
 describe("advanceWeek Performance", () => {
-  bench(
-    `advanceWeek with ${PROJECT_COUNT} projects and ${PROJECT_COUNT * CONTRACTS_PER_PROJECT} total contracts`,
-    () => {
+  test(`advanceWeek with ${PROJECT_COUNT} projects and ${PROJECT_COUNT * CONTRACTS_PER_PROJECT} total contracts`, async ({ bench }) => {
+    await bench(`advanceWeek with ${PROJECT_COUNT} projects and ${PROJECT_COUNT * CONTRACTS_PER_PROJECT} total contracts`, () => {
       advanceWeek(state);
-    }
-  );
+    }).run();
+  });
 });

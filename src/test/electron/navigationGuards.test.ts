@@ -39,11 +39,11 @@ describe("shouldAllowNavigation", () => {
 
 describe("installNavigationGuards", () => {
   let contents: { setWindowOpenHandler: ReturnType<typeof vi.fn>; on: ReturnType<typeof vi.fn> };
-  let openExternal: ReturnType<typeof vi.fn>;
+  let openExternal: ReturnType<typeof vi.fn<(url: string) => void>>;
 
   beforeEach(() => {
     contents = { setWindowOpenHandler: vi.fn(), on: vi.fn() };
-    openExternal = vi.fn();
+    openExternal = vi.fn<(url: string) => void>();
     installNavigationGuards(contents as never, { isDev: false, openExternal });
   });
 

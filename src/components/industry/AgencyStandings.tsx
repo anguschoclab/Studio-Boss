@@ -8,9 +8,13 @@ import { Users, Zap } from "lucide-react";
  * leverage hierarchy and each agency's agent roster. This is the only live
  * view of the agency layer that drives negotiations in AgentBrain.
  */
+const EMPTY_ARRAY: never[] = [];
+
 export const AgencyStandings: React.FC = () => {
-  const agencies = useGameStore((s) => s.gameState?.industry.agencies) || [];
-  const agents = useGameStore((s) => s.gameState?.industry.agents) || [];
+  // Stable empty-array fallback: a fresh `|| []` each render would invalidate
+  // the useMemo dependencies below on every render.
+  const agencies = useGameStore((s) => s.gameState?.industry.agencies) ?? EMPTY_ARRAY;
+  const agents = useGameStore((s) => s.gameState?.industry.agents) ?? EMPTY_ARRAY;
 
   const rosterCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};

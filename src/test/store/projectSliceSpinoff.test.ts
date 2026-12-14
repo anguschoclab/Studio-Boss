@@ -4,11 +4,13 @@ import { calculateFranchiseFatigue } from "@/engine/systems/ip/fatigueEngine";
 import { generateSpinoffProposal } from "@/engine/systems/ip/spinoffFactory";
 
 vi.mock("@/engine/utils/rng", () => ({
-  RandomGenerator: vi.fn().mockImplementation(() => ({
+  RandomGenerator: vi.fn().mockImplementation(function () {
+    return {
     next: vi.fn(() => 0.5),
     uuid: vi.fn(() => "mock-uuid"),
     getState: vi.fn(() => ({ seed: 12345 })),
-  })),
+  };
+  }),
 }));
 
 vi.mock("@/engine/systems/ip/spinoffFactory", () => ({

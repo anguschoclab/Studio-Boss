@@ -8,11 +8,13 @@ import { createRootRoute, createRouter, RouterProvider } from "@tanstack/react-r
 import React from "react";
 
 // Mock ResizeObserver
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
+global.ResizeObserver = vi.fn().mockImplementation(function () {
+  return {
   observe: vi.fn(),
   unobserve: vi.fn(),
   disconnect: vi.fn(),
-}));
+};
+});
 
 // Mock recharts
 vi.mock("recharts", () => {
