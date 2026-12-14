@@ -7,6 +7,9 @@ import {
   BudgetTierKey,
   ProjectType,
 } from "@/engine/types";
+import { deriveContentFlags } from "../ratings/contentDerivation";
+import { evaluateRatingForProject } from "../ratings/ratingEvaluation";
+import { evaluateRegionalRatings } from "../ratings/regionalRatings";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { BUDGET_TIERS } from "@/engine/data/budgetTiers";
 import { getStudioArchetype } from "@/engine/data/aiArchetypes";
@@ -107,6 +110,13 @@ function buildRivalProject(
   const type = FORMATS[Math.floor(rng.next() * FORMATS.length)];
   const id = `rival-${rival.id}-w${week}-${Math.floor(rng.next() * 1_000_000)}`;
 
+  // Rivals play the same rating game as the player: content flags are
+  // derived from genre so their releases face real theater-access and
+  // regional penalties instead of the old hardcoded PG-13.
+  const contentFlags = deriveContentFlags(genre, "General Audience", rng);
+  const rating = evaluateRatingForProject(contentFlags, type);
+  const regionalRatings = evaluateRegionalRatings(contentFlags, rating);
+
   const base: Project = {
     id,
     title: `${rival.name} ${genre} ${tier}`,
@@ -135,6 +145,9 @@ function buildRivalProject(
     activeRoles: [],
     scriptEvents: [],
     scriptHeat: 50,
+    contentFlags,
+    rating,
+    regionalRatings,
   } as Project;
 
   if (type === "SERIES") {
@@ -177,7 +190,6 @@ function advanceRivalProject(project: Project): Project | null {
           totalForeign: 0,
           multiplier: 1,
         },
-        rating: "PG-13",
       };
     }
     return { ...project, weeksInPhase };

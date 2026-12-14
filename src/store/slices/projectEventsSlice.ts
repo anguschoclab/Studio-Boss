@@ -2,6 +2,11 @@ import { StateCreator } from "zustand";
 import { GameStore } from "../gameStore";
 import { applyStateImpact } from "../storeUtils";
 import { releaseDirectorsCut } from "@/engine/systems/ratings/directorsCuts";
+import { requestStudioEdit } from "@/engine/systems/ratings/ratingEditing";
+import { hasCreativeControl } from "@/engine/systems/directors";
+import { useUIStore } from "@/store/uiStore";
+import { enqueueModalImpacts } from "../storeUtils";
+import { ContentFlag } from "@/engine/types";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { getContractsByProjectId } from "@/engine/utils";
 import { MarketingCampaign, MarketingAngle } from "@/engine/types";
@@ -14,6 +19,7 @@ export interface ProjectEventsSlice {
     secondaryAngle?: MarketingAngle
   ) => void;
   releaseDirectorsCutAction: (projectId: ProjectId) => void;
+  requestStudioEditAction: (projectId: ProjectId, flagToRemove: ContentFlag) => void;
   resolveMerger: (
     accept: boolean,
     attackerId: StudioId,
@@ -43,6 +49,50 @@ export const createProjectEventsSlice: StateCreator<GameStore, [], [], ProjectEv
       const impacts = releaseDirectorsCut(project, directorId, rng);
       const newState = applyStateImpact(state, impacts);
       newState.rngState = rng.getState();
+      return { gameState: newState };
+    });
+  },
+
+  requestStudioEditAction: (projectId, flagToRemove) => {
+    set((s) => {
+      const state = s.gameState;
+      if (!state) return s;
+      const project = state.entities.projects[projectId as ProjectId];
+      if (!project) return s;
+      // Studio edits are a privilege of ownership — never applicable to rival films.
+      if (project.ownerId && project.ownerId !== state.studio.id) return s;
+      // Ratings are locked once a film is released to the market.
+      if (project.state === "released" || project.state === "post_release") return s;
+
+      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
+      const projectContracts = getContractsByProjectId(
+        state.entities.contractsByProjectId,
+        state.entities.contracts,
+        projectId
+      );
+      const directorContract = projectContracts.find((c) => c.role === "director");
+      const directorId = directorContract?.talentId ?? null;
+      const director = directorId ? state.entities.talents[directorId] : null;
+
+      const impacts = requestStudioEdit(
+        {
+          projectId,
+          flagToRemove,
+          directorId,
+          directorHasFinalCut: hasCreativeControl(projectId, state),
+          directorArchetype: director?.directorArchetype ?? null,
+        },
+        project,
+        state,
+        rng
+      );
+      if (impacts.length === 0) return s;
+
+      const newState = applyStateImpact(state, impacts);
+      newState.rngState = rng.getState();
+      // Player-triggered impacts never pass through advanceWeek's modal
+      // routing, so surface crisis/buyout modals here.
+      enqueueModalImpacts(impacts, useUIStore.getState().enqueueModal as never);
       return { gameState: newState };
     });
   },

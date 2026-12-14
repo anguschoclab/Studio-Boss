@@ -3,6 +3,7 @@ import { Project, ScriptedProject } from "@/engine/types";
 import { formatMoney } from "@/engine/utils";
 import { TrendingUp, DollarSign, Brain, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ContentRatingSection } from "./ContentRatingSection";
 
 interface ProjectOverviewTabProps {
   project: Project;
@@ -71,6 +72,8 @@ export const ProjectOverviewTab = ({ project, scriptedProject }: ProjectOverview
         </div>
       </div>
     </div>
+
+    <ContentRatingSection project={project} />
 
     <div className="grid grid-cols-3 gap-4">
       {[

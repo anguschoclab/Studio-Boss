@@ -13,7 +13,7 @@ export interface EditRatingResult {
 }
 
 /** Buzz penalty by flag severity when content is removed */
-function getBuzzPenaltyForFlag(flag: ContentFlag): number {
+export function getBuzzPenaltyForFlag(flag: ContentFlag): number {
   if (flag === "gore" || flag === "nudity" || flag === "sexual_content") return 12;
   if (flag === "violence") return 7;
   if (flag === "profanity") return 5;

@@ -2,16 +2,12 @@ export const UNREACHABLE_PRODUCTION_BASELINE = [
   "src/engine/data/headlines.data.ts",
   "src/engine/generators/headlines.ts",
   "src/engine/systems/awards/index.ts",
-  "src/engine/systems/ratings.ts",
   "src/engine/systems/ratings/index.ts",
-  "src/engine/systems/ratings/ratingEconomics.ts",
-  "src/engine/systems/ratings/ratingEditing.ts",
 ];
 
 export const MODULE_LAYOUT_COLLISIONS_BASELINE = [
   "src/engine/systems/festivals.ts",
   "src/engine/systems/finance.ts",
-  "src/engine/systems/ratings.ts",
   "src/engine/systems/rivals.ts",
   "src/engine/utils.ts",
 ];
@@ -33,6 +29,7 @@ export const ARCHITECTURE_BOUNDARY_BASELINE = [
   "src/components/modals/RebootOpportunityModal.tsx -> @/engine/systems/ip/ipRebootEngine",
   "src/components/modals/ReleaseStrategyModal.tsx -> @/engine/systems/ReleaseStrategySystem",
   "src/components/modals/UpfrontsModal.tsx -> @/engine/systems/television/upfrontsEngine",
+  "src/components/modals/tabs/ContentRatingSection.tsx -> @/engine/systems/ratings/ratingEditing",
   "src/components/modals/tabs/ProjectCampaignsTab.tsx -> @/engine/systems/festivals",
   "src/components/modals/tabs/ProjectProductionTab.tsx -> @/engine/systems/greenlight",
   "src/components/streaming/components/DealModal.tsx -> @/engine/systems/buyers",

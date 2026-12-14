@@ -3,6 +3,9 @@ import { randRange, clamp } from "../utils";
 import { evaluateMarketingEfficiency } from "./marketing/efficiencyEvaluator";
 import { calculateTerritorySplit } from "./marketing/territoryDistributor";
 import { getMarketHeat } from "./industry/MacroCycle";
+import { getRatingEconomics } from "./ratings/ratingEconomics";
+import { calculateRegionalPenalties } from "./ratings/regionalRatings";
+import { evaluateRatingForProject } from "./ratings/ratingEvaluation";
 /**
  * Phase 3 & 4 Orchestrator for Release Simulation.
  * Handles Reviews, Opening Weekends, and Territory Distribution.
@@ -199,6 +202,17 @@ export function calculateOpeningWeekend(
   if (effectiveGross < minFloor) {
     effectiveGross = minFloor;
   }
+
+  // Rating economics: restrictive ratings cap theater access and audience
+  // reach, and regionally banned/restricted content loses market share.
+  // Applied after the generic revenue floor — an NC-17 film does not get the
+  // wide-release floor because it does not get a wide release.
+  const effectiveRating =
+    project.rating ??
+    evaluateRatingForProject(project.contentFlags ?? [], project.type === "SERIES" ? "SERIES" : "FILM");
+  const ratingEcon = getRatingEconomics(effectiveRating);
+  effectiveGross *= ratingEcon.theaterAccessPct * ratingEcon.audienceReachMultiplier;
+  effectiveGross *= calculateRegionalPenalties(project);
 
   // 3. Distribute Territories
   const territoryResult = calculateTerritorySplit(effectiveGross, campaign, project.genre);

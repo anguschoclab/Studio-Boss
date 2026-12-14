@@ -199,18 +199,20 @@ describe("RivalRevenueCalculator", () => {
     expect(panned).toBe(200_000); // 0.20 for <40
   });
 
-  it("maps streaming rating premiums case-insensitively and defaults to zero", () => {
-    expect(RivalRevenueCalculator.getRatingStreamingPremium("TV-MA")).toBe(0.15);
+  it("delegates streaming premiums to the canonical rating economics table", () => {
+    expect(RivalRevenueCalculator.getRatingStreamingPremium("TV-MA")).toBe(0.1);
     expect(RivalRevenueCalculator.getRatingStreamingPremium("r")).toBe(0.1);
     expect(RivalRevenueCalculator.getRatingStreamingPremium("G")).toBe(0);
     expect(RivalRevenueCalculator.getRatingStreamingPremium(undefined)).toBe(0);
+    // Unknown ratings normalize to PG-13 (no premium).
     expect(RivalRevenueCalculator.getRatingStreamingPremium("BOGUS")).toBe(0);
   });
 
-  it("maps merch rating multipliers with UNRATED at zero and unknown at 1.0", () => {
-    expect(RivalRevenueCalculator.getRatingMerchMultiplier("UNRATED")).toBe(0);
+  it("delegates merch multipliers to the canonical rating economics table", () => {
+    expect(RivalRevenueCalculator.getRatingMerchMultiplier("UNRATED")).toBe(0.2);
     expect(RivalRevenueCalculator.getRatingMerchMultiplier("G")).toBe(1.3);
     expect(RivalRevenueCalculator.getRatingMerchMultiplier("NC-17")).toBe(0.3);
+    // Unknown ratings normalize to PG-13.
     expect(RivalRevenueCalculator.getRatingMerchMultiplier("BOGUS")).toBe(1.0);
   });
 
