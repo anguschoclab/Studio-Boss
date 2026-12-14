@@ -107,7 +107,7 @@ describe("impact emitter semantics", () => {
     state = {
       ...state,
       relationships: {
-        ...(state.relationships ?? {}),
+        ...state.relationships,
         productionEnhancements: {
           screenplayNotes: { n1: note },
           productionAdditions: {},

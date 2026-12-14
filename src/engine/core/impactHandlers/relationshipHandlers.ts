@@ -55,7 +55,7 @@ export function handleRelationshipUpdated(
     return {
       ...state,
       talentAgentRelationships: {
-        ...(state.talentAgentRelationships || {}),
+        ...state.talentAgentRelationships,
         [relationshipId]:
           relationship as import("../../systems/talent/talentAgentInteractions").TalentAgentRelationship,
       },

@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "react"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "dist",
+    "dev-dist",
+    "node_modules",
+    "coverage",
+    "sim-reports",
+    "electron",
+    ".consolidation-evidence"
+  ],
+  "rules": {
+    "typescript/no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ],
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "react/exhaustive-deps": "warn",
+    "react/preserve-manual-memoization": "off",
+    "react/set-state-in-effect": "warn",
+    "react/static-components": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/test/**/*.ts",
+        "src/test/**/*.tsx"
+      ],
+      "rules": {
+        "typescript/no-explicit-any": "off",
+        "typescript/no-unused-vars": "warn"
+      }
+    },
+    {
+      "files": [
+        "src/engine/**/*.ts"
+      ],
+      "rules": {
+        "typescript/no-explicit-any": "warn"
+      }
+    }
+  ]
+}

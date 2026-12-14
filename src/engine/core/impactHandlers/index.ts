@@ -176,7 +176,7 @@ const handlerRegistry: {
   },
   SHINGLE_DISSOLVED: (state: GameState, impact: import("@/engine/types").StateImpact) => {
     const { shingleId } = impact.payload as { shingleId: string };
-    const existing = { ...(state.entities.shingles || {}) };
+    const existing = { ...state.entities.shingles };
     delete existing[shingleId];
     return {
       ...state,
