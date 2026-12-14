@@ -125,6 +125,38 @@ describe("StudioSidebar", () => {
     ).toBeDefined();
   });
 
+  it("counts only non-released-tier projects in the slate metric", () => {
+    (useGameStore as any).mockImplementation((selector: any) => {
+      const mockState = {
+        gameState: {
+          entities: {
+            projects: {
+              active1: { id: "active1", state: "development" },
+              active2: { id: "active2", state: "post_production" },
+              inactive1: { id: "inactive1", state: "released" },
+              inactive2: { id: "inactive2", state: "post_release" },
+              inactive3: { id: "inactive3", state: "archived" },
+            },
+            talents: {},
+            contracts: {},
+            rivals: {},
+          },
+          finance: { cash: 1000000, weeklyHistory: [] },
+          studio: { prestige: 10, internal: { projects: {}, projectHistory: [] } },
+        },
+        clearGame: vi.fn(),
+      };
+      if (typeof selector === "function") {
+        return selector(mockState);
+      }
+      return mockState;
+    });
+
+    renderSidebar();
+    const slateLabel = screen.getByText(/SLATE/);
+    expect(slateLabel.parentElement?.textContent).toContain("2");
+  });
+
   // ─── Accessibility tests (PR #828) ──────────────────────────────────────
   describe("accessibility", () => {
     it("collapse/expand button has aria-label", () => {
