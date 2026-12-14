@@ -1,5 +1,5 @@
 import { GameState, RivalStudio, NewsEvent, RivalRelation } from "@/engine/types";
-import { generateId } from "../utils";
+import { RandomGenerator } from "../utils/rng";
 import { getSimMemory } from "../core/simMemory";
 import { RegulatorSystem } from "./industry/RegulatorSystem";
 
@@ -81,7 +81,7 @@ export function evaluateAcquisitionTarget(
   return { viable: true, price: finalPrice };
 }
 
-export function executeAcquisition(state: GameState, targetId: string): MergerResult {
+export function executeAcquisition(state: GameState, targetId: string, rng: RandomGenerator): MergerResult {
   const target = state.entities.rivals[targetId];
   if (!target) return { state, newsEvents: [] };
   // The isAcquirable flag is the intended gate — a distressed/valued rival
@@ -91,7 +91,7 @@ export function executeAcquisition(state: GameState, targetId: string): MergerRe
       state,
       newsEvents: [
         {
-          id: generateId("NEWS"),
+          id: rng.uuid("NEWS"),
           week: state.week,
           type: "STUDIO_EVENT" as const,
           headline: `${target.name} REJECTS TAKEOVER`,
@@ -108,7 +108,7 @@ export function executeAcquisition(state: GameState, targetId: string): MergerRe
   if (verdict.blocked) {
     const filingFee = Math.round(evalResult.price * 0.02);
     const blockedNews: NewsEvent = {
-      id: generateId("NEWS"),
+      id: rng.uuid("NEWS"),
       week: state.week,
       type: "STUDIO_EVENT" as const,
       headline: `BLOCKED: Regulators reject ${state.studio.name}'s bid for ${target.name}`,
@@ -157,7 +157,7 @@ export function executeAcquisition(state: GameState, targetId: string): MergerRe
   const newPrestige = Math.min(100, state.studio.prestige + target.strength * 0.2);
 
   const consolidatedNews: NewsEvent = {
-    id: generateId("NEWS"),
+    id: rng.uuid("NEWS"),
     week: state.week,
     type: "STUDIO_EVENT" as const,
     headline: `CONSOLIDATED: ${state.studio.name} absorbs ${target.name}!`,
@@ -206,7 +206,7 @@ function recordPlayerHostility(state: GameState, targetId: string): GameState {
   };
 }
 
-export function executeSabotage(state: GameState, targetId: string): GameState {
+export function executeSabotage(state: GameState, targetId: string, rng: RandomGenerator): GameState {
   const target = state.entities.rivals[targetId];
   if (!target || state.finance.cash < 1_000_000) return state;
 
@@ -218,7 +218,7 @@ export function executeSabotage(state: GameState, targetId: string): GameState {
       ...state.industry,
       rumors: [
         {
-          id: generateId("RUM"),
+          id: rng.uuid("RUM"),
           week: state.week,
           text: `Rumors swirl that ${target.name}'s upcoming blockbuster is facing massive reshoots.`,
           truthful: false,
@@ -231,7 +231,7 @@ export function executeSabotage(state: GameState, targetId: string): GameState {
   };
 }
 
-export function executePoach(state: GameState, targetId: string): MergerResult {
+export function executePoach(state: GameState, targetId: string, rng: RandomGenerator): MergerResult {
   const target = state.entities.rivals[targetId];
   if (!target || state.finance.cash < 3_000_000) return { state, newsEvents: [] };
 
@@ -256,7 +256,7 @@ export function executePoach(state: GameState, targetId: string): MergerResult {
   };
 
   const poachNews: NewsEvent = {
-    id: generateId("NEWS"),
+    id: rng.uuid("NEWS"),
     week: state.week,
     type: "STUDIO_EVENT" as const,
     headline: `${state.studio.name} poaches top executive from ${target.name}!`,

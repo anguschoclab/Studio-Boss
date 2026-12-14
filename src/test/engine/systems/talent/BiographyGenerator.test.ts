@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { emptyRelationshipsState } from "@/engine/types/relationship.types";
 import { tickBiographyGenerator } from "../../../../engine/systems/talent/BiographyGenerator";
 import { RandomGenerator } from "../../../../engine/utils/rng";
 import { GameState, Talent } from "../../../../engine/types";
@@ -8,7 +9,6 @@ function createMockState(overrides: Partial<GameState> = {}): GameState {
     week: 10,
     gameSeed: 1,
     tickCount: 0,
-    game: { currentWeek: 10 },
     finance: { cash: 1_000_000, ledger: [] },
     news: { headlines: [] },
     ip: { vault: [], franchises: {} },
@@ -150,6 +150,7 @@ describe("tickBiographyGenerator", () => {
         contractsByTalentId: {},
       },
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "t1-t2": {
             id: "t1-t2",
@@ -177,7 +178,6 @@ describe("tickBiographyGenerator", () => {
     });
     const state = createMockState({
       week: 20,
-      game: { currentWeek: 20 },
       entities: {
         projects: {},
         releasedProjectIds: [],
@@ -188,6 +188,7 @@ describe("tickBiographyGenerator", () => {
         contractsByTalentId: {},
       },
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "t1-t2": {
             id: "t1-t2",
@@ -222,6 +223,7 @@ describe("tickBiographyGenerator", () => {
         contractsByTalentId: {},
       },
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {},
         cliques: {
           cliques: {
@@ -254,7 +256,6 @@ describe("tickBiographyGenerator", () => {
     });
     const state = createMockState({
       week: 20,
-      game: { currentWeek: 20 },
       entities: {
         projects: {},
         releasedProjectIds: [],
@@ -265,6 +266,7 @@ describe("tickBiographyGenerator", () => {
         contractsByTalentId: {},
       },
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {},
         cliques: {
           cliques: {
@@ -415,6 +417,7 @@ describe("tickBiographyGenerator", () => {
         contractsByTalentId: {},
       },
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {},
       } as any,
     });
@@ -467,6 +470,7 @@ describe("tickBiographyGenerator", () => {
         contractsByTalentId: {},
       },
       relationships: {
+        ...emptyRelationshipsState(),
         relationships: {
           "t2-tX": {
             id: "t2-tX",

@@ -30,7 +30,7 @@ export function handleNewsAdded(state: GameState, _impact: NewsImpact): GameStat
 export function handleSystemTick(state: GameState, impact: SystemTickImpact): GameState {
   const payload = impact.payload || {};
   const typedPayload = payload as Record<string, unknown>;
-  const { week, tickCount, __studioUpdate, studioIdentity, newAchievementId } = typedPayload;
+  const { week, tickCount, __studioUpdate, newAchievementId } = typedPayload;
 
   let updated: GameState = {
     ...state,
@@ -43,20 +43,6 @@ export function handleSystemTick(state: GameState, impact: SystemTickImpact): Ga
     updated = {
       ...updated,
       studio: { ...updated.studio, ...(__studioUpdate as Record<string, unknown>) },
-    };
-  }
-
-  // Studio identity axes update
-  if (studioIdentity) {
-    updated = {
-      ...updated,
-      studio: {
-        ...updated.studio,
-        identity: {
-          ...updated.studio.identity,
-          ...(studioIdentity as Record<string, unknown>),
-        },
-      },
     };
   }
 

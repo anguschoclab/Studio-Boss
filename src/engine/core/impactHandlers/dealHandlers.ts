@@ -8,7 +8,7 @@ import type { DealUpdatedImpact } from "@/engine/types/state.types";
 
 export function handleDealUpdated(state: GameState, impact: DealUpdatedImpact): GameState {
   const { deal, action } = impact.payload;
-  const current = state.deals ?? { activeDeals: [], pendingOffers: [], expiredDeals: [] };
+  const current = state.deals;
   let activeDeals = [...current.activeDeals];
   let expiredDeals = [...current.expiredDeals];
   if (action === "add") {
@@ -20,6 +20,6 @@ export function handleDealUpdated(state: GameState, impact: DealUpdatedImpact): 
   }
   return {
     ...state,
-    deals: { ...current, activeDeals, expiredDeals, pendingOffers: current.pendingOffers ?? [] },
+    deals: { ...current, activeDeals, expiredDeals },
   };
 }

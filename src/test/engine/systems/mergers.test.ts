@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { RandomGenerator } from "@/engine/utils/rng";
 import {
   evaluateAcquisitionTarget,
   executeAcquisition,
@@ -31,7 +32,6 @@ describe("Mergers and Sabotage System", () => {
         name: "Player Studio",
         archetype: "major",
         prestige: 50,
-        internal: { projectHistory: [], projects: {}, contracts: [] },
       },
       entities: {
         projects: {},
@@ -77,12 +77,12 @@ describe("Mergers and Sabotage System", () => {
 
   describe("executeAcquisition", () => {
     it("returns unmodified state if target ID is invalid", () => {
-      const result = executeAcquisition(mockState, "invalid-id");
+      const result = executeAcquisition(mockState, "invalid-id", new RandomGenerator(12345));
       expect(result.state).toBe(mockState);
     });
 
     it("successfully executes acquisition and updates game state", () => {
-      const result = executeAcquisition(mockState, mockTarget.id);
+      const result = executeAcquisition(mockState, mockTarget.id, new RandomGenerator(12345));
       const newState = result.state;
 
       expect(newState.finance.cash).toBe(100_000_000 - 30_000_000 + 5_000_000);
@@ -96,7 +96,7 @@ describe("Mergers and Sabotage System", () => {
 
   describe("executeSabotage", () => {
     it("successfully executes sabotage and generates a rumor", () => {
-      const newState = executeSabotage(mockState, mockTarget.id);
+      const newState = executeSabotage(mockState, mockTarget.id, new RandomGenerator(12345));
       expect(newState.finance.cash).toBe(99_000_000);
       expect(newState.industry.rumors).toHaveLength(1);
     });
@@ -104,7 +104,7 @@ describe("Mergers and Sabotage System", () => {
 
   describe("executePoach", () => {
     it("successfully executes poach, stealing strength and boosting prestige", () => {
-      const result = executePoach(mockState, mockTarget.id);
+      const result = executePoach(mockState, mockTarget.id, new RandomGenerator(12345));
       const newState = result.state;
       expect(newState.finance.cash).toBe(97_000_000);
       expect(newState.entities.rivals[mockTarget.id].strength).toBe(5);

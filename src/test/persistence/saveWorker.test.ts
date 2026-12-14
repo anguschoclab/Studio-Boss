@@ -51,9 +51,9 @@ describe("saveWorker handleLoad with validation", () => {
     vi.resetModules();
   });
 
-  it("returns parsed + validated state for valid save data", async () => {
+  it("returns parsed + validated envelope for valid save data", async () => {
     const validState = initializeGame("Worker Test Studio", "indie");
-    const fileContent = JSON.stringify(validState);
+    const fileContent = JSON.stringify({ version: 3, savedAt: 1713552000000, state: validState });
 
     const mockRoot = createMockRoot(fileContent);
     (navigator as any).storage = { getDirectory: vi.fn().mockResolvedValue(mockRoot) };
@@ -62,7 +62,7 @@ describe("saveWorker handleLoad with validation", () => {
       const { handleLoad } = await import("../../persistence/saveWorker");
       const result = await handleLoad(0);
       expect(result).toBeTruthy();
-      expect((result as any).studio.name).toBe("Worker Test Studio");
+      expect((result as any).state.studio.name).toBe("Worker Test Studio");
     } finally {
       delete (navigator as any).storage;
     }
@@ -98,8 +98,9 @@ describe("saveWorker handleLoad with validation", () => {
 
   it("strips prototype pollution payload from OPFS file", async () => {
     const validState = initializeGame("Proto Test", "mid-tier");
-    // Inject __proto__ pollution into the JSON string directly
-    const fileContent = JSON.stringify(validState).replace(
+    // Inject __proto__ pollution into the envelope JSON string directly
+    const envelope = { version: 3, savedAt: 1713552000000, state: validState };
+    const fileContent = JSON.stringify(envelope).replace(
       '"week":1,',
       '"week":1,"__proto__":{"polluted":true},'
     );
@@ -176,9 +177,10 @@ describe("saveWorker onmessage dispatch", () => {
     );
   });
 
-  it("responds LOAD_SUCCESS with parsed state for a valid save file", async () => {
+  it("responds LOAD_SUCCESS with the parsed envelope for a valid save file", async () => {
     const validState = initializeGame("Load Studio", "indie");
-    const mockRoot = createMockRoot(JSON.stringify(validState));
+    const envelope = { version: 3, savedAt: 1713552000000, state: validState };
+    const mockRoot = createMockRoot(JSON.stringify(envelope));
     (navigator as any).storage = { getDirectory: vi.fn().mockResolvedValue(mockRoot) };
 
     await import("../../persistence/saveWorker");
@@ -189,8 +191,9 @@ describe("saveWorker onmessage dispatch", () => {
     expect(postMessage).toHaveBeenCalledWith(
       expect.objectContaining({ type: "LOAD_SUCCESS", slotId: 1, requestId: "req-3" })
     );
+    // The worker posts the validated envelope under the message's `state` key.
     const payload = postMessage.mock.calls[0][0];
-    expect(payload.state.studio.name).toBe("Load Studio");
+    expect(payload.state.state.studio.name).toBe("Load Studio");
   });
 
   it("responds ERROR when loading a corrupt save file", async () => {

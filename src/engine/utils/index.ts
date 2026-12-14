@@ -38,7 +38,15 @@ export function getWeekDisplay(week: number): { displayWeek: number; year: numbe
 }
 
 /**
- * A seedable, deterministic random number generator (Mulberry32).
+ * The ambient engine stream — a legacy compatibility layer confined to the two
+ * atomic engine boundaries that reseed it on entry: world initialization
+ * (gameInit) and the weekly tick (WeekCoordinator). Player actions must never
+ * consume it; they draw from explicit RandomGenerator instances threaded from
+ * the persisted, domain-separated rngState. Store/UI consumption is banned by
+ * the rngBoundary source test.
+ *
+ * The crypto-seeded default exists solely as the entropy bootstrap for
+ * seedless game creation; both atomic boundaries reseed before any draw.
  */
 let currentRandomSource = () => {
   const array = new Uint32Array(1);
@@ -57,8 +65,9 @@ export function setDeterministicSeed(seed: number) {
 }
 
 /**
- * The primary random function for the engine.
- * Defaults to non-deterministic unless setDeterministicSeed is called.
+ * Draws from the ambient engine stream. Legitimate only inside atomic engine
+ * boundaries (world initialization, the weekly tick) that reseed the stream
+ * on entry — see the boundary contract above.
  */
 export function rand(): number {
   return currentRandomSource();
@@ -81,10 +90,13 @@ export function generateId(prefix: string = ""): string {
 }
 
 /**
- * Legacy secureRandom — avoided in core simulation for determinism.
+ * Legacy alias for rand() — same ambient stream, same boundary contract.
+ * Retained for compatibility with pre-consolidation call sites; new code
+ * inside tick/init boundaries should call rand() directly, and anything
+ * outside those boundaries must use an explicit RandomGenerator instead.
  */
 export function secureRandom(): number {
-  return rand(); // Redirect to our seedable source for unified determinism
+  return rand();
 }
 
 /**

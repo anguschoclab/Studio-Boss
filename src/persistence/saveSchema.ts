@@ -13,13 +13,12 @@ export function safeJsonParse(jsonString: string): unknown {
   return JSON.parse(jsonString, reviver as (key: string, value: unknown) => unknown);
 }
 
-export const SAVE_SCHEMA = z
+const STATE_SCHEMA = z
   .object({
     week: z.number().int().positive(),
     gameSeed: z.number(),
     tickCount: z.number(),
-    saveVersion: z.number().int().positive(),
-    game: z.object({ currentWeek: z.number() }).passthrough(),
+    rngState: z.number(),
     finance: z
       .object({
         cash: z.number(),
@@ -34,14 +33,6 @@ export const SAVE_SCHEMA = z
         name: z.string(),
         archetype: z.enum(["major", "mid-tier", "indie"]),
         prestige: z.number(),
-        internal: z
-          .object({
-            projectHistory: z.array(z.string()),
-            projects: z.record(z.string(), z.unknown()),
-            contracts: z.array(z.unknown()),
-          })
-          .passthrough()
-          .optional(),
       })
       .passthrough(),
     entities: z
@@ -83,8 +74,76 @@ export const SAVE_SCHEMA = z
       .passthrough(),
     history: z.array(z.unknown()),
     eventHistory: z.array(z.unknown()),
+    simMemory: z.object({}).passthrough(),
+    relationships: z
+      .object({
+        relationships: z.record(z.string(), z.unknown()),
+        cliques: z.object({}).passthrough(),
+        productionEnhancements: z.object({}).passthrough(),
+        marketingPromotions: z.object({}).passthrough(),
+        discovery: z.object({}).passthrough(),
+      })
+      .passthrough(),
+    deals: z
+      .object({
+        activeDeals: z.array(z.unknown()),
+        expiredDeals: z.array(z.unknown()),
+      })
+      .passthrough(),
+    talentAgentRelationships: z.record(z.string(), z.unknown()),
+    tvRecommendations: z.object({}).passthrough(),
+    pendingDecisions: z.array(z.unknown()),
   })
   .passthrough();
+
+/**
+ * The persistence envelope owns format versioning and timestamps; runtime
+ * state carries neither. Backward compatibility with other versions is
+ * intentionally unsupported — wrong-version saves are rejected, not migrated.
+ */
+export const ENVELOPE_VERSION = 3;
+
+export const SAVE_SCHEMA = z
+  .object({
+    version: z.number().int().positive(),
+    savedAt: z.number(),
+    state: STATE_SCHEMA,
+  })
+  .passthrough();
+
+/** Keys banned inside runtime state: legacy mirrors and leaked persistence metadata. */
+const FORBIDDEN_STATE_KEYS = ["saveVersion", "savedAt", "game"] as const;
+
+/**
+ * Deep-scan for non-finite numbers (NaN/Infinity survive JSON as 1e999-style
+ * exponent overflow). Validation happens once per load, so the walk is cheap
+ * insurance against corrupted or hand-edited saves.
+ */
+function findNonFiniteNumber(value: unknown, path: string, depth = 0): string | null {
+  if (depth > 40) return null;
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? null : `${path} is not finite`;
+  }
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      const found = findNonFiniteNumber(value[i], `${path}[${i}]`, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (value && typeof value === "object") {
+    for (const key in value as Record<string, unknown>) {
+      if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
+      const found = findNonFiniteNumber(
+        (value as Record<string, unknown>)[key],
+        path ? `${path}.${key}` : key,
+        depth + 1
+      );
+      if (found) return found;
+    }
+  }
+  return null;
+}
 
 export type ValidationResult = { success: true; data: unknown } | { success: false; error: string };
 
@@ -255,7 +314,26 @@ export function validateSaveData(parsed: unknown): ValidationResult {
   if (!result.success) {
     return { success: false, error: JSON.stringify(result.error.issues, null, 2) };
   }
-  const integrityError = checkReferentialIntegrity(result.data);
+  const envelope = result.data as { version: number; state: Record<string, unknown> };
+  if (envelope.version !== ENVELOPE_VERSION) {
+    return {
+      success: false,
+      error: `Unsupported save version ${envelope.version}; expected ${ENVELOPE_VERSION}`,
+    };
+  }
+  for (const key of FORBIDDEN_STATE_KEYS) {
+    if (key in envelope.state) {
+      return {
+        success: false,
+        error: `runtime state carries forbidden legacy/persistence key '${key}'`,
+      };
+    }
+  }
+  const nonFinite = findNonFiniteNumber(envelope.state, "state");
+  if (nonFinite) {
+    return { success: false, error: nonFinite };
+  }
+  const integrityError = checkReferentialIntegrity(envelope.state);
   if (integrityError) {
     return { success: false, error: integrityError };
   }

@@ -68,7 +68,7 @@ describe("Relations ledger — player hostility is remembered", () => {
     state.finance.cash = 10_000_000;
     state.entities.rivals = { "riv-1": createMockRival({ id: "riv-1", strength: 50 }) };
 
-    const { state: next } = executePoach(state, "riv-1");
+    const { state: next } = executePoach(state, "riv-1", new RandomGenerator(12345));
     const rel = next.simMemory!.rivalRelations["riv-1"];
     expect(rel.playerPoaches).toBe(1);
     expect(rel.lastHostileWeek).toBe(44);
@@ -79,7 +79,7 @@ describe("Relations ledger — player hostility is remembered", () => {
     state.finance.cash = 10_000_000;
     state.entities.rivals = { "riv-1": createMockRival({ id: "riv-1" }) };
 
-    const next = executeSabotage(state, "riv-1");
+    const next = executeSabotage(state, "riv-1", new RandomGenerator(12345));
     const rel = next.simMemory!.rivalRelations["riv-1"];
     expect(rel.lastHostileWeek).toBe(44);
   });

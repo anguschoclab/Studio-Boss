@@ -1,5 +1,5 @@
 import { GameState, StateImpact, WeekSummary, GameEvent } from "../types";
-import { RandomGenerator } from "../utils/rng";
+import { RandomGenerator, deriveSeed } from "../utils/rng";
 import { applyImpacts } from "../core/impactReducer";
 import { setDeterministicSeed } from "../utils";
 import { impacts as I } from "../core/impacts";
@@ -137,12 +137,15 @@ export class WeekCoordinator {
     summary: WeekSummary;
     impacts: StateImpact[];
   } {
-    // 1. Preparation Phase (The Valve)
-    const tickSeed = (state.gameSeed || 12345) + (state.tickCount || 0);
+    // 1. Preparation Phase (The Valve). The tick stream is domain-separated
+    // from world generation and player actions, derived from the canonical
+    // week being produced — never ad hoc addition, never a silent fallback.
+    const targetWeek = state.week + 1;
+    const tickSeed = deriveSeed(state.gameSeed, "week", targetWeek);
     setDeterministicSeed(tickSeed);
 
     const context: TickContext = {
-      week: state.week + 1,
+      week: targetWeek,
       tickCount: (state.tickCount || 0) + 1,
       rng: new RandomGenerator(tickSeed),
       timestamp: 1713552000000 + state.week * 604800000, // Deterministic: 2024-04-20 + weeks

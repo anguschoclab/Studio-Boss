@@ -79,7 +79,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       const currentCash = state.finance.cash;
       if (currentCash < finalFee) return s;
 
-      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
+      const rng = new RandomGenerator(state.rngState);
 
       const contract: Contract = {
         id: rng.uuid("CON") as ContractId,
@@ -175,7 +175,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       const lockFee = fee || talent.fee * 2;
       if (state.finance.cash < lockFee) return s;
 
-      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
+      const rng = new RandomGenerator(state.rngState);
       const acceptanceChance = 70;
       const accepted = rng.next() * 100 <= acceptanceChance;
 
@@ -306,7 +306,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       const talent = state.entities.talents[talentId];
       if (!talent) return s;
       if (state.finance.cash < premiumFee) return s;
-      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
+      const rng = new RandomGenerator(state.rngState);
       const deal: TalentPact = {
         id: rng.uuid("PCT") as PactId,
         talentId,
@@ -360,7 +360,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       if (oppIndex === -1) return s;
 
       const opp = state.market.opportunities[oppIndex];
-      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
+      const rng = new RandomGenerator(state.rngState);
       let currentHighest = 0;
       if (opp.bids) {
         for (const bidId in opp.bids) {
@@ -392,7 +392,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         initialBuzzBonus: opp.qualityBonus,
       };
 
-      const { project, newContracts, talentFees } = buildProjectAndContracts(state, params);
+      const { project, newContracts, talentFees } = buildProjectAndContracts(state, params, rng);
 
       if (params.format !== "unscripted") {
         const roles: CharacterArchetype[] = [
@@ -481,7 +481,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         },
       };
 
-      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
+      const rng = new RandomGenerator(state.rngState);
       const aggressiveRivals: RivalStudio[] = [];
       for (const rId in state.entities.rivals) {
         const r = state.entities.rivals[rId];

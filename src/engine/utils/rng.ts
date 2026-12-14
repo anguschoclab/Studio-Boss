@@ -74,3 +74,54 @@ export class RandomGenerator {
     return this.state;
   }
 }
+
+/**
+ * Domain-separated seed derivation.
+ *
+ * Combines a base seed with a domain tag and an optional numeric
+ * discriminator through FNV-1a-style mixing, so the world-generation,
+ * weekly-tick, and player-action streams never correlate with or reproduce
+ * one another — and none ever collapses onto the raw base seed.
+ *
+ * Deterministic across processes and JSON round trips: depends only on the
+ * numeric value of the inputs.
+ */
+export function deriveSeed(baseSeed: number, domain: string, discriminator?: number): number {
+  let h = 0x811c9dc5; // FNV offset basis
+
+  const mix32 = (v: number) => {
+    h ^= v & 0xffff;
+    h = Math.imul(h, 0x01000193);
+    h ^= (v >>> 16) & 0xffff;
+    h = Math.imul(h, 0x01000193);
+  };
+
+  mix32(baseSeed >>> 0);
+
+  // Domain tag, length-prefixed so no concatenation of tag + discriminator
+  // representation can collide across domains.
+  h ^= domain.length & 0xffff;
+  h = Math.imul(h, 0x01000193);
+  for (let i = 0; i < domain.length; i++) {
+    h ^= domain.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+
+  // Presence of the discriminator is itself mixed in, keeping the
+  // undiscriminated stream distinct from every discriminated one.
+  if (discriminator === undefined) {
+    h ^= 0x9e3779b9;
+    h = Math.imul(h, 0x01000193);
+  } else {
+    h ^= 0x85ebca6b;
+    h = Math.imul(h, 0x01000193);
+    mix32(discriminator >>> 0);
+  }
+
+  // Final avalanche so nearby inputs decorrelate fully.
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x27d4eb2f);
+  h ^= h >>> 15;
+
+  return h >>> 0;
+}

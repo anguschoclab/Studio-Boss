@@ -1,13 +1,8 @@
-import { describe, it } from "vitest";
+import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { join } from "path";
-import ts from "typescript";
-import { expectDebtBaseline } from "./helpers/ratchet";
-import { RNG_BOUNDARY_BASELINE } from "./baselines";
 
 const ROOT = join(__dirname, "../../..");
-const SCAN_DIRS = ["src/store", "src/components", "src/pages", "src/hooks"];
-const AMBIENT_HELPERS = new Set(["generateId", "rand", "randRange", "secureRandom", "pick"]);
 
 function walk(dir: string, files: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
@@ -18,37 +13,82 @@ function walk(dir: string, files: string[] = []): string[] {
   return files;
 }
 
-function ambientImportViolations(file: string): string[] {
-  const text = readFileSync(file, "utf8");
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true);
-  const violations: string[] = [];
-  for (const statement of source.statements) {
-    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteralLike(statement.moduleSpecifier)) {
-      continue;
-    }
-    const specifier = statement.moduleSpecifier.text;
-    if (!/(^|\/)engine\/utils$/.test(specifier) && specifier !== "@/engine/utils") continue;
-    const named = statement.importClause?.namedBindings;
-    if (!named || !ts.isNamedImports(named)) continue;
-    for (const element of named.elements) {
-      const imported = element.propertyName?.text ?? element.name.text;
-      if (AMBIENT_HELPERS.has(imported)) violations.push(`${file}: ${imported}`);
-    }
-  }
-  return violations;
-}
+/**
+ * T3 — RNG boundary contract (source scan).
+ *
+ * The ambient engine stream (`rand`, `generateId`, `randRange`, `pick`,
+ * `secureRandom` from engine/utils) is a legacy compatibility layer confined
+ * to atomic engine boundaries: world initialization and the weekly tick.
+ * Store, UI, and persistence layers must never consume it — player-action
+ * randomness flows through explicit RandomGenerator instances threaded from
+ * the persisted rngState.
+ */
+describe("RNG boundary", () => {
+  const AMBIENT_TOKENS = /\b(generateId|randRange|secureRandom)\s*\(|\b(rand|pick)\s*\(/;
 
-describe("RNG ownership boundaries", () => {
-  it("matches the recorded store/UI ambient RNG baseline", () => {
+  function ambientConsumersIn(dirs: string[]): string[] {
     const violations: string[] = [];
-    for (const dir of SCAN_DIRS) {
-      for (const file of walk(join(ROOT, dir))) {
-        const rel = file.slice(ROOT.length + 1);
-        violations.push(...ambientImportViolations(rel));
-        if (readFileSync(file, "utf8").includes("Math.random"))
-          violations.push(`${rel}: Math.random`);
+    for (const dir of dirs) {
+      const abs = join(ROOT, dir);
+      let files: string[];
+      try {
+        files = walk(abs);
+      } catch {
+        continue;
+      }
+      for (const file of files) {
+        const text = readFileSync(file, "utf8");
+        // Only files importing the ambient engine utils can consume it.
+        if (!/from "@\/engine\/utils"|from "@\/engine\/utils\/index"/.test(text)) continue;
+        if (AMBIENT_TOKENS.test(text)) {
+          violations.push(file.slice(ROOT.length + 1));
+        }
       }
     }
-    expectDebtBaseline(violations, RNG_BOUNDARY_BASELINE);
+    return violations;
+  }
+
+  it("store, UI, hooks, and persistence never consume the ambient engine stream", () => {
+    const violations = ambientConsumersIn([
+      "src/store",
+      "src/components",
+      "src/pages",
+      "src/hooks",
+      "src/persistence",
+    ]);
+    expect(violations).toEqual([]);
+  });
+
+  it("production code uses no unseeded randomness outside the entropy bootstrap", () => {
+    // crypto.getRandomValues in engine/utils/index.ts is the designated
+    // entropy bootstrap for seedless game creation — the one permitted site.
+    const ALLOWED = new Set(["src/engine/utils/index.ts"]);
+    const violations: string[] = [];
+    for (const dir of ["src/engine", "src/store", "src/components", "src/pages", "src/hooks"]) {
+      for (const file of walk(join(ROOT, dir))) {
+        const rel = file.slice(ROOT.length + 1);
+        if (ALLOWED.has(rel)) continue;
+        const text = readFileSync(file, "utf8");
+        const withoutComments = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+        if (/Math\.random\s*\(|crypto\.getRandomValues|crypto\.randomUUID/.test(withoutComments)) {
+          violations.push(rel);
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it("store actions thread explicit RandomGenerator instances rather than ?? gameSeed fallbacks", () => {
+    // The `rngState ?? gameSeed` fallback re-correlates the player-action
+    // stream with the raw world seed whenever rngState is absent. With
+    // rngState required and initialized at creation, the fallback is banned.
+    const violations: string[] = [];
+    for (const file of walk(join(ROOT, "src/store"))) {
+      const text = readFileSync(file, "utf8");
+      if (/rngState\s*\?\?\s*\w*\.?gameSeed/.test(text)) {
+        violations.push(file.slice(ROOT.length + 1));
+      }
+    }
+    expect(violations).toEqual([]);
   });
 });

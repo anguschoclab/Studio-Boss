@@ -15,14 +15,6 @@ import { Rumor, MarketEvent } from "./engine.types";
 import { FinanceState, IPState } from "./state.types";
 import { SyndicationTier } from "../data/syndicationConfig";
 
-export interface MergerOffer {
-  id: string;
-  acquirerId: string;
-  targetId: string;
-  status: "pending" | "accepted" | "rejected";
-  terms?: unknown;
-}
-
 export interface GameEvent {
   id: string;
   week: number;
@@ -111,12 +103,12 @@ export interface GameState {
   week: number;
   gameSeed: number;
   tickCount: number;
-  rngState?: number;
-  /** Wall-clock ms when this state was last persisted (set by saveGame). */
-  savedAt?: number;
-  game: {
-    currentWeek: number;
-  };
+  /**
+   * Player-action stream position, initialized at game creation from
+   * deriveSeed(gameSeed, "player-actions") and advanced by every store action
+   * that draws randomness. Required: there is no legitimate state without it.
+   */
+  rngState: number;
   /** Headless-sim bidding persona (set by SimulationRunner; absent in the UI game). */
   persona?: string;
   finance: FinanceState;
@@ -139,16 +131,6 @@ export interface GameState {
     /** Studio progression level (drives overhead scaling); absent = 1. */
     level?: number;
     culture?: StudioCulture;
-    /**
-     * @deprecated Stale mirror — canonical storage is `entities.projects` /
-     * `entities.contracts`. Retained only for save-schema compatibility; no
-     * runtime code reads or writes it.
-     */
-    internal?: {
-      projectHistory: string[]; // List of project IDs
-      projects: Record<string, Project>;
-      contracts: Contract[];
-    };
     ownedPlatforms?: string[];
     // Loan system
     loans?: import("./state.types").LoanRecord[];
@@ -157,9 +139,7 @@ export interface GameState {
     achievements?: string[];
     resolvedCrisesCount?: number;
     bookmarks?: Bookmark[];
-    snapshotHistory?: unknown[];
     activeCampaigns?: Record<string, import("./state.types").CampaignData>;
-    identity?: Record<string, unknown>;
   };
   market: {
     opportunities: Opportunity[];
@@ -177,7 +157,6 @@ export interface GameState {
     rumors?: Rumor[];
     scandals?: Scandal[];
     distressedOffers?: import("./distress.types").DistressedAssetOffer[];
-    activeMergers?: MergerOffer[];
   };
   // UI Data Vis Extensions (Epic 4)
   culture: {
@@ -186,21 +165,25 @@ export interface GameState {
   history: StudioSnapshot[];
   eventHistory: GameEvent[];
   weekSummaries: import("./engine.types").WeekSummary[];
-  deals?: {
+  deals: {
     activeDeals: import("./talent.types").TalentPact[];
-    pendingOffers?: unknown[];
     expiredDeals: import("./talent.types").TalentPact[];
   };
-  talentAgentRelationships?: Record<
+  talentAgentRelationships: Record<
     string,
     import("../systems/talent/talentAgentInteractions").TalentAgentRelationship
   >;
-  relationships?: import("./relationship.types").RelationshipsState;
-  tvRecommendations?: {
-    recommendations?: Record<string, import("./tv-recommendations.types").TVShowRecommendation>;
+  relationships: import("./relationship.types").RelationshipsState;
+  tvRecommendations: {
+    recommendations: Record<string, import("./tv-recommendations.types").TVShowRecommendation>;
   };
-  saveVersion?: number;
-  simMemory?: import("./state.types").SimMemory;
+  simMemory: import("./state.types").SimMemory;
+  /**
+   * Blocking player decisions emitted by the engine and not yet resolved.
+   * Persisted so an in-flight decision survives save/load; the UI rehydrates
+   * its modal queue from this canonical record (see uiStore).
+   */
+  pendingDecisions: import("./modal.types").PendingDecision[];
 }
 
 export interface SaveSlotMeta {

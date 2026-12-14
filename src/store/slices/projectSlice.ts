@@ -58,8 +58,8 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
   createProject: (params) => {
     set((s) => {
       if (!s.gameState) return s;
-      const rng = new RandomGenerator(s.gameState.rngState ?? s.gameState.gameSeed);
-      const { project, newContracts, talentFees } = buildProjectAndContracts(s.gameState, params);
+      const rng = new RandomGenerator(s.gameState.rngState);
+      const { project, newContracts, talentFees } = buildProjectAndContracts(s.gameState, params, rng);
 
       const stateAfterFees = applyStateImpact(s.gameState, {
         type: "FUNDS_DEDUCTED",
@@ -303,8 +303,8 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
         initialBuzzBonus: Math.floor(asset.decayRate * 50) + 20,
       };
 
-      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
-      const { project, newContracts } = buildProjectAndContracts(state, rebootParams);
+      const rng = new RandomGenerator(state.rngState);
+      const { project, newContracts } = buildProjectAndContracts(state, rebootParams, rng);
 
       const impacts: StateImpact[] = [
         {
@@ -369,8 +369,8 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
       const fatigue = selectFatigueForAsset(state, ipAssetId);
       const rebootParams = buildRebootParams(asset, fatigue);
 
-      const rng = new RandomGenerator(state.rngState ?? state.gameSeed);
-      const { project, newContracts } = buildProjectAndContracts(state, rebootParams);
+      const rng = new RandomGenerator(state.rngState);
+      const { project, newContracts } = buildProjectAndContracts(state, rebootParams, rng);
 
       const impacts: StateImpact[] = [
         {

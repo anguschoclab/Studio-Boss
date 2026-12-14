@@ -5,7 +5,7 @@
  * disk I/O using Origin Private File System (OPFS).
  */
 
-import { parseAndValidate } from "./saveSchema";
+import { parseAndValidate, ENVELOPE_VERSION } from "./saveSchema";
 
 self.onmessage = async (e: MessageEvent) => {
   const { type, slotId, state, requestId } = e.data;
@@ -32,9 +32,11 @@ async function handleSave(slotId: string | number, state: unknown) {
   const accessHandle = await fileHandle.createSyncAccessHandle();
 
   try {
-    // 1. Off-thread serialization
+    // 1. Off-thread serialization. The envelope owns format versioning and
+    // the write timestamp; runtime state carries neither.
+    const envelope = { version: ENVELOPE_VERSION, savedAt: Date.now(), state };
     const encoder = new TextEncoder();
-    const buffer = encoder.encode(JSON.stringify(state));
+    const buffer = encoder.encode(JSON.stringify(envelope));
 
     // 2. Synchronous high-speed write
     accessHandle.truncate(0);

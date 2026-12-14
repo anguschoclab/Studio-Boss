@@ -1,6 +1,6 @@
 import { ArchetypeKey, RivalStudio, GameState } from "../types/studio.types";
 import { MarketState } from "../types/state.types";
-import { CURRENT_SAVE_VERSION, defaultSimMemory } from "./simMemory";
+import { defaultSimMemory } from "./simMemory";
 import { ALL_GENRES, initializeTrends } from "../systems/trends";
 import { ARCHETYPES } from "../data/archetypes";
 import { BrandSystem } from "../generators/BrandSystem";
@@ -10,6 +10,8 @@ import { generateFamilies, generateTalentPool } from "../generators/talent";
 import { generateBuyers } from "../generators/buyers";
 import { generateAgencies, generateAgents } from "../generators/agencies";
 import { pick, randRange, setDeterministicSeed, rand, generateId } from "../utils";
+import { deriveSeed } from "../utils/rng";
+import { emptyRelationshipsState } from "../types/relationship.types";
 import { generateOpportunity } from "../generators/opportunities";
 import { generateProjectTitle } from "../generators/titles";
 
@@ -28,9 +30,11 @@ export function initializeGame(
   archetype: ArchetypeKey,
   seed?: number
 ): GameState {
-  // 1. Initialize PRNG for determinism
+  // 1. Initialize PRNG for determinism. The ambient legacy stream is seeded
+  // from the world-generation domain so it can never reproduce the weekly-tick
+  // or player-action streams.
   const gameSeed = seed ?? Math.floor(rand() * 1_000_000);
-  setDeterministicSeed(gameSeed);
+  setDeterministicSeed(deriveSeed(gameSeed, "world-generation"));
 
   const arch = ARCHETYPES[archetype];
   const rivalArchetypes: ArchetypeKey[] = ["major", "mid-tier", "indie"];
@@ -189,7 +193,7 @@ export function initializeGame(
     week: 1,
     gameSeed,
     tickCount: 0,
-    game: { currentWeek: 1 },
+    rngState: deriveSeed(gameSeed, "player-actions"),
     finance: {
       cash: arch.startingCash,
       ledger: [],
@@ -263,7 +267,11 @@ export function initializeGame(
         events: [],
       },
     ],
-    saveVersion: CURRENT_SAVE_VERSION,
     simMemory: defaultSimMemory(),
+    deals: { activeDeals: [], expiredDeals: [] },
+    talentAgentRelationships: {},
+    relationships: emptyRelationshipsState(),
+    tvRecommendations: { recommendations: {} },
+    pendingDecisions: [],
   };
 }

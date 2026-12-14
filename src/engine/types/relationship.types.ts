@@ -32,29 +32,43 @@ export interface TalentRelationship {
   lastUpdatedWeek: number;
 }
 
-// For storage in state
+// For storage in state. Every subsection is required with explicit empty
+// defaults — live systems read them unconditionally, so load-bearing-optional
+// blobs are banned.
 export interface RelationshipsState {
-  relationships?: Record<string, TalentRelationship>; // key: "talentA-talentB" (sorted alphabetically)
-  cliques?: {
+  relationships: Record<string, TalentRelationship>; // key: "talentA-talentB" (sorted alphabetically)
+  cliques: {
     cliques: Record<string, import("./clique.types").Clique>;
     memberCliqueMap: Record<string, string[]>; // talentId -> cliqueIds
   };
-  productionEnhancements?: {
+  productionEnhancements: {
     screenplayNotes: Record<string, import("./production.types").ScreenplayNote>;
     productionAdditions: Record<string, import("./production.types").ProductionAddition>;
     creditScenes: Record<string, import("./production.types").CreditScene>;
   };
-  marketingPromotions?: {
+  marketingPromotions: {
     talkShowAppearances: Record<string, import("./marketing.types").TalkShowAppearance>;
     photoshoots: Record<string, import("./marketing.types").MagazinePhotoshoot>;
     activePressTours: Record<string, import("./marketing.types").PressTour>;
   };
-  discovery?: Partial<{
+  discovery: {
     breakoutStars: Record<string, import("./discovery.types").BreakoutStar>;
     guestStarBookings: Record<string, import("./discovery.types").GuestStarBooking>;
     hiddenTalentPool: Record<string, import("./discovery.types").HiddenTalent>;
     discoveryLog: string[];
-  }>;
+  };
+}
+
+
+/** Canonical empty defaults for every relationships subsection. */
+export function emptyRelationshipsState(): RelationshipsState {
+  return {
+    relationships: {},
+    cliques: { cliques: {}, memberCliqueMap: {} },
+    productionEnhancements: { screenplayNotes: {}, productionAdditions: {}, creditScenes: {} },
+    marketingPromotions: { talkShowAppearances: {}, photoshoots: {}, activePressTours: {} },
+    discovery: { breakoutStars: {}, guestStarBookings: {}, hiddenTalentPool: {}, discoveryLog: [] },
+  };
 }
 
 // Helper type for relationship formation

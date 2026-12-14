@@ -14,7 +14,6 @@ import { BUDGET_TIERS } from "@/engine/data/budgetTiers";
 import { TV_FORMATS } from "@/engine/data/tvFormats";
 import { UNSCRIPTED_FORMATS } from "@/engine/data/unscriptedFormats";
 import { getFilmStats, getTvStats, getUnscriptedStats } from "@/engine/systems/stats";
-import { randRange, generateId } from "@/engine/utils";
 import { applyImpacts } from "@/engine/core/impactReducer";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { deriveContentFlags } from "@/engine/systems/ratings/contentDerivation";
@@ -54,7 +53,8 @@ function getProjectStats(
 function prepareTalentAndContracts(
   state: GameState,
   attachedTalentIds: string[] | undefined,
-  projectId: string
+  projectId: string,
+  rng: RandomGenerator
 ) {
   const ids = attachedTalentIds || [];
   const talentPool = state.entities.talents;
@@ -68,7 +68,7 @@ function prepareTalentAndContracts(
       attachedTalent.push(t);
       talentFees += t.fee || 0;
       newContracts.push({
-        id: generateId("CNT"),
+        id: rng.uuid("CNT"),
         talentId: t.id,
         projectId,
         fee: t.fee,
@@ -82,30 +82,31 @@ function prepareTalentAndContracts(
 
 export function buildProjectAndContracts(
   state: GameState,
-  params: CreateProjectParams
+  params: CreateProjectParams,
+  rng: RandomGenerator
 ): { project: Project; newContracts: Contract[]; talentFees: number } {
   const tier = BUDGET_TIERS[params.budgetTier];
   const stats = getProjectStats(params, tier);
   const { budget, weeklyCost, developmentWeeks, productionWeeks, renewable } = stats;
 
-  const projectId = generateId("PRJ");
+  const projectId = rng.uuid("PRJ");
   const { talentFees, newContracts } = prepareTalentAndContracts(
     state,
     params.attachedTalentIds,
-    projectId
+    projectId,
+    rng
   );
 
   const totalBudget = budget + talentFees;
-  const initialBuzz = Math.floor(randRange(30, 70)) + (params.initialBuzzBonus || 0);
+  const initialBuzz = Math.floor(rng.range(30, 70)) + (params.initialBuzzBonus || 0);
 
   // Content flags drive the rating pipeline (theater access, regional
-  // penalties, edit-for-rating). Derived from genre/audience with the game
-  // rng so the same seed reproduces the same content profile.
-  const flagRng = new RandomGenerator((state.rngState ?? state.gameSeed) + totalBudget);
+  // penalties, edit-for-rating). They draw from the same action stream as the
+  // ids and buzz — one explicit stream per player action, threaded end to end.
   const contentFlags = deriveContentFlags(
     params.genre,
     params.targetAudience || "General Audience",
-    flagRng
+    rng
   );
   const projectType = params.format === "film" ? "FILM" : "SERIES";
   const rating = evaluateRatingForProject(contentFlags, projectType);

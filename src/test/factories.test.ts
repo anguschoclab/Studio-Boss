@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { CURRENT_SAVE_VERSION } from "@/engine/core/simMemory";
 import {
   createMockBuyer,
   createMockGameState,
@@ -11,8 +10,8 @@ import {
 describe("canonical test factories", () => {
   it("creates a complete current-version game state", () => {
     const state = createMockGameState();
-    expect(state.saveVersion).toBe(CURRENT_SAVE_VERSION);
-    expect(state.week).toBe(state.game.currentWeek);
+    expect(state.week).toBe(1);
+    expect(typeof state.rngState).toBe("number");
     expect(state.entities.projects).toEqual({});
     expect(state.entities.talents).toEqual({});
     expect(state.market.opportunities).toEqual([]);
