@@ -4,9 +4,7 @@ import type {
   Talent,
   RivalStudio,
   Buyer,
-  Franchise,
-  Award,
-} from "@/engine/types";
+  Franchise,} from "@/engine/types";
 import type {
   NewsImpact,
   FundsImpact,
@@ -18,9 +16,7 @@ import type {
   RivalUpdateImpact,
   IndustryUpdateImpact,
   ModalTriggeredImpact,
-  FranchiseUpdatedImpact,
-  AwardWonImpact,
-  FinanceTransactionImpact,
+  FranchiseUpdatedImpact,  FinanceTransactionImpact,
 } from "@/engine/types/state.types";
 
 /**
@@ -114,7 +110,4 @@ export const impacts = {
     };
   },
 
-  awardWon(projectId: string, award: Award): AwardWonImpact {
-    return { type: "AWARD_WON", payload: { projectId, award } };
-  },
 };

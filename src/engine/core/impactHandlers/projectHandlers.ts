@@ -1,9 +1,7 @@
 import { GameState } from "@/engine/types";
 import type {
   ProjectUpdateImpact,
-  ProjectRemovedImpact,
-  AwardWonImpact,
-  PilotGraduatedImpact,
+  ProjectRemovedImpact,  PilotGraduatedImpact,
 } from "@/engine/types/state.types";
 
 /**
@@ -61,25 +59,6 @@ export function handleProjectRemoved(state: GameState, impact: ProjectRemovedImp
   };
 }
 
-export function handleAwardWon(state: GameState, impact: AwardWonImpact): GameState {
-  const { projectId, award } = impact.payload;
-  if (!state.entities?.projects) return state;
-  const projects = { ...state.entities.projects };
-  const project = projects[projectId];
-  if (project) {
-    projects[projectId] = {
-      ...project,
-      awards: [...(project.awards || []), award],
-    };
-  }
-  return {
-    ...state,
-    entities: {
-      ...state.entities,
-      projects,
-    },
-  };
-}
 
 export function handlePilotGraduated(state: GameState, impact: PilotGraduatedImpact): GameState {
   const { projectId, nextState } = impact.payload;

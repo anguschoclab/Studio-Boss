@@ -165,7 +165,6 @@ export type ImpactType =
   | "PROJECT_CREATED"
   | "PROJECT_UPDATED"
   | "PROJECT_REMOVED"
-  | "AWARD_WON"
   | "PILOT_GRADUATED"
   | "NEWS_ADDED"
   | "TALENT_UPDATED"
@@ -185,7 +184,6 @@ export type ImpactType =
   | "LEDGER_UPDATED"
   | "FINANCE_TRANSACTION"
   | "FINANCE_SNAPSHOT_ADDED"
-  | "SYNC_M_A_FUNDS"
   | "INDUSTRY_UPDATE"
   | "STUDIO_UPDATED"
   | "ACHIEVEMENT_UNLOCKED"
@@ -215,7 +213,6 @@ export type ImpactType =
   | "DISCOVERY_STATE_UPDATED"
   | "FRANCHISE_UPDATED"
   | "VAULT_ASSET_UPDATED"
-  | "FORMAT_LICENSED"
   | "DEAL_UPDATED"
   | "CASTING_CONSTRAINT_VIOLATION"
   | "CASTING_PREMIUM_DEMAND"
@@ -380,10 +377,6 @@ export interface FinanceSnapshotImpact extends BaseImpact {
   type: "FINANCE_SNAPSHOT_ADDED";
   payload: { snapshot: FinancialSnapshot };
 }
-export interface SyncMAFundsImpact extends BaseImpact {
-  type: "SYNC_M_A_FUNDS";
-  payload: { amount: number };
-}
 export interface StudioUpdatedImpact extends BaseImpact {
   type: "STUDIO_UPDATED";
   payload: {
@@ -463,10 +456,6 @@ export interface IndustryUpdateImpact extends BaseImpact {
 }
 
 // Generic impact interfaces for typed impacts whose payloads are handled by their respective handler modules
-export interface AwardWonImpact extends BaseImpact {
-  type: "AWARD_WON";
-  payload: { projectId: string; award: import("./project.types").Award };
-}
 export interface TalentAddedImpact extends BaseImpact {
   type: "TALENT_ADDED";
   payload: { talents: import("./talent.types").Talent[] };
@@ -582,10 +571,6 @@ export interface VaultAssetUpdatedImpact extends BaseImpact {
   type: "VAULT_ASSET_UPDATED";
   payload: { assetId: string; update: Partial<import("./state.types").IPAsset> };
 }
-export interface FormatLicensedImpact extends BaseImpact {
-  type: "FORMAT_LICENSED";
-  payload: { asset: import("./state.types").IPAsset };
-}
 export interface DealUpdatedImpact extends BaseImpact {
   type: "DEAL_UPDATED";
   payload: {
@@ -654,7 +639,6 @@ export type StateImpact =
   | LedgerImpact
   | FinanceTransactionImpact
   | FinanceSnapshotImpact
-  | SyncMAFundsImpact
   | StudioUpdatedImpact
   | AchievementUnlockedImpact
   | ModalTriggeredImpact
@@ -666,7 +650,6 @@ export type StateImpact =
   | TVRecommendationCreatedImpact
   | TVRecommendationAcceptedImpact
   | TVRecommendationStateUpdatedImpact
-  | AwardWonImpact
   | TalentAddedImpact
   | TalentRemovedImpact
   | CastingConstraintCheckedImpact
@@ -690,7 +673,6 @@ export type StateImpact =
   | DiscoveryStateUpdatedImpact
   | FranchiseUpdatedImpact
   | VaultAssetUpdatedImpact
-  | FormatLicensedImpact
   | DealUpdatedImpact
   | CastingConstraintViolationImpact
   | CastingPremiumDemandImpact

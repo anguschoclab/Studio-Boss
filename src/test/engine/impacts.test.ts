@@ -169,23 +169,6 @@ describe("typed impact constructors", () => {
     expect(i.payload.update.razzieWinner).toBe(true);
   });
 
-  // ── awardWon ──
-  it("awardWon carries projectId and award", () => {
-    const award = {
-      id: "a1",
-      projectId: "p1",
-      name: "Best Picture",
-      category: "Best Picture",
-      body: "Academy Awards" as const,
-      status: "won" as const,
-      year: 2026,
-    };
-    const i = impacts.awardWon("p1", award);
-    expect(i.type).toBe("AWARD_WON");
-    expect(i.payload.projectId).toBe("p1");
-    expect(i.payload.award.name).toBe("Best Picture");
-  });
-
   // ── Type-level compile checks ──
   it("all constructors return values assignable to StateImpact", () => {
     const _check: StateImpact[] = [
@@ -201,16 +184,7 @@ describe("typed impact constructors", () => {
       impacts.buyerUpdated("b1", { ownerId: undefined }),
       impacts.prestigeChanged(10),
       impacts.talentUpdated("t1", { razzieWinner: true }),
-      impacts.awardWon("p1", {
-        id: "a1",
-        projectId: "p1",
-        name: "N",
-        category: "C",
-        body: "Academy Awards",
-        status: "won",
-        year: 2026,
-      }),
     ];
-    expect(_check.length).toBe(13);
+    expect(_check.length).toBe(12);
   });
 });
