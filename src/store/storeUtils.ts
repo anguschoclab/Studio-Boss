@@ -16,6 +16,10 @@ import { UNSCRIPTED_FORMATS } from "@/engine/data/unscriptedFormats";
 import { getFilmStats, getTvStats, getUnscriptedStats } from "@/engine/systems/stats";
 import { randRange, generateId } from "@/engine/utils";
 import { applyImpacts } from "@/engine/core/impactReducer";
+import { RandomGenerator } from "@/engine/utils/rng";
+import { deriveContentFlags } from "@/engine/systems/ratings/contentDerivation";
+import { evaluateRatingForProject } from "@/engine/systems/ratings/ratingEvaluation";
+import { evaluateRegionalRatings } from "@/engine/systems/ratings/regionalRatings";
 
 export interface CreateProjectParams {
   title: string;
@@ -94,6 +98,19 @@ export function buildProjectAndContracts(
   const totalBudget = budget + talentFees;
   const initialBuzz = Math.floor(randRange(30, 70)) + (params.initialBuzzBonus || 0);
 
+  // Content flags drive the rating pipeline (theater access, regional
+  // penalties, edit-for-rating). Derived from genre/audience with the game
+  // rng so the same seed reproduces the same content profile.
+  const flagRng = new RandomGenerator((state.rngState ?? state.gameSeed) + totalBudget);
+  const contentFlags = deriveContentFlags(
+    params.genre,
+    params.targetAudience || "General Audience",
+    flagRng
+  );
+  const projectType = params.format === "film" ? "FILM" : "SERIES";
+  const rating = evaluateRatingForProject(contentFlags, projectType);
+  const regionalRatings = evaluateRegionalRatings(contentFlags, rating);
+
   const projectBase = {
     id: projectId,
     ownerId: state.studio.id,
@@ -117,7 +134,9 @@ export function buildProjectAndContracts(
     weeksInPhase: 0,
     developmentWeeks,
     productionWeeks,
-    contentFlags: [],
+    contentFlags,
+    rating,
+    regionalRatings,
     franchiseId: params.franchiseId,
     parentProjectId: params.parentProjectId,
     isSpinoff: params.isSpinoff,
@@ -185,4 +204,31 @@ export function applyStateImpact(
 ): GameState {
   const impactsArray = Array.isArray(impacts) ? impacts : [impacts];
   return applyImpacts(state, impactsArray);
+}
+
+/**
+ * Routes MODAL_TRIGGERED impacts from player-initiated store actions into
+ * the UI modal queue. Mirrors the normalization advanceWeek applies to week
+ * impacts: nested ({modalType, payload:{...}}) and flat ({modalType, ...})
+ * emit conventions both normalize to the flat payload modals expect.
+ * Imported lazily by callers to avoid a store→uiStore import cycle.
+ */
+export function enqueueModalImpacts(
+  impacts: StateImpact[],
+  enqueue: (type: never, payload: never) => void
+): void {
+  for (const impact of impacts) {
+    if (impact.type !== "MODAL_TRIGGERED") continue;
+    const {
+      modalType,
+      payload: innerPayload,
+      ...rest
+    } = impact.payload as {
+      modalType: string;
+      payload?: Record<string, unknown>;
+      [key: string]: unknown;
+    };
+    const modalPayload = innerPayload && typeof innerPayload === "object" ? innerPayload : rest;
+    enqueue(modalType as never, modalPayload as never);
+  }
 }

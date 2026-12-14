@@ -97,6 +97,52 @@ describe("releaseSimulation system", () => {
     });
   });
 
+
+  describe("rating economics", () => {
+    it("severely restricts theatrical revenue for NC-17 releases", () => {
+      vi.spyOn(utils, "randRange").mockReturnValue(1.0);
+      const pg13 = { ...mockProject, rating: "PG-13", contentFlags: [] } as Project;
+      const nc17 = { ...mockProject, rating: "NC-17", contentFlags: [] } as Project;
+
+      const pg13Result = calculateOpeningWeekend(pg13, [mockTalent], 50);
+      const nc17Result = calculateOpeningWeekend(nc17, [mockTalent], 50);
+
+      // NC-17: theaterAccess 0.3 × audienceReach 0.65 → ~19.5% of the PG-13 gross.
+      const ratio = (nc17Result.project.revenue || 1) / (pg13Result.project.revenue || 1);
+      expect(ratio).toBeLessThan(0.35);
+    });
+
+    it("applies regional penalties for content banned in major markets", () => {
+      vi.spyOn(utils, "randRange").mockReturnValue(1.0);
+      const clean = { ...mockProject, rating: "PG-13", contentFlags: [] } as Project;
+      const banned = {
+        ...mockProject,
+        rating: "R",
+        contentFlags: ["lgbtq_themes", "political"],
+      } as Project;
+
+      const cleanResult = calculateOpeningWeekend(clean, [mockTalent], 50);
+      const bannedResult = calculateOpeningWeekend(banned, [mockTalent], 50);
+
+      const ratio = (bannedResult.project.revenue || 1) / (cleanResult.project.revenue || 1);
+      // R rating reach penalty (0.85×0.85) plus lost banned-market share.
+      expect(ratio).toBeLessThan(0.65);
+    });
+
+    it("falls back to evaluating content flags when no rating is assigned", () => {
+      vi.spyOn(utils, "randRange").mockReturnValue(1.0);
+      const unrated = { ...mockProject, contentFlags: [] } as Project;
+      delete (unrated as Partial<Project>).rating;
+      const explicitG = { ...mockProject, rating: "G", contentFlags: [] } as Project;
+
+      const gResult = calculateOpeningWeekend(explicitG, [mockTalent], 50);
+      const fallbackResult = calculateOpeningWeekend(unrated, [mockTalent], 50);
+
+      // Empty flags evaluate to G, so the fallback must match explicit G economics.
+      expect(fallbackResult.project.revenue).toBeCloseTo(gResult.project.revenue || 0, 0);
+    });
+  });
+
   describe("simulateWeeklyBoxOffice", () => {
     it("applies decay based on review score legs", () => {
       // Excellent legs (score > 80) -> 0.8

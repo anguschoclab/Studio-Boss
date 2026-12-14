@@ -1,21 +1,27 @@
 import { RivalStudio, Project, GameState } from "@/engine/types";
 import { RandomGenerator } from "../../utils/rng";
+import { getRatingEconomics } from "../ratings/ratingEconomics";
+import { ProjectRating } from "@/engine/types";
 
-const RATING_STREAMING_PREMIUMS: Record<string, number> = {
-  "TV-MA": 0.15,
-  "NC-17": 0.15,
-  UNRATED: 0.15,
-  R: 0.1,
-};
+const KNOWN_RATINGS: ProjectRating[] = [
+  "G",
+  "PG",
+  "PG-13",
+  "R",
+  "NC-17",
+  "Unrated",
+  "TV-Y",
+  "TV-G",
+  "TV-PG",
+  "TV-14",
+  "TV-MA",
+];
 
-const RATING_MERCH_MULTIPLIERS: Record<string, number> = {
-  UNRATED: 0,
-  G: 1.3,
-  PG: 1.3,
-  "PG-13": 1.0,
-  R: 0.7,
-  "NC-17": 0.3,
-};
+function normalizeRating(rating: string): ProjectRating {
+  const upper = rating.toUpperCase();
+  const match = KNOWN_RATINGS.find((r) => r.toUpperCase() === upper);
+  return match ?? "PG-13";
+}
 
 /**
  * Calculates rival studio revenue using the same model as the player.
@@ -112,8 +118,7 @@ export const RivalRevenueCalculator = {
 
   getRatingStreamingPremium(rating?: string): number {
     if (!rating) return 0;
-    const r = rating.toUpperCase();
-    return RATING_STREAMING_PREMIUMS[r] || 0;
+    return getRatingEconomics(normalizeRating(rating)).streamingPremium;
   },
 
   calculateMerchRevenue(project: Project): number {
@@ -133,7 +138,6 @@ export const RivalRevenueCalculator = {
   },
 
   getRatingMerchMultiplier(rating: string): number {
-    const r = rating.toUpperCase();
-    return RATING_MERCH_MULTIPLIERS[r] ?? 1.0;
+    return getRatingEconomics(normalizeRating(rating)).merchMultiplier;
   },
 };

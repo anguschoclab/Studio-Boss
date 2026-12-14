@@ -31,7 +31,9 @@ const RATING_ECONOMICS_MAP: Record<ProjectRating, RatingEconomics> = {
     audienceReachMultiplier: 0.85,
     merchMultiplier: 0.7,
     awardsPrestigeBonus: 10,
-    streamingPremium: 0,
+    // Folded in from the harmonized rival table: adult content overperforms
+    // on streaming relative to theatrical, in parity with TV-MA.
+    streamingPremium: 0.1,
   },
   "NC-17": {
     theaterAccessPct: 0.3,
