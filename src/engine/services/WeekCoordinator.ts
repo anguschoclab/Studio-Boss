@@ -75,6 +75,7 @@ import { RivalPlan } from "../systems/ai/rival/plan.types";
 import { tickIPVault } from "../systems/ip/IPVaultManager";
 import { advanceIPRights } from "../systems/ipRetention";
 import { evaluateFranchiseHubs } from "../systems/ip/franchiseCoordinator";
+import { evaluateReleaseProgression } from "../systems/talent/CareerProgression";
 import { AnnualScans } from "./filters/AnnualScans";
 import { RegulatorSystem } from "../systems/industry/RegulatorSystem";
 
@@ -192,6 +193,23 @@ export class WeekCoordinator {
       if (franchiseImpacts.length > 0) {
         nextState = applyImpacts(nextState, franchiseImpacts);
         context.impacts.push(...franchiseImpacts);
+      }
+    }
+
+    // 3.6 Contract-aware talent career progression for everything released this
+    // tick. Scoped to releaseWeek === week so each release progresses exactly once.
+    const releasedThisWeek = [];
+    for (const id in nextState.entities.projects) {
+      const p = nextState.entities.projects[id];
+      if (p.state === "released" && p.releaseWeek === context.week) {
+        releasedThisWeek.push(p);
+      }
+    }
+    if (releasedThisWeek.length > 0) {
+      const progressionImpacts = evaluateReleaseProgression(nextState, releasedThisWeek, context.week);
+      if (progressionImpacts.length > 0) {
+        nextState = applyImpacts(nextState, progressionImpacts);
+        context.impacts.push(...progressionImpacts);
       }
     }
 

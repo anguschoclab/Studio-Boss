@@ -1,15 +1,11 @@
 export const UNREACHABLE_PRODUCTION_BASELINE = [
   "src/engine/data/headlines.data.ts",
   "src/engine/generators/headlines.ts",
-  "src/engine/systems/TalentSystem.ts",
-  "src/engine/systems/awards/AwardValidationSlice.ts",
   "src/engine/systems/awards/index.ts",
   "src/engine/systems/ratings.ts",
   "src/engine/systems/ratings/index.ts",
   "src/engine/systems/ratings/ratingEconomics.ts",
   "src/engine/systems/ratings/ratingEditing.ts",
-  "src/engine/systems/talentStats.ts",
-  "src/engine/utils/prestigeCalculator.ts",
 ];
 
 export const MODULE_LAYOUT_COLLISIONS_BASELINE = [
