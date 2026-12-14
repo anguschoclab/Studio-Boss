@@ -46,6 +46,6 @@ describe("dependency usage and scaffold pruning", () => {
   it("records whether @testing-library/user-event is installed, adopted, or removed", () => {
     const isDeclared = declared.has("@testing-library/user-event");
     const isUsed = repositorySource().includes("@testing-library/user-event");
-    expect({ isDeclared, isUsed }).toEqual({ isDeclared: true, isUsed: false });
+    expect({ isDeclared, isUsed }).toEqual({ isDeclared: true, isUsed: true });
   });
 });

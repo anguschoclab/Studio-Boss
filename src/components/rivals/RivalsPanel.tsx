@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Target } from "lucide-react";
 
 import { MADashboard } from "../industry/MADashboard";
+import { AgencyStandings } from "../industry/AgencyStandings";
 import { cn } from "@/lib/utils";
 import { RivalCard } from "./RivalCard";
 
 export const RivalsPanel = () => {
-  const [activeSubTab, setActiveSubTab] = React.useState<"intel" | "market">("intel");
+  const [activeSubTab, setActiveSubTab] = React.useState<"intel" | "market" | "agencies">("intel");
   const gameState = useGameStore((s) => s.gameState);
   const rivals = React.useMemo(
     () => Object.values(gameState?.entities?.rivals || {}),
@@ -48,10 +49,25 @@ export const RivalsPanel = () => {
         >
           MARKET DYNAMICS
         </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setActiveSubTab("agencies")}
+          className={cn(
+            "text-[10px] uppercase tracking-[0.3em] font-black h-10 px-8 rounded-none transition-all duration-500",
+            activeSubTab === "agencies"
+              ? "bg-white/5 text-primary border-b-2 border-primary"
+              : "text-muted-foreground/40 hover:text-white"
+          )}
+        >
+          AGENCIES
+        </Button>
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar pr-4">
-        {activeSubTab === "intel" ? (
+        {activeSubTab === "agencies" ? (
+          <AgencyStandings />
+        ) : activeSubTab === "intel" ? (
           <div className="space-y-8">
             <div className="flex items-center justify-between pb-6 border-b border-white/5">
               <div className="flex items-center gap-3">

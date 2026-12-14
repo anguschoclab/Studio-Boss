@@ -4,6 +4,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { RivalsPanel } from "@/components/rivals/RivalsPanel";
 import { useGameStore } from "@/store/gameStore";
 import { ArchetypeKey } from "@/engine/types";
+import { createMockAgency } from "@/test/factories";
+import userEvent from "@testing-library/user-event";
 
 describe("RivalsPanel", () => {
   beforeEach(() => {
@@ -123,4 +125,48 @@ describe("RivalsPanel", () => {
     expect(screen.getByText("Medium Rival")).toBeInTheDocument();
     expect(screen.getByText("Weak Rival")).toBeInTheDocument();
   });
+
+  describe("agency power standings", () => {
+    const agencies = [
+      createMockAgency({ id: "ag-low", name: "Small Fish", leverage: 20 }),
+      createMockAgency({ id: "ag-high", name: "Apex Predators", leverage: 85 }),
+      createMockAgency({ id: "ag-mid", name: "Midline Group", leverage: 50 }),
+    ];
+    const agents = [
+      { id: "agent-1", name: "Agent One", agencyId: "ag-high", specialty: "talent", prestige: 60, leverage: 55 },
+      { id: "agent-2", name: "Agent Two", agencyId: "ag-high", specialty: "talent", prestige: 50, leverage: 45 },
+      { id: "agent-3", name: "Agent Three", agencyId: "ag-low", specialty: "literary", prestige: 40, leverage: 30 },
+    ];
+
+    beforeEach(() => {
+      useGameStore.setState({
+        gameState: {
+          entities: { rivals: {} },
+          industry: { agencies, agents },
+        },
+      } as any);
+    });
+
+    it("lists agencies sorted by leverage descending with roster counts", async () => {
+      const user = userEvent.setup();
+      render(<RivalsPanel />);
+      await user.click(screen.getByRole("button", { name: /agencies/i }));
+
+      const names = screen.getAllByTestId("agency-standings-name").map((el) => el.textContent);
+      expect(names).toEqual(["Apex Predators", "Midline Group", "Small Fish"]);
+
+      expect(screen.getByTestId("agency-roster-count-ag-high")).toHaveTextContent("2");
+      expect(screen.getByTestId("agency-roster-count-ag-low")).toHaveTextContent("1");
+      expect(screen.getByTestId("agency-roster-count-ag-mid")).toHaveTextContent("0");
+    });
+
+    it("exposes leverage values from real state", async () => {
+      const user = userEvent.setup();
+      render(<RivalsPanel />);
+      await user.click(screen.getByRole("button", { name: /agencies/i }));
+      expect(screen.getByText("85")).toBeInTheDocument();
+      expect(screen.getByText("20")).toBeInTheDocument();
+    });
+  });
+
 });
