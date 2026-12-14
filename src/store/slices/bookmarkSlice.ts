@@ -42,12 +42,22 @@ export const createBookmarkSlice: StateCreator<GameStore, [], [], BookmarkSlice>
   getBookmarkedProjects: () => {
     const state = get().gameState;
     if (!state) return [];
-    return (state.studio.bookmarks || []).filter((b) => b.type === "project").map((b) => b.id);
+    const bookmarks = state.studio.bookmarks || [];
+    const ids: string[] = [];
+    for (const bookmark of bookmarks) {
+      if (bookmark.type === "project") ids.push(bookmark.id);
+    }
+    return ids;
   },
 
   getBookmarkedTalent: () => {
     const state = get().gameState;
     if (!state) return [];
-    return (state.studio.bookmarks || []).filter((b) => b.type === "talent").map((b) => b.id);
+    const bookmarks = state.studio.bookmarks || [];
+    const ids: string[] = [];
+    for (const bookmark of bookmarks) {
+      if (bookmark.type === "talent") ids.push(bookmark.id);
+    }
+    return ids;
   },
 });

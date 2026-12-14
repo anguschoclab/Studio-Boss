@@ -23,6 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
+import { selectActiveProjects } from "@/store/selectors";
 
 interface NavItem {
   id: TabId;
@@ -92,6 +93,7 @@ const NAV_ITEMS: NavItem[] = [
 export const StudioSidebar = () => {
   const { activeTab, setActiveTab, setShowSettings } = useUIStore();
   const gameState = useGameStore((s) => s.gameState);
+  const activeSlateCount = useGameStore((s) => selectActiveProjects(s.gameState).length);
   const clearGame = useGameStore((s) => s.clearGame);
   const [isCollapsed, setIsCollapsed] = React.useState(false);
   const navigate = useNavigate();
@@ -237,12 +239,7 @@ export const StudioSidebar = () => {
                 SLATE <Clapperboard aria-hidden="true" className="h-2.5 w-2.5" />
               </span>
               <span className="text-lg font-display font-black text-foreground italic leading-none">
-                {
-                  Object.values(gameState.entities?.projects || {}).filter(
-                    (p) =>
-                      p.state !== "released" && p.state !== "post_release" && p.state !== "archived"
-                  ).length
-                }
+                {activeSlateCount}
               </span>
             </div>
           </div>

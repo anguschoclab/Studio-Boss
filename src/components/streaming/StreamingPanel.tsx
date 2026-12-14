@@ -25,17 +25,28 @@ export const StreamingPanel: React.FC = () => {
   const [selectedBuyerForHistory, setSelectedBuyerForHistory] = useState<Buyer | null>(null);
 
   const stats = useMemo(() => {
-    const active = buyers.filter((b) => !b.acquiredBy);
-    const streamers = active.filter((b) => b.archetype === "streamer") as StreamerPlatform[];
-    const totalSubs = streamers.reduce((sum, s) => sum + (s.subscribers || 0), 0);
-    const totalWeeklyGrowth = streamers.reduce((sum, s) => {
-      const lastCount = s.subscriberHistory?.length
-        ? s.subscriberHistory[s.subscriberHistory.length - 2]?.count || s.subscribers
-        : s.subscribers;
-      return sum + (s.subscribers - lastCount);
-    }, 0);
-    const mergers = buyers.filter((b) => !!b.acquiredBy).length;
-    return { activeCount: active.length, totalSubs, totalWeeklyGrowth, mergers };
+    let activeCount = 0;
+    let totalWeeklyGrowth = 0;
+    let mergers = 0;
+
+    for (const buyer of buyers) {
+      if (buyer.acquiredBy) {
+        mergers++;
+        continue;
+      }
+
+      activeCount++;
+      if (buyer.archetype !== "streamer") continue;
+
+      const streamer = buyer as StreamerPlatform;
+      const lastCount = streamer.subscriberHistory?.length
+        ? streamer.subscriberHistory[streamer.subscriberHistory.length - 2]?.count ||
+          streamer.subscribers
+        : streamer.subscribers;
+      totalWeeklyGrowth += streamer.subscribers - lastCount;
+    }
+
+    return { activeCount, totalWeeklyGrowth, mergers };
   }, [buyers]);
 
   const activeBuyers = useMemo(

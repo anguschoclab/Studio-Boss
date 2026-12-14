@@ -64,4 +64,15 @@ describe("handleIndustryUpdate — deep-path updates", () => {
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
     expect(Object.prototype).not.toHaveProperty("polluted");
   });
+
+  it("ignores inherited update keys while applying own keys", () => {
+    const state = createMockGameState();
+    const update = Object.create({ inheritedKey: true }) as Record<string, unknown>;
+    update["industry.rumors"] = [{ text: "own" }];
+
+    const next = handleIndustryUpdate(state, impact(update));
+
+    expect(next.industry.rumors).toEqual([{ text: "own" }]);
+    expect((next as unknown as Record<string, unknown>).inheritedKey).toBeUndefined();
+  });
 });
