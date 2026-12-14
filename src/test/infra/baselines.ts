@@ -4,8 +4,6 @@ export const UNREACHABLE_PRODUCTION_BASELINE = [
   "src/engine/systems/TalentSystem.ts",
   "src/engine/systems/awards/AwardValidationSlice.ts",
   "src/engine/systems/awards/index.ts",
-  "src/engine/systems/ip/HubManager.ts",
-  "src/engine/systems/ip/index.ts",
   "src/engine/systems/ratings.ts",
   "src/engine/systems/ratings/index.ts",
   "src/engine/systems/ratings/ratingEconomics.ts",
