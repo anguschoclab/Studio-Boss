@@ -2,7 +2,8 @@ import { GameState } from "@/engine/types";
 import type {
   PrestigeChangedImpact,
   NewsImpact,
-  SystemTickImpact,
+  StudioUpdatedImpact,
+  AchievementUnlockedImpact,
 } from "@/engine/types/state.types";
 
 /**
@@ -27,38 +28,24 @@ export function handleNewsAdded(state: GameState, _impact: NewsImpact): GameStat
   return state;
 }
 
-export function handleSystemTick(state: GameState, impact: SystemTickImpact): GameState {
-  const payload = impact.payload || {};
-  const typedPayload = payload as Record<string, unknown>;
-  const { week, tickCount, __studioUpdate, newAchievementId } = typedPayload;
-
-  let updated: GameState = {
+export function handleStudioUpdated(state: GameState, impact: StudioUpdatedImpact): GameState {
+  return {
     ...state,
-    week: (week as number) ?? state.week,
-    tickCount: (tickCount as number) ?? state.tickCount,
+    studio: { ...state.studio, ...impact.payload.update },
   };
+}
 
-  // Generic studio property patch (used by loan tick, identity tick, etc.)
-  if (__studioUpdate) {
-    updated = {
-      ...updated,
-      studio: { ...updated.studio, ...(__studioUpdate as Record<string, unknown>) },
-    };
-  }
-
-  // New achievement ID unlock
-  if (newAchievementId) {
-    const existing: string[] = updated.studio.achievements ?? [];
-    if (!existing.includes(newAchievementId as string)) {
-      updated = {
-        ...updated,
-        studio: {
-          ...updated.studio,
-          achievements: [...existing, newAchievementId as string],
-        },
-      };
-    }
-  }
-
-  return updated;
+export function handleAchievementUnlocked(
+  state: GameState,
+  impact: AchievementUnlockedImpact
+): GameState {
+  const existing = state.studio.achievements ?? [];
+  if (existing.includes(impact.payload.achievementId)) return state;
+  return {
+    ...state,
+    studio: {
+      ...state.studio,
+      achievements: [...existing, impact.payload.achievementId],
+    },
+  };
 }

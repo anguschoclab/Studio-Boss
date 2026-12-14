@@ -172,10 +172,10 @@ function buildUnlockImpacts(
     } as StateImpact);
   }
 
-  // Carry the achievement ID in a SYSTEM_TICK bag so the reducer can persist it
+  // Carry the achievement ID as a typed impact so the reducer can persist it
   impacts.push({
-    type: "SYSTEM_TICK",
-    payload: { newAchievementId: achievement.id },
+    type: "ACHIEVEMENT_UNLOCKED",
+    payload: { achievementId: achievement.id },
   });
 
   return impacts;

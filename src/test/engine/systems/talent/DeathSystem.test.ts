@@ -79,20 +79,21 @@ describe("DeathSystem", () => {
       vi.spyOn(rng, "rangeInt").mockReturnValue(4);
 
       const impacts = tickDeathSystem(state, rng);
-      const systemTick = impacts.find((i) => i.type === "SYSTEM_TICK");
-      expect(systemTick).toBeDefined();
-      const payload = (
-        systemTick as unknown as { payload: { deathEvents: unknown[]; deathCount: number } }
-      ).payload;
-      expect(payload.deathEvents).toBeDefined();
-      expect(payload.deathCount).toBeGreaterThan(0);
+      // Death is recorded canonically: news for history, TALENT_REMOVED for the
+      // entity. No untyped telemetry impact is emitted into the void.
+      expect(impacts.some((i) => i.type === "NEWS_ADDED")).toBe(true);
+      expect(impacts.some((i) => i.type === "TALENT_REMOVED")).toBe(true);
+      for (const imp of impacts) {
+        const payload = (imp as { payload?: Record<string, unknown> }).payload ?? {};
+        expect(payload).not.toHaveProperty("deathEvents");
+        expect(payload).not.toHaveProperty("deathCount");
+      }
     });
 
-    it("does not return SYSTEM_TICK impact when no deaths occur", () => {
+    it("emits nothing when no deaths occur", () => {
       state.entities.talents = {};
       const impacts = tickDeathSystem(state, rng);
-      const systemTick = impacts.find((i) => i.type === "SYSTEM_TICK");
-      expect(systemTick).toBeUndefined();
+      expect(impacts).toEqual([]);
     });
 
     it("skips undefined talent entries in for...in loop", () => {
