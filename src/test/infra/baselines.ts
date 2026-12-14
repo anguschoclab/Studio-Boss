@@ -3,12 +3,7 @@ export const UNREACHABLE_PRODUCTION_BASELINE = [
   "src/engine/systems/ratings/index.ts",
 ];
 
-export const MODULE_LAYOUT_COLLISIONS_BASELINE = [
-  "src/engine/systems/festivals.ts",
-  "src/engine/systems/finance.ts",
-  "src/engine/systems/rivals.ts",
-  "src/engine/utils.ts",
-];
+export const MODULE_LAYOUT_COLLISIONS_BASELINE: string[] = [];
 
 export const RNG_BOUNDARY_BASELINE = [
   "src/store/storeUtils.ts: randRange",
@@ -38,12 +33,7 @@ export const ARCHITECTURE_BOUNDARY_BASELINE = [
   "src/hooks/useProjectDetailData.ts -> @/engine/systems/greenlight",
 ];
 
-export const FORBIDDEN_DEPENDENCY_BASELINE = [
-  "lovable-tagger",
-  "@types/dompurify",
-  "@tanstack/react-query",
-  "next-themes",
-];
+export const FORBIDDEN_DEPENDENCY_BASELINE: string[] = [];
 
 export const MISSING_DOCUMENTED_SCRIPT_BASELINE = [
   "docs/CONTRIBUTING.md: analyze",

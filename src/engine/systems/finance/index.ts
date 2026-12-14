@@ -1,10 +1,10 @@
 import { Project, GameState, WeeklyFinancialReport, Buyer } from "@/engine/types";
-import { StateImpact, FinancialSnapshot } from "../types/state.types";
-import { RevenueProcessor } from "./finance/RevenueProcessor";
-import { ExpenseProcessor } from "./finance/ExpenseProcessor";
-import { InterestRateSimulator } from "./market/InterestRateSimulator";
-import { formatMoney, getContractsByProjectId } from "../utils";
-import { isPlayerOwner, isPlayerProject, playerProjectsList } from "../utils/ownership";
+import { StateImpact, FinancialSnapshot } from "../../types/state.types";
+import { RevenueProcessor } from "./RevenueProcessor";
+import { ExpenseProcessor } from "./ExpenseProcessor";
+import { InterestRateSimulator } from "../market/InterestRateSimulator";
+import { formatMoney, getContractsByProjectId } from "../../utils";
+import { isPlayerOwner, isPlayerProject, playerProjectsList } from "../../utils/ownership";
 
 export function calculateProjectROI(project: Project): number {
   const totalCost = project.budget + (project.marketingBudget || 0);
@@ -46,7 +46,7 @@ export function generateWeeklyFinancialReport(
   const market = state.finance.marketState || InterestRateSimulator.initialize();
 
   // Track causality for financial changes
-  const causality: import("../types/state.types").FinancialCausalityEntry[] = [];
+  const causality: import("../../types/state.types").FinancialCausalityEntry[] = [];
 
   // 1. Calculate Passive Income from Vault
   const passive = RevenueProcessor.calculateVaultDividends(state.ip.vault);
