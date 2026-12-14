@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { join } from "path";
 import ts from "typescript";
+import { expectDebtBaseline } from "./helpers/ratchet";
+import { RNG_BOUNDARY_BASELINE } from "./baselines";
 
 const ROOT = join(__dirname, "../../..");
 const SCAN_DIRS = ["src/store", "src/components", "src/pages", "src/hooks"];
@@ -37,7 +39,7 @@ function ambientImportViolations(file: string): string[] {
 }
 
 describe("RNG ownership boundaries", () => {
-  it.fails("store and UI code do not consume the ambient engine PRNG or Math.random", () => {
+  it("matches the recorded store/UI ambient RNG baseline", () => {
     const violations: string[] = [];
     for (const dir of SCAN_DIRS) {
       for (const file of walk(join(ROOT, dir))) {
@@ -47,6 +49,6 @@ describe("RNG ownership boundaries", () => {
           violations.push(`${rel}: Math.random`);
       }
     }
-    expect(violations).toEqual([]);
+    expectDebtBaseline(violations, RNG_BOUNDARY_BASELINE);
   });
 });
