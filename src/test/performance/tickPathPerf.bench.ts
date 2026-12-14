@@ -45,8 +45,24 @@ function makeFinanceState() {
 function makePlatformState() {
   const state = makeFinanceState();
   state.market.buyers = [
-    { id: "s1", archetype: "streamer", subscribers: 10_000_000, churnRate: 0.05, contentLibraryQuality: 70, marketingSpend: 500_000, subscriberHistory: [] },
-    { id: "s2", archetype: "streamer", subscribers: 5_000_000, churnRate: 0.04, contentLibraryQuality: 80, marketingSpend: 200_000, subscriberHistory: [] },
+    {
+      id: "s1",
+      archetype: "streamer",
+      subscribers: 10_000_000,
+      churnRate: 0.05,
+      contentLibraryQuality: 70,
+      marketingSpend: 500_000,
+      subscriberHistory: [],
+    },
+    {
+      id: "s2",
+      archetype: "streamer",
+      subscribers: 5_000_000,
+      churnRate: 0.04,
+      contentLibraryQuality: 80,
+      marketingSpend: 200_000,
+      subscriberHistory: [],
+    },
   ] as never;
   return state;
 }

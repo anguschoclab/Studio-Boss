@@ -12,10 +12,7 @@ describe("handleIndustryUpdate — deep-path updates", () => {
   it("creates intermediate objects for nested paths", () => {
     const state = createMockGameState();
     const entry = { week: 1, kind: "formed" };
-    const next = handleIndustryUpdate(
-      state,
-      impact({ "simMemory.eventLogs.shingle": [entry] })
-    );
+    const next = handleIndustryUpdate(state, impact({ "simMemory.eventLogs.shingle": [entry] }));
 
     expect(next.simMemory?.eventLogs.shingle).toEqual([entry]);
     expect(state.simMemory?.eventLogs.shingle).toEqual([]); // source untouched
@@ -52,10 +49,7 @@ describe("handleIndustryUpdate — deep-path updates", () => {
   it("replaces array values without mutating the source state", () => {
     const state = createMockGameState();
     const offer = { id: "o1" };
-    const next = handleIndustryUpdate(
-      state,
-      impact({ "industry.distressedOffers": [offer] })
-    );
+    const next = handleIndustryUpdate(state, impact({ "industry.distressedOffers": [offer] }));
 
     expect(next.industry.distressedOffers).toEqual([offer]);
     expect(next.industry).not.toBe(state.industry);

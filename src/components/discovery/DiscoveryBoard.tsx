@@ -20,7 +20,11 @@ const DiscoveryHeader = ({ openCreateProject }: { openCreateProject: () => void 
     <div className="relative z-10">
       <div className="flex items-center gap-6 mb-3">
         <div className="w-16 h-16 rounded-none bg-secondary/5 border border-secondary/20 flex items-center justify-center shadow-xl group-hover:bg-secondary/10 transition-all duration-700">
-          <Newspaper className="h-8 w-8 text-secondary animate-pulse-slow" strokeWidth={1} aria-hidden="true" />
+          <Newspaper
+            className="h-8 w-8 text-secondary animate-pulse-slow"
+            strokeWidth={1}
+            aria-hidden="true"
+          />
         </div>
         <div>
           <h2 className="text-5xl font-display font-black tracking-tighter uppercase italic leading-none mb-3 drop-shadow-[0_0_30px_rgba(var(--secondary),0.1)]">

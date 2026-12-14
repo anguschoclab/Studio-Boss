@@ -12,7 +12,10 @@ const NUM_RUNS = 50;
 
 /** realistic rangeInt() ranges: ordered pairs within engine-plausible magnitudes */
 const rangeArb = fc
-  .tuple(fc.integer({ min: -(2 ** 31), max: 2 ** 31 }), fc.integer({ min: -(2 ** 31), max: 2 ** 31 }))
+  .tuple(
+    fc.integer({ min: -(2 ** 31), max: 2 ** 31 }),
+    fc.integer({ min: -(2 ** 31), max: 2 ** 31 })
+  )
   .map(([a, b]): [number, number] => (a <= b ? [a, b] : [b, a]));
 
 const seedArb = fc.integer({ min: 0, max: 0xffffffff });
@@ -32,7 +35,7 @@ describe("RandomGenerator properties", () => {
           expect(v).toBeLessThan(1);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -47,7 +50,7 @@ describe("RandomGenerator properties", () => {
           expect(v).toBeLessThanOrEqual(max);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -55,9 +58,12 @@ describe("RandomGenerator properties", () => {
     fc.assert(
       fc.property(
         seedArb,
-        fc.tuple(fc.double({ min: -1e6, max: 1e6, noNaN: true }), fc.double({ min: -1e6, max: 1e6, noNaN: true })).map(
-          ([a, b]): [number, number] => (a <= b ? [a, b] : [b, a]),
-        ),
+        fc
+          .tuple(
+            fc.double({ min: -1e6, max: 1e6, noNaN: true }),
+            fc.double({ min: -1e6, max: 1e6, noNaN: true })
+          )
+          .map(([a, b]): [number, number] => (a <= b ? [a, b] : [b, a])),
         (seed, [min, max]) => {
           const rng = new RandomGenerator(seed);
           for (let i = 0; i < 10; i++) {
@@ -65,18 +71,20 @@ describe("RandomGenerator properties", () => {
             expect(v).toBeGreaterThanOrEqual(min);
             expect(v).toBeLessThanOrEqual(max);
           }
-        },
+        }
       ),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
   it("same seed produces identical streams across instances", () => {
     fc.assert(
       fc.property(seedArb, (seed) => {
-        expect(stream(new RandomGenerator(seed), 20)).toEqual(stream(new RandomGenerator(seed), 20));
+        expect(stream(new RandomGenerator(seed), 20)).toEqual(
+          stream(new RandomGenerator(seed), 20)
+        );
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -92,7 +100,7 @@ describe("RandomGenerator properties", () => {
         (restored as unknown as { state: number }).state = state;
         expect(stream(restored, 10)).toEqual(expected);
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -102,7 +110,7 @@ describe("RandomGenerator properties", () => {
         const rng = new RandomGenerator(seed);
         for (let i = 0; i < 10; i++) expect(arr).toContain(rng.pick(arr));
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -118,7 +126,7 @@ describe("RandomGenerator properties", () => {
           ids.add(id);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -133,7 +141,7 @@ describe("RandomGenerator properties", () => {
         // And the streams continue identically afterward:
         expect(stream(withUuid, 5)).toEqual(stream(manual, 5));
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -141,10 +149,10 @@ describe("RandomGenerator properties", () => {
     fc.assert(
       fc.property(seedArb, (seed) => {
         expect(stream(new RandomGenerator(seed), 10)).toEqual(
-          stream(new RandomGenerator(seed + 2 ** 32), 10),
+          stream(new RandomGenerator(seed + 2 ** 32), 10)
         );
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 });

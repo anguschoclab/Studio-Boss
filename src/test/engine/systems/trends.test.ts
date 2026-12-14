@@ -79,9 +79,7 @@ describe("Trends System", () => {
     });
 
     it("drops a cooling trend whose heat reaches 0 even with weeks remaining", () => {
-      const trends = [
-        { genre: "z", heat: 5, direction: "cooling", weeksRemaining: 10 },
-      ] as any[];
+      const trends = [{ genre: "z", heat: 5, direction: "cooling", weeksRemaining: 10 }] as any[];
       const updated = impactTrends(advanceTrends(trends));
       expect(updated.filter((t) => t.genre === "z")).toHaveLength(0);
     });

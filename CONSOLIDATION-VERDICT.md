@@ -288,63 +288,63 @@ Executed under strict test-first discipline: Phase-0 pinned characterization and
 
 ### Per-PR Verdict Table
 
-| PR                                    | Cluster                       | Verdict                  | Rationale                                                                                                |
-| ------------------------------------- | ----------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| #900                                  | bolt snapshotSlice            | **Integrated**           | Winning variant: project counting via `for...in`.                                                        |
-| #893                                  | bolt snapshotSlice            | **Rejected**             | Identical intent but diff polluted with 16 junk `patch_*.js` artifacts.                                  |
-| #916                                  | bolt selectFatigueForAsset    | **Integrated**           | Single-pass selector, no array allocation.                                                               |
-| #897, #902                            | bolt selectFatigueForAsset    | **Superseded**           | Byte-identical to #916.                                                                                  |
-| #914                                  | bolt greenlight completeness  | **Integrated**           | Strict superset — covers #911 and the greenlight hunk of #920.                                           |
-| #911, #920 (greenlight hunk)          | bolt greenlight completeness  | **Superseded**           | Subsumed by #914.                                                                                        |
-| #920 (synergy hunk)                   | bolt                          | **Integrated**           | Vault synergy Set-init without `.map().filter()` chains; the non-greenlight half landed.                 |
-| #917                                  | bolt RivalRevenueCalculator   | **Integrated**           | Fused reduce loops.                                                                                      |
-| #913                                  | bolt RivalRevenueCalculator   | **Superseded**           | Byte-identical to #917.                                                                                  |
-| #905 + #926 + #923 (breadcrumb hunk)  | palette aria-hidden           | **Integrated (union)**   | Per-file hash comparison proved the union covers all 9 files; #923 uniquely covers `MoreHorizontal`.     |
-| #901, #904, #909, #910, #912, #915, #919, #923 (non-breadcrumb) | palette aria-hidden | **Superseded**           | Subsets of the union — verified byte-identical on shared files.                                          |
-| #894, #895, #898, #922, #924, #925    | bolt singles                  | **Integrated**           | All verified behavior-preserving (#898 adapted — one hunk failed against diverged NielsenDashboard).     |
-| #921                                  | palette tooltips              | **Integrated (adapted)** | PR targeted dead `discovery/LiveAuctionDashboard.tsx`; intent applied to live `talent/` component.       |
-| #918                                  | palette                       | **Integrated**           | NewsTicker decorative icon aria-hidden.                                                                  |
-| #903, #906                            | sentinel sandbox              | **Moot — closed**        | `sandbox: true` already on main via #908; both PRs no-ops.                                               |
+| PR                                                              | Cluster                      | Verdict                  | Rationale                                                                                            |
+| --------------------------------------------------------------- | ---------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| #900                                                            | bolt snapshotSlice           | **Integrated**           | Winning variant: project counting via `for...in`.                                                    |
+| #893                                                            | bolt snapshotSlice           | **Rejected**             | Identical intent but diff polluted with 16 junk `patch_*.js` artifacts.                              |
+| #916                                                            | bolt selectFatigueForAsset   | **Integrated**           | Single-pass selector, no array allocation.                                                           |
+| #897, #902                                                      | bolt selectFatigueForAsset   | **Superseded**           | Byte-identical to #916.                                                                              |
+| #914                                                            | bolt greenlight completeness | **Integrated**           | Strict superset — covers #911 and the greenlight hunk of #920.                                       |
+| #911, #920 (greenlight hunk)                                    | bolt greenlight completeness | **Superseded**           | Subsumed by #914.                                                                                    |
+| #920 (synergy hunk)                                             | bolt                         | **Integrated**           | Vault synergy Set-init without `.map().filter()` chains; the non-greenlight half landed.             |
+| #917                                                            | bolt RivalRevenueCalculator  | **Integrated**           | Fused reduce loops.                                                                                  |
+| #913                                                            | bolt RivalRevenueCalculator  | **Superseded**           | Byte-identical to #917.                                                                              |
+| #905 + #926 + #923 (breadcrumb hunk)                            | palette aria-hidden          | **Integrated (union)**   | Per-file hash comparison proved the union covers all 9 files; #923 uniquely covers `MoreHorizontal`. |
+| #901, #904, #909, #910, #912, #915, #919, #923 (non-breadcrumb) | palette aria-hidden          | **Superseded**           | Subsets of the union — verified byte-identical on shared files.                                      |
+| #894, #895, #898, #922, #924, #925                              | bolt singles                 | **Integrated**           | All verified behavior-preserving (#898 adapted — one hunk failed against diverged NielsenDashboard). |
+| #921                                                            | palette tooltips             | **Integrated (adapted)** | PR targeted dead `discovery/LiveAuctionDashboard.tsx`; intent applied to live `talent/` component.   |
+| #918                                                            | palette                      | **Integrated**           | NewsTicker decorative icon aria-hidden.                                                              |
+| #903, #906                                                      | sentinel sandbox             | **Moot — closed**        | `sandbox: true` already on main via #908; both PRs no-ops.                                           |
 
 **Totals: 11 integrated (incl. adapted), 20 superseded/rejected/moot, 0 unresolved.**
 
 ### Validation Findings (approve/disprove record)
 
-| Claim                                             | Verdict               | Outcome                                                                                                    |
-| ------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------- |
-| #921 lands on the live auction component          | **Disproven**         | It patched a dead `discovery/` duplicate; adapted to `talent/LiveAuctionDashboard.tsx`; dead copy deleted. |
-| Palette union = #905 + #926                       | **Disproven**         | #926 misses breadcrumb `MoreHorizontal`; correct union adds #923's breadcrumb hunk.                        |
+| Claim                                             | Verdict               | Outcome                                                                                                                                |
+| ------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| #921 lands on the live auction component          | **Disproven**         | It patched a dead `discovery/` duplicate; adapted to `talent/LiveAuctionDashboard.tsx`; dead copy deleted.                             |
+| Palette union = #905 + #926                       | **Disproven**         | #926 misses breadcrumb `MoreHorizontal`; correct union adds #923's breadcrumb hunk.                                                    |
 | BehaviorEngine compares 0–100 share vs 0.4        | **Disproven**         | `RivalStudio.marketShare` is written on a 0–1.0 scale everywhere; the comparison is correct — only the type comment (0–100) was wrong. |
-| `.Jules`/`.jules` case collision                  | **Approved**          | Normalized to `.Jules/`; learning files restored from history.                                             |
-| Empty vestigial `src/routes/`                     | **Approved**          | Removed.                                                                                                    |
-| NewsTicker dead `cursor-pointer : cursor-pointer` | **Approved**          | Replaced with intent: non-linked headlines get `cursor-default`; fallback Newspaper icon hidden.           |
-| Baseline lint ≤66 warnings                        | **Disproven (stale)** | Measured baseline was 0 problems.                                                                          |
+| `.Jules`/`.jules` case collision                  | **Approved**          | Normalized to `.Jules/`; learning files restored from history.                                                                         |
+| Empty vestigial `src/routes/`                     | **Approved**          | Removed.                                                                                                                               |
+| NewsTicker dead `cursor-pointer : cursor-pointer` | **Approved**          | Replaced with intent: non-linked headlines get `cursor-default`; fallback Newspaper icon hidden.                                       |
+| Baseline lint ≤66 warnings                        | **Disproven (stale)** | Measured baseline was 0 problems.                                                                                                      |
 
 ### Engine Correctness Bugs Found & Fixed (test-first where applicable)
 
-| Bug                                                                                    | Fix                                                                                              |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Bag impacts silently dropped `buyerUpdates`, `newRumors`, `newFestivalSubmissions`, `newScandals`, `talentUpdates`; `newsEvents.week` not forwarded | `applySingleImpact` bag branch now dispatches every supported field; week forwarded (red→green verified, `bagImpacts.test.ts`) |
-| `handleBuyerUpdated` only mapped existing buyers — new buyers never inserted             | Merge + insert path added                                                                          |
-| Ceremony awards written as named props on `Award[]` (invisible to `.filter`, dropped by `JSON.stringify`) | Single appended-array write per ceremony batch; **also fixed per-award overwrite** — each impact previously wrote `[...base, award]` against the same base, dropping all but the last award |
-| LoanSystem bankruptcy check unreachable / mis-ordered                                   | Pre-payment and post-payment checks                                                              |
-| IP vault synergy compounded `baseValue` every tick                                       | `synergyBoost` field recomputed non-destructively; valuation/revenue sites apply it              |
-| `studio.internal.projects/contracts` were stale mirrors                                 | All readers/writers moved to canonical `entities.*`; field now optional+deprecated; `gameInit` no longer initializes it |
-| `doAdvanceWeek` ran side effects inside the Zustand setter                              | Pure compute → `set` → side effects; autosave epoch guards stale writes across `newGame`         |
-| Headless sim processed rival projects as player projects                                 | `isPlayerOwner` filter (tolerant of missing `ownerId`); new projects get `ownerId: studio.id`    |
-| `generateOpportunity` stored duration as absolute `expirationWeek` — post-week-12 offers born expired | Accepts current week; stores `currentWeek + weeksUntilExpiry`                                   |
-| Rival auction winners emitted `PROJECT_UPDATED` for nonexistent projects                 | Creates/inserts owned project instead                                                            |
-| `TALENT_TIER_EFFECTS` keyed by numeric strings; `AGENCY_ARCHETYPES` indexed by `culture` | Rekeyed to real `TalentTier`/`archetype`; `mid-tier` row added                                   |
-| `MARKET_CYCLE_EFFECTS` unreachable — nothing writes `market.cycle`                       | Cycle derived from deterministic `getMarketHeat(week)`                                           |
-| Rival bidding: `myBid < currentHighest` with 0 bids → rivals could never open auctions   | Opening bids reference `costToAcquire` at 30% gate; `handleOpportunityUpdated` now syncs `highestBidderId` (was stale → wrong spite-bid branches) |
-| `executeAcquisition` bypassed the distress gate                                          | `isAcquirable` gate — healthy rivals reject outright takeovers                                   |
-| `AgentBrain` quarter `Q5+` off-by-one; crisis cost could pay rivals with negative cash   | `(week-1)/13 % 4 + 1`; `Math.max(0, cash)` clamp                                                 |
-| `directorArchetype` declared & consumed but never assigned                               | Generated for director-role talent                                                               |
-| `buyers.ts` name dedupe added full names but not cores; premium path ignored `existing`  | Core tracking + bounded retry loop                                                               |
-| `CeremonyRunner` modal extraction reverse-engineered awards from arbitrary `Object.values(update)` | `newAwards` rides the impact payload explicitly                                                  |
-| Script buzz unbounded; `starMeter` read a phantom `momentum` var; dead tier branch        | `Math.min(100, …)` caps; correct momentum term; branch removed                                   |
-| Marketing: awareness accrual / share-of-voice / efficiency evaluator                     | Reworked: `||` → `??`, single hype-decay site, SoV multiplier, seeded jitter                     |
-| `schedulingEngine` NaN path; non-seeded `.sort(() => rand)` shuffle; stats boundary; festivals week-52; demographics quadrant-vs-segment matching; directors picked non-director contracts | Fixed respectively                                                                               |
+| Bug                                                                                                                                                                                        | Fix                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bag impacts silently dropped `buyerUpdates`, `newRumors`, `newFestivalSubmissions`, `newScandals`, `talentUpdates`; `newsEvents.week` not forwarded                                        | `applySingleImpact` bag branch now dispatches every supported field; week forwarded (red→green verified, `bagImpacts.test.ts`)                                                              |
+| `handleBuyerUpdated` only mapped existing buyers — new buyers never inserted                                                                                                               | Merge + insert path added                                                                                                                                                                   |
+| Ceremony awards written as named props on `Award[]` (invisible to `.filter`, dropped by `JSON.stringify`)                                                                                  | Single appended-array write per ceremony batch; **also fixed per-award overwrite** — each impact previously wrote `[...base, award]` against the same base, dropping all but the last award |
+| LoanSystem bankruptcy check unreachable / mis-ordered                                                                                                                                      | Pre-payment and post-payment checks                                                                                                                                                         |
+| IP vault synergy compounded `baseValue` every tick                                                                                                                                         | `synergyBoost` field recomputed non-destructively; valuation/revenue sites apply it                                                                                                         |
+| `studio.internal.projects/contracts` were stale mirrors                                                                                                                                    | All readers/writers moved to canonical `entities.*`; field now optional+deprecated; `gameInit` no longer initializes it                                                                     |
+| `doAdvanceWeek` ran side effects inside the Zustand setter                                                                                                                                 | Pure compute → `set` → side effects; autosave epoch guards stale writes across `newGame`                                                                                                    |
+| Headless sim processed rival projects as player projects                                                                                                                                   | `isPlayerOwner` filter (tolerant of missing `ownerId`); new projects get `ownerId: studio.id`                                                                                               |
+| `generateOpportunity` stored duration as absolute `expirationWeek` — post-week-12 offers born expired                                                                                      | Accepts current week; stores `currentWeek + weeksUntilExpiry`                                                                                                                               |
+| Rival auction winners emitted `PROJECT_UPDATED` for nonexistent projects                                                                                                                   | Creates/inserts owned project instead                                                                                                                                                       |
+| `TALENT_TIER_EFFECTS` keyed by numeric strings; `AGENCY_ARCHETYPES` indexed by `culture`                                                                                                   | Rekeyed to real `TalentTier`/`archetype`; `mid-tier` row added                                                                                                                              |
+| `MARKET_CYCLE_EFFECTS` unreachable — nothing writes `market.cycle`                                                                                                                         | Cycle derived from deterministic `getMarketHeat(week)`                                                                                                                                      |
+| Rival bidding: `myBid < currentHighest` with 0 bids → rivals could never open auctions                                                                                                     | Opening bids reference `costToAcquire` at 30% gate; `handleOpportunityUpdated` now syncs `highestBidderId` (was stale → wrong spite-bid branches)                                           |
+| `executeAcquisition` bypassed the distress gate                                                                                                                                            | `isAcquirable` gate — healthy rivals reject outright takeovers                                                                                                                              |
+| `AgentBrain` quarter `Q5+` off-by-one; crisis cost could pay rivals with negative cash                                                                                                     | `(week-1)/13 % 4 + 1`; `Math.max(0, cash)` clamp                                                                                                                                            |
+| `directorArchetype` declared & consumed but never assigned                                                                                                                                 | Generated for director-role talent                                                                                                                                                          |
+| `buyers.ts` name dedupe added full names but not cores; premium path ignored `existing`                                                                                                    | Core tracking + bounded retry loop                                                                                                                                                          |
+| `CeremonyRunner` modal extraction reverse-engineered awards from arbitrary `Object.values(update)`                                                                                         | `newAwards` rides the impact payload explicitly                                                                                                                                             |
+| Script buzz unbounded; `starMeter` read a phantom `momentum` var; dead tier branch                                                                                                         | `Math.min(100, …)` caps; correct momentum term; branch removed                                                                                                                              |
+| Marketing: awareness accrual / share-of-voice / efficiency evaluator                                                                                                                       | Reworked: `                                                                                                                                                                                 |     | `→`??`, single hype-decay site, SoV multiplier, seeded jitter |
+| `schedulingEngine` NaN path; non-seeded `.sort(() => rand)` shuffle; stats boundary; festivals week-52; demographics quadrant-vs-segment matching; directors picked non-director contracts | Fixed respectively                                                                                                                                                                          |
 
 ### Dead Code & Data Hygiene
 
@@ -382,56 +382,56 @@ Executed under strict test-first discipline: Phase-0 pinned characterization and
 
 ### Per-PR Verdict Table
 
-| PR   | Cluster             | Verdict                   | Rationale                                                                                              |
-| ---- | ------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
-| #927 | palette discovery   | **Integrated**            | `aria-hidden` on 6 decorative icons (DiscoveryBoard, OpportunityCard).                                 |
-| #928 | palette chevrons    | **Integrated (minus junk)** | ChevronRight/Down ×4 files; excluded `plan.md` bot scratch file.                                     |
-| #940 | palette layout      | **Integrated**            | DollarSign/Star/Clapperboard/Activity in StudioSidebar/TopBar; disjoint union.                         |
-| #929 | bolt format-licensed | **Integrated**           | `handleFormatLicensed` Set(map).has → short-circuit loop; verified equivalent.                         |
-| #930 | bolt chart selectors | **Integrated**           | `selectAwardsProbability` chained ops → single-pass nested loop; 9 existing assertions pin output.     |
-| #931 | bolt expense proc.  | **Integrated**            | `calculateConsolidatedExpenses` 3-pass → fused loop; rounding semantics verified identical.            |
-| #932 | bolt CommandCenter  | **Integrated (hunk only)** | Real change ~17 lines (map+reduce+filter → single pass); **50-file Prettier churn rejected**.         |
-| #933 | bolt arrays         | **Integrated**            | `processPacts` + `advanceTrends` fused loops; predicate-equivalent, `secureRandom` draws preserved.    |
-| #934 | bolt applyImpacts   | **Integrated (winner)**   | reduce → for in `impactHandlers/index.ts`; richer `.Jules` entry than #938.                            |
-| #938 | bolt applyImpacts   | **Superseded**            | Functional duplicate of #934.                                                                          |
-| #935 | bolt TV recs        | **Superseded**            | Functional duplicate of #936.                                                                          |
-| #936 | bolt TV recs        | **Integrated (winner)**   | `Object.values().filter` → guarded `for...in`; matches repo Record-iteration convention.              |
-| #937 | sentinel perms      | **Superseded**            | Duplicate intent of #939.                                                                              |
-| #939 | sentinel perms      | **Integrated (adapted)**  | Deny-all `setPermissionRequestHandler` on both sessions + added `setPermissionCheckHandler` deny-all. |
+| PR   | Cluster              | Verdict                     | Rationale                                                                                             |
+| ---- | -------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| #927 | palette discovery    | **Integrated**              | `aria-hidden` on 6 decorative icons (DiscoveryBoard, OpportunityCard).                                |
+| #928 | palette chevrons     | **Integrated (minus junk)** | ChevronRight/Down ×4 files; excluded `plan.md` bot scratch file.                                      |
+| #940 | palette layout       | **Integrated**              | DollarSign/Star/Clapperboard/Activity in StudioSidebar/TopBar; disjoint union.                        |
+| #929 | bolt format-licensed | **Integrated**              | `handleFormatLicensed` Set(map).has → short-circuit loop; verified equivalent.                        |
+| #930 | bolt chart selectors | **Integrated**              | `selectAwardsProbability` chained ops → single-pass nested loop; 9 existing assertions pin output.    |
+| #931 | bolt expense proc.   | **Integrated**              | `calculateConsolidatedExpenses` 3-pass → fused loop; rounding semantics verified identical.           |
+| #932 | bolt CommandCenter   | **Integrated (hunk only)**  | Real change ~17 lines (map+reduce+filter → single pass); **50-file Prettier churn rejected**.         |
+| #933 | bolt arrays          | **Integrated**              | `processPacts` + `advanceTrends` fused loops; predicate-equivalent, `secureRandom` draws preserved.   |
+| #934 | bolt applyImpacts    | **Integrated (winner)**     | reduce → for in `impactHandlers/index.ts`; richer `.Jules` entry than #938.                           |
+| #938 | bolt applyImpacts    | **Superseded**              | Functional duplicate of #934.                                                                         |
+| #935 | bolt TV recs         | **Superseded**              | Functional duplicate of #936.                                                                         |
+| #936 | bolt TV recs         | **Integrated (winner)**     | `Object.values().filter` → guarded `for...in`; matches repo Record-iteration convention.              |
+| #937 | sentinel perms       | **Superseded**              | Duplicate intent of #939.                                                                             |
+| #939 | sentinel perms       | **Integrated (adapted)**    | Deny-all `setPermissionRequestHandler` on both sessions + added `setPermissionCheckHandler` deny-all. |
 
 **Totals: 10 integrated (incl. adapted/cherry-picked), 4 superseded, 0 unresolved.**
 
 ### Validation Findings (approve/disprove record)
 
-| Claim                                                     | Verdict              | Outcome                                                                                       |
-| --------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| 14 PRs ↔ 14 branches 1:1                                  | **Approved**         | Verified via `ls-remote` + `gh api compare`; ahead=1 each, behind 0/2/3.                        |
-| No substantive PR review comments                         | **Approved**         | All 14 carry only the Jules bot greeting.                                                     |
-| #934≈#938, #935≈#936, #937≈#939 functional duplicates        | **Approved**         | Verified per-file diffs; winners picked on learning-entry quality/comment placement.          |
-| #931 fused loop preserves rounding                        | **Approved**         | `calculateProductionBurn`/`calculateMarketingBurn` inline + `Math.round` — semantics identical. |
-| All PR diff bases match current main                       | **Approved**         | Every touched production file's pre-image verified identical; zero true merge conflicts.      |
-| "All 14 PRs append `.Jules`" (draft claim)                | **Disproven**        | Only 11 PRs touch `.Jules` (9 bolt + 2 sentinel); palette PRs add none. Union scope reduced.    |
-| `selectBoxOfficeData` Math.random "still open" (draft)    | **Disproven**        | Deleted in R3/R4 dead-code purge; only prod Math.random left: `sidebar.tsx:635` skeleton width (cosmetic). |
-| `secureRandom` possibly unseeded (audit suspicion)        | **Disproven**        | Delegates to seeded `rand()`; Mulberry32 seeded per-tick by WeekCoordinator.                  |
-| pathSecurity failures environmental                        | **Approved → fixed** | Windows file-symlink EPERM; probe+`describe.skipIf` added.                                    |
-| Junction fallback for symlink tests                        | **Disproven**        | Junctions are directory-only; tests symlink files. Skip chosen.                              |
-| stress_determinism needs yields (draft claim)             | **Disproven**        | Already yields via `setImmediate`; timeout-only fix (300s→600s).                              |
-| dependabot `package-ecosystem: ""` inert                  | **Approved → fixed** | Set to `"bun"`; was silently doing nothing.                                                   |
-| `codebase_audit.md` `studio.internal` drift               | **Approved → fixed** | Doc described it as live player project map; re-synced to deprecated status.                  |
-| #932 prettier churn unrelated to stated purpose           | **Approved**         | 50 non-CommandCenter files = repo-wide reflow; measured drift is 139 files (recorded, deferred). |
-| SaveLoad-timeout stderr in snapshots test                 | **Approved — environmental** | Workerless jsdom → request hangs → 30s designed timeout+reject. Noise, not a defect.    |
+| Claim                                                  | Verdict                      | Outcome                                                                                                    |
+| ------------------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 14 PRs ↔ 14 branches 1:1                               | **Approved**                 | Verified via `ls-remote` + `gh api compare`; ahead=1 each, behind 0/2/3.                                   |
+| No substantive PR review comments                      | **Approved**                 | All 14 carry only the Jules bot greeting.                                                                  |
+| #934≈#938, #935≈#936, #937≈#939 functional duplicates  | **Approved**                 | Verified per-file diffs; winners picked on learning-entry quality/comment placement.                       |
+| #931 fused loop preserves rounding                     | **Approved**                 | `calculateProductionBurn`/`calculateMarketingBurn` inline + `Math.round` — semantics identical.            |
+| All PR diff bases match current main                   | **Approved**                 | Every touched production file's pre-image verified identical; zero true merge conflicts.                   |
+| "All 14 PRs append `.Jules`" (draft claim)             | **Disproven**                | Only 11 PRs touch `.Jules` (9 bolt + 2 sentinel); palette PRs add none. Union scope reduced.               |
+| `selectBoxOfficeData` Math.random "still open" (draft) | **Disproven**                | Deleted in R3/R4 dead-code purge; only prod Math.random left: `sidebar.tsx:635` skeleton width (cosmetic). |
+| `secureRandom` possibly unseeded (audit suspicion)     | **Disproven**                | Delegates to seeded `rand()`; Mulberry32 seeded per-tick by WeekCoordinator.                               |
+| pathSecurity failures environmental                    | **Approved → fixed**         | Windows file-symlink EPERM; probe+`describe.skipIf` added.                                                 |
+| Junction fallback for symlink tests                    | **Disproven**                | Junctions are directory-only; tests symlink files. Skip chosen.                                            |
+| stress_determinism needs yields (draft claim)          | **Disproven**                | Already yields via `setImmediate`; timeout-only fix (300s→600s).                                           |
+| dependabot `package-ecosystem: ""` inert               | **Approved → fixed**         | Set to `"bun"`; was silently doing nothing.                                                                |
+| `codebase_audit.md` `studio.internal` drift            | **Approved → fixed**         | Doc described it as live player project map; re-synced to deprecated status.                               |
+| #932 prettier churn unrelated to stated purpose        | **Approved**                 | 50 non-CommandCenter files = repo-wide reflow; measured drift is 139 files (recorded, deferred).           |
+| SaveLoad-timeout stderr in snapshots test              | **Approved — environmental** | Workerless jsdom → request hangs → 30s designed timeout+reject. Noise, not a defect.                       |
 
 ### Engine/UI Correctness Findings (audit)
 
-| Finding                                                                              | Disposition                                                                       |
-| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| `CeremonyRunner` `as unknown as IndustryUpdateImpact["payload"]` for `newAwards`     | **Fixed** — declared `newAwards?: Award[]` on payload; last non-dispatch cast gone. |
-| 10 zero-reference components (Icons, Stack, Section, ProgressIndicator, RadarChart, SkeletonCard, SparklineChart, TalentAttachmentPanel, TalentGanttChart, TimeSeriesChart) | **Fixed** — deleted; zero module importers verified.                  |
-| `getTVRecommendationsForTalent`/`acceptTVRecommendation` + `processPacts` — uncalled | **Documented dead-API** — kept (system write-side is live); flagged for wiring or removal. |
-| `FORMAT_LICENSED` — registered handler, zero emitters                                | **Documented dead vocabulary** (consistent with MERGER_* reserved types).           |
-| 102 `Object.values/keys/entries` sites across 51 engine files                        | **Standing debt** — only PR-adjacent sites optimized (recorded, convention holds).  |
-| 75 lucide JSX usages lacking explicit `aria-hidden`                                  | **Standing a11y debt** — convention enforced only where test-locked; systematic sweep deferred. |
-| 139-file Prettier drift                                                              | **Deferred** — `format:check` is measure-only this round (cherry-pick decision).    |
+| Finding                                                                                                                                                                     | Disposition                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `CeremonyRunner` `as unknown as IndustryUpdateImpact["payload"]` for `newAwards`                                                                                            | **Fixed** — declared `newAwards?: Award[]` on payload; last non-dispatch cast gone.             |
+| 10 zero-reference components (Icons, Stack, Section, ProgressIndicator, RadarChart, SkeletonCard, SparklineChart, TalentAttachmentPanel, TalentGanttChart, TimeSeriesChart) | **Fixed** — deleted; zero module importers verified.                                            |
+| `getTVRecommendationsForTalent`/`acceptTVRecommendation` + `processPacts` — uncalled                                                                                        | **Documented dead-API** — kept (system write-side is live); flagged for wiring or removal.      |
+| `FORMAT_LICENSED` — registered handler, zero emitters                                                                                                                       | **Documented dead vocabulary** (consistent with MERGER_* reserved types).                       |
+| 102 `Object.values/keys/entries` sites across 51 engine files                                                                                                               | **Standing debt** — only PR-adjacent sites optimized (recorded, convention holds).              |
+| 75 lucide JSX usages lacking explicit `aria-hidden`                                                                                                                         | **Standing a11y debt** — convention enforced only where test-locked; systematic sweep deferred. |
+| 139-file Prettier drift                                                                                                                                                     | **Deferred** — `format:check` is measure-only this round (cherry-pick decision).                |
 
 ### Architectural Choices Approved / Disproven
 
@@ -444,14 +444,14 @@ Executed under strict test-first discipline: Phase-0 pinned characterization and
 
 ### Verification Results (baseline → final)
 
-| Check                         | Baseline                     | Final                            |
-| ----------------------------- | ---------------------------- | -------------------------------- |
-| `bun run typecheck`           | 0 errors                     | **0 errors**                     |
-| `bun run lint`                | 0 problems                   | **0 problems**                   |
-| `bun run test`                | 1909 pass / 13 fail (env)    | **1945 pass / 0 fail / 12 skipped** (267 files; pathSecurity skips on unprivileged Windows; stress_determinism passed 461s — bit-identical) |
-| `bun run build`               | pass                         | **pass (17.6s)**                 |
-| `node --check electron/*.cjs` | pass                         | pass                             |
-| e2e / bench                   | —                            | not run locally — CI (ubuntu) is the authoritative gate; refactors are characterization-locked equivalents |
+| Check                         | Baseline                  | Final                                                                                                                                       |
+| ----------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run typecheck`           | 0 errors                  | **0 errors**                                                                                                                                |
+| `bun run lint`                | 0 problems                | **0 problems**                                                                                                                              |
+| `bun run test`                | 1909 pass / 13 fail (env) | **1945 pass / 0 fail / 12 skipped** (267 files; pathSecurity skips on unprivileged Windows; stress_determinism passed 461s — bit-identical) |
+| `bun run build`               | pass                      | **pass (17.6s)**                                                                                                                            |
+| `node --check electron/*.cjs` | pass                      | pass                                                                                                                                        |
+| e2e / bench                   | —                         | not run locally — CI (ubuntu) is the authoritative gate; refactors are characterization-locked equivalents                                  |
 
 ### Test-First Audit
 
