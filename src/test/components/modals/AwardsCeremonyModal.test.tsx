@@ -126,14 +126,15 @@ describe("AwardsCeremonyModal", () => {
     expect(screen.getByText("Enter the Ballroom")).toBeInTheDocument();
   });
 
-  it("handles phase transitions and multiple awards", () => {
+  it("handles phase transitions and multiple awards", async () => {
     render(<AwardsCeremonyModal />);
 
     // Click to enter ballroom
     fireEvent.click(screen.getByText("Enter the Ballroom"));
 
-    // Reveal phase for first award
-    expect(screen.getByText("The Category is")).toBeInTheDocument();
+    // Reveal phase for first award — mode="wait" entrances are async under
+    // motion 15's lazy feature loading, so use findBy* for post-render content.
+    expect(await screen.findByText("The Category is")).toBeInTheDocument();
     expect(screen.getByText("Best Picture")).toBeInTheDocument();
     expect(screen.getByText("The Great Movie")).toBeInTheDocument();
 
@@ -144,12 +145,12 @@ describe("AwardsCeremonyModal", () => {
     fireEvent.click(nextBtn);
 
     // Reveal phase for second award
-    expect(screen.getByText("The Category is")).toBeInTheDocument();
-    expect(screen.getByText("Best Director")).toBeInTheDocument();
+    expect(await screen.findByText("The Category is")).toBeInTheDocument();
+    expect(await screen.findByText("Best Director")).toBeInTheDocument();
     expect(screen.getByText("Another Great Movie")).toBeInTheDocument();
 
     // Last award should show Discard the Envelope
-    const discardBtn = screen.getByText("Discard the Envelope");
+    const discardBtn = await screen.findByText("Discard the Envelope");
     expect(discardBtn).toBeInTheDocument();
 
     // Complete ceremony

@@ -6,7 +6,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { StudioSidebar } from "@/components/layout/StudioSidebar";
 import { CommandCenter } from "@/components/dashboard/CommandCenter";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 
 // Tab panels are lazy-loaded so the dashboard shell doesn't bundle every screen.
 const PipelineBoard = lazy(() =>
