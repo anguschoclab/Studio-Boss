@@ -127,4 +127,74 @@ describe("WeekCoordinator", () => {
     expect(progressed.lastReleaseWeek).toBe(51);
   });
 
+
+  it("reports a market-ban scandal once when a banned player film releases", () => {
+    state.week = 50;
+    const project = {
+      id: "proj-banned",
+      title: "Provocative Film",
+      type: "FILM",
+      format: "film",
+      state: "released",
+      releaseWeek: 51,
+      ownerId: state.studio.id,
+      budget: 20_000_000,
+      marketingBudget: 0,
+      revenue: 10_000_000,
+      buzz: 60,
+      genre: "Drama",
+      weeksInPhase: 1,
+      contentFlags: ["lgbtq_themes"],
+      rating: "R",
+      regionalRatings: [
+        { market: "us", rating: "R", isBanned: false, restrictionLevel: "none" },
+        { market: "china", rating: "R", isBanned: true, restrictionLevel: "banned" },
+      ],
+    } as unknown as import("@/engine/types").Project;
+    state.entities.projects = { "proj-banned": project };
+
+    const result = WeekCoordinator.execute(state);
+    const banNews = result.impacts.filter(
+      (i) =>
+        i.type === "NEWS_ADDED" &&
+        typeof i.payload?.headline === "string" &&
+        i.payload.headline.includes("BANNED")
+    );
+    expect(banNews.length).toBeGreaterThan(0);
+    expect((banNews[0].payload as { headline: string }).headline).toContain("Provocative Film");
+    // The prestige consequence is real state, not just headlines.
+    expect(result.newState.studio.prestige).toBeLessThan(state.studio.prestige);
+  });
+
+  it("does not report ban scandals for films with no banned markets", () => {
+    state.week = 50;
+    const project = {
+      id: "proj-clean",
+      title: "Family Film",
+      type: "FILM",
+      format: "film",
+      state: "released",
+      releaseWeek: 51,
+      ownerId: state.studio.id,
+      budget: 20_000_000,
+      marketingBudget: 0,
+      revenue: 10_000_000,
+      buzz: 60,
+      genre: "Animation",
+      weeksInPhase: 1,
+      contentFlags: [],
+      rating: "G",
+    } as unknown as import("@/engine/types").Project;
+    state.entities.projects = { "proj-clean": project };
+
+    const result = WeekCoordinator.execute(state);
+    const banNews = result.impacts.filter(
+      (i) =>
+        i.type === "NEWS_ADDED" &&
+        typeof i.payload?.headline === "string" &&
+        i.payload.headline.includes("BANNED")
+    );
+    expect(banNews).toHaveLength(0);
+  });
+
 });

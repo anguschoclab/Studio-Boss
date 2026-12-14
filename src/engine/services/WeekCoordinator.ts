@@ -76,6 +76,8 @@ import { tickIPVault } from "../systems/ip/IPVaultManager";
 import { advanceIPRights } from "../systems/ipRetention";
 import { evaluateFranchiseHubs } from "../systems/ip/franchiseCoordinator";
 import { evaluateReleaseProgression } from "../systems/talent/CareerProgression";
+import { generateMarketBanScandal } from "../systems/scandals/RatingEventsModule";
+import { isPlayerProject } from "../utils/ownership";
 import { AnnualScans } from "./filters/AnnualScans";
 import { RegulatorSystem } from "../systems/industry/RegulatorSystem";
 
@@ -210,6 +212,29 @@ export class WeekCoordinator {
       if (progressionImpacts.length > 0) {
         nextState = applyImpacts(nextState, progressionImpacts);
         context.impacts.push(...progressionImpacts);
+      }
+
+      // Market bans are real now that regional penalties apply — a banned
+      // player release is a prestige event, reported once per film.
+      for (const releasedProject of releasedThisWeek) {
+        if (!isPlayerProject(nextState, releasedProject)) continue;
+        const bannedMarkets = (releasedProject.regionalRatings ?? [])
+          .filter((r) => r.isBanned)
+          .map((r) => r.market);
+        const banImpacts = generateMarketBanScandal(
+          releasedProject,
+          bannedMarkets,
+          context.week,
+          nextState,
+          context.rng
+        );
+        if (banImpacts.length > 0) {
+          // NEWS_ADDED rides the impact list into the weekly summary, but
+          // PRESTIGE_CHANGED mutates state and must be applied like the
+          // franchise/progression impacts above.
+          nextState = applyImpacts(nextState, banImpacts);
+          context.impacts.push(...banImpacts);
+        }
       }
     }
 

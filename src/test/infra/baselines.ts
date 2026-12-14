@@ -1,6 +1,4 @@
 export const UNREACHABLE_PRODUCTION_BASELINE = [
-  "src/engine/data/headlines.data.ts",
-  "src/engine/generators/headlines.ts",
   "src/engine/systems/awards/index.ts",
   "src/engine/systems/ratings/index.ts",
 ];

@@ -44,15 +44,16 @@ describe("tickWorldEvents", () => {
     });
     state.entities.projects["p1"] = releasedProject;
 
-    const rng = new RandomGenerator(789);
+    // Seed 7's first roll (0.012) is below the 0.25 saturation threshold, so
+    // the saturation headline must fire deterministically. Chatter headlines
+    // now coexist in the impact list, so scan all of them.
+    const rng = new RandomGenerator(7);
     const impacts = tickWorldEvents(state, rng);
 
-    if (impacts.length > 0) {
-      const newsImpact = impacts.find((i) => i.type === "NEWS_ADDED") as NewsImpact | undefined;
-      if (newsImpact) {
-        expect(newsImpact.payload.headline).toContain("MARKET SATURATION");
-      }
-    }
+    const saturation = impacts.find(
+      (i) => i.type === "NEWS_ADDED" && i.payload.headline?.includes("MARKET SATURATION")
+    ) as NewsImpact | undefined;
+    expect(saturation).toBeDefined();
   });
 
   it("generates STAR RISING news for talents with high momentum", () => {
