@@ -26,9 +26,9 @@ export type NarrativeDomainKey =
 
 export type ReviewSubDomain = "Standard" | "Critic";
 export type GreenlightSubDomain = "Finance" | "Talent" | "MarketSat" | "Marketing";
-export type TalentSubDomain = "Career" | "Health" | "Scandal";
-export type IndustrySubDomain = "Merger" | "Rumor" | "Scandal" | "Award";
-export type MarketSubDomain = "NewsEvent" | "Event" | "Trend";
+export type TalentSubDomain = "Career" | "Health" | "Scandal" | "Gossip";
+export type IndustrySubDomain = "Merger" | "Rumor" | "Scandal" | "Award" | "Rival";
+export type MarketSubDomain = "NewsEvent" | "Event" | "Trend" | "Headline";
 export type CrisisSubDomain = "PR" | "Production" | "PR.Options" | "Production.Options";
 export type ProjectSubDomain = "Title";
 export type DictionarySubDomain =
