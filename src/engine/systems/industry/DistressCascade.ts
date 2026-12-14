@@ -184,10 +184,12 @@ function withLogImpact(
   newEvents: DistressEvent[]
 ): StateImpact[] {
   if (newEvents.length === 0) return impacts;
-  const existingLog = getSimMemory(state).eventLogs.distress;
   return [
     ...impacts,
-    I.industryUpdate({ "simMemory.eventLogs.distress": [...existingLog, ...newEvents] }),
+    {
+      type: "EVENT_LOG_APPENDED",
+      payload: { domain: "distress", entries: newEvents },
+    },
   ];
 }
 
@@ -218,7 +220,7 @@ export function completeFireSale(
           } as IPAsset)
         : a
     );
-    impacts.push(I.industryUpdate({ "ip.vault": newVault }));
+    impacts.push({ type: "VAULT_UPDATED", payload: { vault: newVault } });
   }
 
   // 2. Credit the seller (and the standard -5 prestige hit for a distressed sale).
@@ -277,7 +279,10 @@ export function tickDistressedOffers(state: GameState): StateImpact[] {
     runningState = applyImpacts(runningState, offerImpacts);
   }
   const remaining = offers.filter((o) => state.week < o.expiresWeek);
-  impacts.push(I.industryUpdate({ "industry.distressedOffers": remaining }));
+  impacts.push({
+    type: "DISTRESSED_OFFERS_UPDATED",
+    payload: { offers: remaining },
+  });
   return impacts;
 }
 
@@ -376,7 +381,10 @@ export function stage1IPFireSale(
   const playerCanAfford = (state.finance?.cash ?? 0) >= price;
   if (playerCanAfford) {
     const existing = state.industry?.distressedOffers ?? [];
-    impacts.push(I.industryUpdate({ "industry.distressedOffers": [...existing, offer] }));
+    impacts.push({
+      type: "DISTRESSED_OFFERS_UPDATED",
+      payload: { offers: [...existing, offer] },
+    });
     impacts.push(I.modalTriggered("DISTRESSED_ASSET_OFFER", { offerId: offer.id }));
     newEvents.push({
       week: state.week,
@@ -620,7 +628,7 @@ export function stage2AssetLiquidation(
           newVault.push(a);
         }
       }
-      impacts.push(I.industryUpdate({ "ip.vault": newVault }));
+      impacts.push({ type: "VAULT_UPDATED", payload: { vault: newVault } });
       impacts.push(
         I.financeTransaction(proceeds, "Library sale", seller.id),
         I.rivalUpdated(seller.id, {}, { prestige: -3 })
@@ -763,7 +771,10 @@ function stage3DistressedMA(
     I.financeTransaction(-price, `Rescue acquisition of ${target.name}`, acquirer.id),
     I.rivalUpdated(acquirer.id, {}, { prestige: 5 })
   );
-  impacts.push(I.industryUpdate({}, { mergedRivalId: target.id, acquirerId: acquirer.id }));
+  impacts.push({
+    type: "RIVALS_MERGED",
+    payload: { mergedRivalId: target.id, acquirerId: acquirer.id },
+  });
   impacts.push(
     I.newsAdded({
       headline: `DISTRESSED M&A: ${acquirer.name} absorbs ${target.name} at fire-sale $${(price / 1e6).toFixed(0)}M`,
@@ -799,7 +810,8 @@ function stage4Bankruptcy(state: GameState, target: RivalStudio): StateImpact[] 
       ? { ...a, ownerStudioId: undefined, rightsOwner: "MARKET" as const }
       : a
   );
-  impacts.push(I.industryUpdate({ "ip.vault": orphanedVault }, { bankruptRivalId: target.id }));
+  impacts.push({ type: "VAULT_UPDATED", payload: { vault: orphanedVault } });
+  impacts.push({ type: "RIVAL_REMOVED", payload: { rivalId: target.id } });
   impacts.push(
     I.newsAdded({
       headline: `BANKRUPTCY: ${target.name} liquidates; catalog reverts to open market`,
@@ -874,6 +886,9 @@ export function tickDistressCascade(state: GameState): StateImpact[] {
     }
   }
 
-  impacts.push(I.industryUpdate({ "simMemory.distress": distress }));
+  impacts.push({
+    type: "SIM_MEMORY_UPDATED",
+    payload: { update: { distress } },
+  });
   return impacts;
 }

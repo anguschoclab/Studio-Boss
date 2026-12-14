@@ -2,7 +2,7 @@ import { GameState, StateImpact, StreamerPlatform, RivalStudio } from "@/engine/
 import { RegulatorSystem } from "./RegulatorSystem";
 import { pick, secureRandom } from "../../utils";
 import { isAcquirerBlockedByAntitrust } from "./Antitrust";
-import { getSimMemory } from "../../core/simMemory";
+import {} from "../../core/simMemory";
 import { impacts as I } from "../../core/impacts";
 import { RivalPlan } from "../ai/rival/plan.types";
 
@@ -212,10 +212,10 @@ export function tickConsolidation(
       targetName: platform.name,
       cost,
     };
-    const existingLog = getSimMemory(state).eventLogs.consolidation;
-    impacts.push(
-      I.industryUpdate({ "simMemory.eventLogs.consolidation": [...existingLog, newEvent] })
-    );
+    impacts.push({
+      type: "EVENT_LOG_APPENDED",
+      payload: { domain: "consolidation", entries: [newEvent] },
+    });
   }
 
   return impacts;
@@ -224,7 +224,7 @@ export function tickConsolidation(
 /**
  * Shared studio-acquisition impact block — used by both the random weekly
  * roll and plan-declared M&A intents. Emits the cash transfer, prestige bump,
- * mergedRivalId merge directive (handled by INDUSTRY_UPDATE), news, and the
+ * RIVALS_MERGED merge directive, news, and the
  * consolidation event log.
  */
 function emitStudioAcquisition(
@@ -245,9 +245,8 @@ function emitStudioAcquisition(
     },
   });
   impacts.push({
-    type: "INDUSTRY_UPDATE",
+    type: "RIVALS_MERGED",
     payload: {
-      update: {},
       mergedRivalId: target.id,
       acquirerId: acquirer.id,
     },
@@ -276,8 +275,8 @@ function emitStudioAcquisition(
     targetName: target.name,
     cost,
   };
-  const existingLog = getSimMemory(state).eventLogs.consolidation;
-  impacts.push(
-    I.industryUpdate({ "simMemory.eventLogs.consolidation": [...existingLog, newEvent] })
-  );
+  impacts.push({
+    type: "EVENT_LOG_APPENDED",
+    payload: { domain: "consolidation", entries: [newEvent] },
+  });
 }

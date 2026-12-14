@@ -176,6 +176,7 @@ export type ImpactType =
   | "BUYER_UPDATED"
   | "RIVAL_UPDATED"
   | "OPPORTUNITY_UPDATED"
+  | "OPPORTUNITIES_UPDATED"
   | "TRENDS_UPDATED"
   | "SCANDAL_ADDED"
   | "SCANDAL_REMOVED"
@@ -184,7 +185,14 @@ export type ImpactType =
   | "LEDGER_UPDATED"
   | "FINANCE_TRANSACTION"
   | "FINANCE_SNAPSHOT_ADDED"
-  | "INDUSTRY_UPDATE"
+  | "SIM_MEMORY_UPDATED"
+  | "EVENT_LOG_APPENDED"
+  | "AWARDS_RECORDED"
+  | "RIVAL_ADDED"
+  | "RIVALS_MERGED"
+  | "RIVAL_REMOVED"
+  | "DISTRESSED_OFFERS_UPDATED"
+  | "FESTIVAL_SUBMISSIONS_UPDATED"
   | "STUDIO_UPDATED"
   | "ACHIEVEMENT_UNLOCKED"
   | "MODAL_TRIGGERED"
@@ -213,6 +221,7 @@ export type ImpactType =
   | "DISCOVERY_STATE_UPDATED"
   | "FRANCHISE_UPDATED"
   | "VAULT_ASSET_UPDATED"
+  | "VAULT_UPDATED"
   | "DEAL_UPDATED"
   | "CASTING_CONSTRAINT_VIOLATION"
   | "CASTING_PREMIUM_DEMAND"
@@ -440,19 +449,59 @@ export interface TVRecommendationStateUpdatedImpact extends BaseImpact {
     tvRecommendations: Record<string, import("./tv-recommendations.types").TVShowRecommendation>;
   };
 }
-export interface IndustryUpdateImpact extends BaseImpact {
-  type: "INDUSTRY_UPDATE";
+export interface VaultUpdatedImpact extends BaseImpact {
+  type: "VAULT_UPDATED";
+  payload: { vault: IPAsset[] };
+}
+export interface OpportunitiesUpdatedImpact extends BaseImpact {
+  type: "OPPORTUNITIES_UPDATED";
+  payload: { opportunities: import("./project.types").Opportunity[] };
+}
+export interface SimMemoryUpdatedImpact extends BaseImpact {
+  type: "SIM_MEMORY_UPDATED";
   payload: {
-    update?: Record<string, unknown>;
-    rival?: RivalUpdate;
-    mergedRivalId?: string;
-    acquirerId?: string;
-    bankruptRivalId?: string;
-    projects?: { projectId: string; update: Partial<import("./project.types").Project> }[];
-    newAwards?: import("./project.types").Award[];
-    rivals?: { rivalId: string; update: Partial<import("./studio.types").RivalStudio> }[];
-    talents?: { talentId: string; update: Partial<import("./talent.types").Talent> }[];
+    /** Shallow merge into simMemory, excluding the typed eventLogs record
+     * (use EVENT_LOG_APPENDED for those). */
+    update: Partial<Omit<SimMemory, "eventLogs">>;
   };
+}
+export interface EventLogAppendedImpact extends BaseImpact {
+  type: "EVENT_LOG_APPENDED";
+  payload: {
+    [K in keyof SimMemory["eventLogs"]]: {
+      domain: K;
+      entries: SimMemory["eventLogs"][K];
+    };
+  }[keyof SimMemory["eventLogs"]];
+}
+export interface AwardsRecordedImpact extends BaseImpact {
+  type: "AWARDS_RECORDED";
+  payload: { awards: import("./project.types").Award[] };
+}
+export interface RivalsMergedImpact extends BaseImpact {
+  type: "RIVALS_MERGED";
+  payload: {
+    /** The absorbed rival — removed from entities; its slate, vault rights,
+     * and platforms transfer to the acquirer (player or rival). */
+    mergedRivalId: string;
+    acquirerId: string;
+  };
+}
+export interface RivalAddedImpact extends BaseImpact {
+  type: "RIVAL_ADDED";
+  payload: { rival: import("./studio.types").RivalStudio };
+}
+export interface RivalRemovedImpact extends BaseImpact {
+  type: "RIVAL_REMOVED";
+  payload: { rivalId: string };
+}
+export interface DistressedOffersUpdatedImpact extends BaseImpact {
+  type: "DISTRESSED_OFFERS_UPDATED";
+  payload: { offers: import("./distress.types").DistressedAssetOffer[] };
+}
+export interface FestivalSubmissionsUpdatedImpact extends BaseImpact {
+  type: "FESTIVAL_SUBMISSIONS_UPDATED";
+  payload: { submissions: import("./project.types").FestivalSubmission[] };
 }
 
 // Generic impact interfaces for typed impacts whose payloads are handled by their respective handler modules
@@ -643,7 +692,16 @@ export type StateImpact =
   | AchievementUnlockedImpact
   | ModalTriggeredImpact
   | PilotGraduatedImpact
-  | IndustryUpdateImpact
+  | VaultUpdatedImpact
+  | OpportunitiesUpdatedImpact
+  | SimMemoryUpdatedImpact
+  | EventLogAppendedImpact
+  | AwardsRecordedImpact
+  | RivalsMergedImpact
+  | RivalAddedImpact
+  | RivalRemovedImpact
+  | DistressedOffersUpdatedImpact
+  | FestivalSubmissionsUpdatedImpact
   | ShingleCreatedImpact
   | ShingleUpdatedImpact
   | ShingleDissolvedImpact

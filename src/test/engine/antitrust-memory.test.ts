@@ -4,6 +4,12 @@ import { defaultSimMemory } from "@/engine/core/simMemory";
 import type { GameState } from "@/engine/types";
 import * as utils from "@/engine/utils";
 
+const mockRng = {
+  next: () => 0.001,
+  uuid: (prefix: string) => `${prefix}-test`,
+  pick: <T>(arr: T[]): T => arr[0],
+} as never;
+
 function makeState(lastActionWeek: number): GameState {
   return {
     week: 100,
@@ -34,16 +40,15 @@ function makeState(lastActionWeek: number): GameState {
 
 describe("antitrust cooldown lives in simMemory", () => {
   beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
   });
 
   it("a recent action week carried in state suppresses new interventions", () => {
-    const impacts = tickAntitrust(makeState(99));
+    const impacts = tickAntitrust(makeState(99), mockRng);
     expect(impacts).toEqual([]);
   });
 
   it("when an intervention fires, the new lastActionWeek is written back via impact", () => {
-    const impacts = tickAntitrust(makeState(-9999));
+    const impacts = tickAntitrust(makeState(-9999), mockRng);
     const memWrite = impacts.find(
       (i: any) => i.type === "INDUSTRY_UPDATE" && i.payload?.update?.["simMemory.antitrust"]
     ) as any;

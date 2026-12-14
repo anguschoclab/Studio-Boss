@@ -178,9 +178,9 @@ describe("FlopMechanics", () => {
       );
       const memWrite = impacts.find(
         (i: any) =>
-          i.type === "INDUSTRY_UPDATE" && i.payload?.update?.[`simMemory.flops.${rivalId}`]
+          i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.flops?.[rivalId]
       ) as any;
-      const history = memWrite?.payload?.update?.[`simMemory.flops.${rivalId}`];
+      const history = memWrite?.payload?.update?.flops?.[rivalId];
 
       // Then check restructuring directly
       expect(shouldRestructureStudio(history, 10)).toBe(true);
@@ -201,9 +201,9 @@ describe("FlopMechanics", () => {
         );
         const memWrite = impacts.find(
           (i2: any) =>
-            i2.type === "INDUSTRY_UPDATE" && i2.payload?.update?.[`simMemory.flops.${rivalId}`]
+            i2.type === "SIM_MEMORY_UPDATED" && i2.payload?.update?.flops?.[rivalId]
         ) as any;
-        lastHistory = memWrite?.payload?.update?.[`simMemory.flops.${rivalId}`];
+        lastHistory = memWrite?.payload?.update?.flops?.[rivalId];
         // Update state.simMemory so the next call sees accumulated history
         if (state.simMemory && lastHistory) {
           state.simMemory.flops[rivalId] = lastHistory;

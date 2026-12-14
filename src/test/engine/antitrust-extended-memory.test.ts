@@ -3,8 +3,15 @@ import { tickAntitrust, isAcquirerBlockedByAntitrust } from "@/engine/systems/in
 import type { AntitrustEvent } from "@/engine/systems/industry/Antitrust";
 import type { StateImpact } from "@/engine/types";
 import { defaultSimMemory } from "@/engine/core/simMemory";
+import { applySingleImpact } from "@/engine/core/impactHandlers";
 import { createMockGameState, createMockRival } from "@/test/factories";
 import * as utils from "@/engine/utils";
+
+const mockRng = {
+  next: () => 0.001,
+  uuid: (prefix: string) => `${prefix}-test`,
+  pick: <T>(arr: T[]): T => arr[0],
+} as never;
 
 function makeRivalDict(count: number, cash: number): Record<string, any> {
   const dict: Record<string, any> = {};
@@ -20,11 +27,25 @@ function makeRivalDict(count: number, cash: number): Record<string, any> {
 }
 
 function findSimMemoryImpact(impacts: StateImpact[], path: string): unknown | undefined {
+  // Typed-impact successor to the deep-path lookup: "simMemory.X" reads
+  // SIM_MEMORY_UPDATED payload.update.X; "simMemory.eventLogs.X" reads the
+  // EVENT_LOG_APPENDED entries for domain X.
+  const parts = path.split(".");
+  if (parts[1] === "eventLogs") {
+    const domain = parts[2];
+    for (const imp of impacts) {
+      if (imp.type === "EVENT_LOG_APPENDED") {
+        const payload = imp.payload as { domain: string; entries: unknown[] };
+        if (payload.domain === domain) return payload.entries;
+      }
+    }
+    return undefined;
+  }
+  const field = parts[1];
   for (const imp of impacts) {
-    if (imp.type === "INDUSTRY_UPDATE") {
-      const payload = imp.payload as Record<string, unknown>;
-      const update = payload?.update as Record<string, unknown> | undefined;
-      if (update && path in update) return update[path];
+    if (imp.type === "SIM_MEMORY_UPDATED") {
+      const update = (imp.payload as { update: Record<string, unknown> }).update;
+      if (field in update) return update[field];
     }
   }
   return undefined;
@@ -32,7 +53,6 @@ function findSimMemoryImpact(impacts: StateImpact[], path: string): unknown | un
 
 describe("Antitrust simMemory migration", () => {
   beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
   });
 
   describe("isAcquirerBlockedByAntitrust", () => {
@@ -71,7 +91,7 @@ describe("Antitrust simMemory migration", () => {
   });
 
   describe("tickAntitrust writes to simMemory", () => {
-    it("writes simMemory.antitrustBlockList via INDUSTRY_UPDATE impact", () => {
+    it("writes antitrustBlockList via typed SIM_MEMORY_UPDATED impact", () => {
       const rivals = makeRivalDict(6, 10_000_000);
       const dominantRival = createMockRival({
         id: "dominant-1",
@@ -87,7 +107,7 @@ describe("Antitrust simMemory migration", () => {
         entities: { projects: {}, talents: {}, contracts: {}, rivals } as any,
       });
 
-      const impacts = tickAntitrust(state);
+      const impacts = tickAntitrust(state, mockRng);
       const blockList = findSimMemoryImpact(impacts, "simMemory.antitrustBlockList") as
         { acquirerId: string; untilWeek: number }[] | undefined;
 
@@ -97,7 +117,7 @@ describe("Antitrust simMemory migration", () => {
       expect(blockList!.some((b) => b.untilWeek === 300 + 104)).toBe(true);
     });
 
-    it("writes simMemory.eventLogs.antitrust via INDUSTRY_UPDATE impact", () => {
+    it("appends to the antitrust event log via typed EVENT_LOG_APPENDED impact", () => {
       const rivals = makeRivalDict(6, 10_000_000);
       const dominantRival = createMockRival({
         id: "dominant-1",
@@ -113,7 +133,7 @@ describe("Antitrust simMemory migration", () => {
         entities: { projects: {}, talents: {}, contracts: {}, rivals } as any,
       });
 
-      const impacts = tickAntitrust(state);
+      const impacts = tickAntitrust(state, mockRng);
       const log = findSimMemoryImpact(impacts, "simMemory.eventLogs.antitrust") as
         AntitrustEvent[] | undefined;
 
@@ -157,14 +177,23 @@ describe("Antitrust simMemory migration", () => {
         },
       });
 
-      const impacts = tickAntitrust(state);
-      const log = findSimMemoryImpact(impacts, "simMemory.eventLogs.antitrust") as
-        AntitrustEvent[] | undefined;
+      const impacts = tickAntitrust(state, mockRng);
+      // The typed impact carries only the NEW entry; preservation of existing
+      // entries is the reducer's append semantics — assert at the state level.
+      const logImpact = impacts.find((i) => i.type === "EVENT_LOG_APPENDED");
+      expect(logImpact).toBeDefined();
+      const entries = (logImpact as unknown as { payload: { entries: AntitrustEvent[] } })
+        .payload.entries;
+      expect(entries).toHaveLength(1);
+      expect(entries[0].dominantId).toBe("dominant-1");
 
-      expect(log).toBeDefined();
-      expect(log!.length).toBe(2);
-      expect(log![0].dominantId).toBe("old-rival");
-      expect(log![1].dominantId).toBe("dominant-1");
+      const next = impacts.reduce(
+        (acc, imp) => applySingleImpact(acc, imp),
+        state
+      );
+      expect(next.simMemory.eventLogs.antitrust).toHaveLength(2);
+      expect(next.simMemory.eventLogs.antitrust[0].dominantId).toBe("old-rival");
+      expect(next.simMemory.eventLogs.antitrust[1].dominantId).toBe("dominant-1");
     });
 
     it("expires stale blocks from simMemory", () => {
@@ -190,7 +219,7 @@ describe("Antitrust simMemory migration", () => {
         },
       });
 
-      const impacts = tickAntitrust(state);
+      const impacts = tickAntitrust(state, mockRng);
       const blockList = findSimMemoryImpact(impacts, "simMemory.antitrustBlockList") as
         { acquirerId: string; untilWeek: number }[] | undefined;
 

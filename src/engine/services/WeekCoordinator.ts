@@ -295,7 +295,7 @@ export class WeekCoordinator {
     context.impacts.push(...tickShingleSystem(state, context.rng));
     context.impacts.push(...tickShinglePitchRouter(state, context.rng));
     context.impacts.push(...tickHardBankruptcy(state));
-    context.impacts.push(...tickAntitrust(state));
+    context.impacts.push(...tickAntitrust(state, context.rng));
     context.impacts.push(...tickReleaseStrategy(state));
     context.impacts.push(...tickStudioIdentity(state));
 
@@ -366,13 +366,12 @@ export class WeekCoordinator {
     const awardsImpacts = runAwardsCeremony(state, context.week, awardsYear, context.rng);
     context.impacts.push(...awardsImpacts);
 
-    // 6a. Awards modal trigger — CeremonyRunner attaches the ceremony's
-    // `newAwards` to its INDUSTRY_UPDATE payload so we don't have to reverse-
-    // engineer awards out of arbitrary deep-path state updates.
+    // 6a. Awards modal trigger — the ceremony's typed AWARDS_RECORDED impact
+    // carries exactly the new awards for the modal bridge.
     const allNewAwards = awardsImpacts
-      .filter((i) => i.type === "INDUSTRY_UPDATE")
+      .filter((i) => i.type === "AWARDS_RECORDED")
       .flatMap(
-        (i) => ((i.payload as Record<string, unknown>).newAwards as unknown[] | undefined) ?? []
+        (i) => ((i.payload as Record<string, unknown>).awards as unknown[] | undefined) ?? []
       );
     if (allNewAwards.length > 0) {
       context.impacts.push({
@@ -594,7 +593,10 @@ export class WeekCoordinator {
       const updatedLoans = currentLoans
         .map((l) => ({ ...l, weeksRemaining: l.weeksRemaining - 1 }))
         .filter((l) => l.weeksRemaining > 0);
-      context.impacts.push(I.industryUpdate({ "studio.loans": updatedLoans }));
+      context.impacts.push({
+        type: "STUDIO_UPDATED",
+        payload: { update: { loans: updatedLoans } },
+      });
     }
 
     // Rival weekly revenue + overhead drain. Opening-weekend gross already bakes

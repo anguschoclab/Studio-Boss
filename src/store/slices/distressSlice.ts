@@ -29,8 +29,8 @@ export const createDistressSlice: StateCreator<GameStore, [], [], DistressSlice>
     const withRemoval = applyImpacts(state, [
       ...impacts,
       {
-        type: "INDUSTRY_UPDATE",
-        payload: { update: { "industry.distressedOffers": remaining } },
+        type: "DISTRESSED_OFFERS_UPDATED",
+        payload: { offers: remaining },
       },
     ]);
     set({ gameState: withRemoval });
@@ -51,8 +51,8 @@ export const createDistressSlice: StateCreator<GameStore, [], [], DistressSlice>
     const withRemoval = applyImpacts(state, [
       ...impacts,
       {
-        type: "INDUSTRY_UPDATE",
-        payload: { update: { "industry.distressedOffers": remaining } },
+        type: "DISTRESSED_OFFERS_UPDATED",
+        payload: { offers: remaining },
       },
     ]);
     set({ gameState: withRemoval });

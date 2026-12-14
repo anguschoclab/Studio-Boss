@@ -1,8 +1,6 @@
 import { GameState, StateImpact } from "@/engine/types";
 import { ProducerShingle } from "@/engine/types/talent.types";
 import { RandomGenerator } from "@/engine/utils/rng";
-import { getSimMemory } from "../../core/simMemory";
-import { impacts as I } from "../../core/impacts";
 import {
   ensureTraits,
   pitchRateMultiplier,
@@ -201,8 +199,10 @@ export function tickShinglePitchRouter(state: GameState, rng: RandomGenerator): 
       dealType: s.dealType,
       note,
     };
-    const existingLog = getSimMemory(state).eventLogs.pitch;
-    impacts.push(I.industryUpdate({ "simMemory.eventLogs.pitch": [...existingLog, entry] }));
+    impacts.push({
+      type: "EVENT_LOG_APPENDED",
+      payload: { domain: "pitch", entries: [entry] },
+    });
 
     impacts.push({
       type: "SHINGLE_UPDATED",

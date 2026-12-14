@@ -38,7 +38,7 @@ describe("RivalSpawner", () => {
       });
       vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
       const impacts = tickRivalSpawner(state);
-      const hasIndustryUpdate = impacts.some((i) => i.type === "INDUSTRY_UPDATE");
+      const hasIndustryUpdate = impacts.some((i) => i.type === "RIVAL_ADDED");
       const hasNews = impacts.some((i) => i.type === "NEWS_ADDED");
       expect(hasIndustryUpdate).toBe(true);
       expect(hasNews).toBe(true);
@@ -88,7 +88,7 @@ describe("RivalSpawner", () => {
       });
       vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
       const impacts = tickHardBankruptcy(state);
-      const hasBankruptcy = impacts.some((i) => i.type === "INDUSTRY_UPDATE");
+      const hasBankruptcy = impacts.some((i) => i.type === "RIVAL_REMOVED");
       const hasNews = impacts.some(
         (i: any) => i.type === "NEWS_ADDED" && i.payload.headline?.includes("INSOLVENCY")
       );
@@ -127,7 +127,7 @@ describe("RivalSpawner", () => {
       });
       vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
       const impacts = tickHardBankruptcy(state);
-      const bankruptcyImpacts = impacts.filter((i) => i.type === "INDUSTRY_UPDATE");
+      const bankruptcyImpacts = impacts.filter((i) => i.type === "RIVAL_REMOVED");
       expect(bankruptcyImpacts.length).toBe(1);
     });
   });

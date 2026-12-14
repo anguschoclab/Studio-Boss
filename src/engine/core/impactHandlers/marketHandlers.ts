@@ -1,5 +1,6 @@
 import { GameState, Buyer } from "@/engine/types";
 import type {
+  OpportunitiesUpdatedImpact,
   BuyerUpdateImpact,
   OpportunityUpdateImpact,
   TrendsUpdateImpact,
@@ -82,5 +83,15 @@ export function handleTrendsUpdated(state: GameState, impact: TrendsUpdateImpact
       ...state.market,
       trends: trends,
     },
+  };
+}
+
+export function handleOpportunitiesUpdated(
+  state: GameState,
+  impact: OpportunitiesUpdatedImpact
+): GameState {
+  return {
+    ...state,
+    market: { ...state.market, opportunities: impact.payload.opportunities },
   };
 }

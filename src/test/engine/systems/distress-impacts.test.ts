@@ -101,7 +101,7 @@ describe("DistressCascade impact types", () => {
       expect((fracImpact!.payload as { update: { ownerId: string } }).update.ownerId).toBe("buyer");
     });
 
-    it("produces INDUSTRY_UPDATE with ip.vault for vault asset kind", () => {
+    it("produces VAULT_UPDATED for vault asset kind", () => {
       const asset = createMockIPAsset({
         id: "asset-1",
         title: "Test Movie",
@@ -144,11 +144,10 @@ describe("DistressCascade impact types", () => {
       };
 
       const impacts = completeFireSale(state, offer, "buyer");
-      const industryImpact = findImpact(impacts, "INDUSTRY_UPDATE");
-      expect(industryImpact).toBeDefined();
-      const update = (industryImpact!.payload as { update: Record<string, unknown> }).update;
-      expect(update["ip.vault"]).toBeDefined();
-      const newVault = update["ip.vault"] as IPAsset[];
+      const vaultImpact = findImpact(impacts, "VAULT_UPDATED");
+      expect(vaultImpact).toBeDefined();
+      expect((vaultImpact!.payload as { vault: unknown[] }).vault).toBeDefined();
+      const newVault = (vaultImpact!.payload as { vault: IPAsset[] }).vault;
       const transferred = newVault.find((a) => a.id === "asset-1");
       expect(transferred?.ownerStudioId).toBe("buyer");
       expect(transferred?.rightsOwner).toBe("RIVAL");
@@ -308,7 +307,7 @@ describe("DistressCascade impact types", () => {
   });
 
   describe("tickDistressCascade — stage3/stage4 impacts", () => {
-    it("stage3DistressedMA produces INDUSTRY_UPDATE with mergedRivalId and acquirerId", () => {
+    it("stage3DistressedMA produces RIVALS_MERGED with mergedRivalId and acquirerId", () => {
       const target = createMockRival({
         id: "target",
         name: "Target",
@@ -354,7 +353,7 @@ describe("DistressCascade impact types", () => {
       const impacts = tickDistressCascade(state);
       const industryImpact = impacts.find(
         (i) =>
-          i.type === "INDUSTRY_UPDATE" && (i.payload as { mergedRivalId?: string }).mergedRivalId
+          i.type === "RIVALS_MERGED" && (i.payload as { mergedRivalId?: string }).mergedRivalId
       );
       expect(industryImpact).toBeDefined();
       const payload = industryImpact!.payload as { mergedRivalId: string; acquirerId: string };
@@ -362,7 +361,7 @@ describe("DistressCascade impact types", () => {
       expect(payload.acquirerId).toBe("acquirer");
     });
 
-    it("stage4Bankruptcy produces INDUSTRY_UPDATE with bankruptRivalId", () => {
+    it("stage4Bankruptcy produces RIVAL_REMOVED and VAULT_UPDATED", () => {
       const target = createMockRival({
         id: "doomed",
         name: "Doomed",
@@ -405,15 +404,9 @@ describe("DistressCascade impact types", () => {
       });
 
       const impacts = tickDistressCascade(state);
-      const bankruptcyImpact = impacts.find(
-        (i) =>
-          i.type === "INDUSTRY_UPDATE" &&
-          (i.payload as { bankruptRivalId?: string }).bankruptRivalId
-      );
+      const bankruptcyImpact = impacts.find((i) => i.type === "RIVAL_REMOVED");
       expect(bankruptcyImpact).toBeDefined();
-      expect((bankruptcyImpact!.payload as { bankruptRivalId: string }).bankruptRivalId).toBe(
-        "doomed"
-      );
+      expect((bankruptcyImpact!.payload as { rivalId: string }).rivalId).toBe("doomed");
     });
   });
 });

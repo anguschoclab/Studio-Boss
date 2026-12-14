@@ -5,6 +5,12 @@ import { defaultSimMemory } from "@/engine/core/simMemory";
 
 import * as utils from "@/engine/utils";
 
+const mockRng = {
+  next: () => 0.001,
+  uuid: (prefix: string) => `${prefix}-test`,
+  pick: <T>(arr: T[]): T => arr[0],
+} as never;
+
 function makeRivalDict(count: number, cash: number): Record<string, any> {
   const dict: Record<string, any> = {};
   for (let i = 0; i < count; i++) {
@@ -20,7 +26,6 @@ function makeRivalDict(count: number, cash: number): Record<string, any> {
 
 describe("Antitrust System", () => {
   beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
   });
 
   describe("computeConcentration (via tickAntitrust)", () => {
@@ -36,7 +41,7 @@ describe("Antitrust System", () => {
         } as any,
       });
 
-      const impacts = tickAntitrust(state);
+      const impacts = tickAntitrust(state, mockRng);
       expect(impacts).toHaveLength(0);
     });
 
@@ -48,7 +53,7 @@ describe("Antitrust System", () => {
         entities: { projects: {}, talents: {}, contracts: {}, rivals } as any,
       });
 
-      const impacts = tickAntitrust(state);
+      const impacts = tickAntitrust(state, mockRng);
       expect(impacts).toHaveLength(0);
     });
 
@@ -61,13 +66,16 @@ describe("Antitrust System", () => {
       });
 
       // First call triggers an action (secureRandom returns 0.001 ≤ 0.005)
-      tickAntitrust(state);
+      tickAntitrust(state, mockRng);
       // Second call should be blocked by cooldown (260 weeks) — simMemory carries lastActionWeek
-      const impacts2 = tickAntitrust({
-        ...state,
-        week: 301,
-        simMemory: { ...defaultSimMemory(), antitrust: { lastActionWeek: 300 } },
-      });
+      const impacts2 = tickAntitrust(
+        {
+          ...state,
+          week: 301,
+          simMemory: { ...defaultSimMemory(), antitrust: { lastActionWeek: 300 } },
+        },
+        mockRng
+      );
       expect(impacts2).toHaveLength(0);
     });
 
@@ -87,15 +95,16 @@ describe("Antitrust System", () => {
         entities: { projects: {}, talents: {}, contracts: {}, rivals } as any,
       });
 
-      const impacts = tickAntitrust(state);
-      const hasIndustryUpdate = impacts.some((i) => i.type === "INDUSTRY_UPDATE");
+      const impacts = tickAntitrust(state, mockRng);
+      // The spinoff rival arrives as a typed RIVAL_ADDED impact.
+      const hasRivalAdded = impacts.some((i) => i.type === "RIVAL_ADDED");
       const hasLeaderDebit = impacts.some(
         (i) =>
           i.type === "FINANCE_TRANSACTION" &&
           (i.payload as { targetId?: string }).targetId === "dominant-1"
       );
       const hasNews = impacts.some((i) => i.type === "NEWS_ADDED");
-      expect(hasIndustryUpdate).toBe(true);
+      expect(hasRivalAdded).toBe(true);
       expect(hasLeaderDebit).toBe(true);
       expect(hasNews).toBe(true);
     });
@@ -115,7 +124,7 @@ describe("Antitrust System", () => {
         entities: { projects: {}, talents: {}, contracts: {}, rivals } as any,
       });
 
-      const impacts = tickAntitrust(state);
+      const impacts = tickAntitrust(state, mockRng);
       const hasFundsChanged = impacts.some((i) => i.type === "FUNDS_CHANGED");
       const hasNews = impacts.some((i) => i.type === "NEWS_ADDED");
       expect(hasFundsChanged).toBe(true);
@@ -129,7 +138,7 @@ describe("Antitrust System", () => {
         entities: { projects: {}, talents: {}, contracts: {}, rivals: {} } as any,
       });
 
-      const impacts = tickAntitrust(state);
+      const impacts = tickAntitrust(state, mockRng);
       expect(impacts).toHaveLength(0);
     });
 
@@ -140,7 +149,7 @@ describe("Antitrust System", () => {
         entities: { projects: {}, talents: {}, contracts: {}, rivals: undefined as any } as any,
       });
 
-      expect(() => tickAntitrust(state)).not.toThrow();
+      expect(() => tickAntitrust(state, mockRng)).not.toThrow();
     });
   });
 

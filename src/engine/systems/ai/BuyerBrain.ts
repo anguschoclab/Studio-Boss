@@ -151,10 +151,13 @@ export function tickBuyerMandates(
 
     const mem = memory[buyer.id] || { lastMandateWeek: 0, passesOnPlayer: 0 };
     impacts.push({
-      type: "INDUSTRY_UPDATE",
+      type: "SIM_MEMORY_UPDATED",
       payload: {
         update: {
-          [`simMemory.buyerMemory.${buyer.id}`]: { ...mem, lastMandateWeek: state.week },
+          buyerMemory: {
+            ...state.simMemory.buyerMemory,
+            [buyer.id]: { ...mem, lastMandateWeek: state.week },
+          },
         },
       },
     } as StateImpact);

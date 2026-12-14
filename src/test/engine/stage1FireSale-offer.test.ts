@@ -29,11 +29,11 @@ describe("stage1IPFireSale player offer", () => {
           i.type === "MODAL_TRIGGERED" && (i as any).payload.modalType === "DISTRESSED_ASSET_OFFER"
       )
     ).toBe(true);
-    // Offer appended to industry.distressedOffers via INDUSTRY_UPDATE.
+    // Offer appended to industry.distressedOffers via typed DISTRESSED_OFFERS_UPDATED.
     const upd = impacts.find(
-      (i) => i.type === "INDUSTRY_UPDATE" && (i as any).payload.update["industry.distressedOffers"]
+      (i) => i.type === "DISTRESSED_OFFERS_UPDATED"
     ) as any;
-    expect(upd.payload.update["industry.distressedOffers"]).toHaveLength(1);
+    expect(upd.payload.offers).toHaveLength(1);
     // No ownership transfer yet.
     expect(impacts.some((i) => i.type === "FRANCHISE_UPDATED")).toBe(false);
   });
@@ -55,16 +55,16 @@ describe("stage1IPFireSale player offer", () => {
     const seller = state.entities.rivals.r1;
     const impacts = stage1IPFireSale(state, seller as any);
     const upd = impacts.find(
-      (i) => i.type === "INDUSTRY_UPDATE" && (i as any).payload.update["industry.distressedOffers"]
+      (i) => i.type === "DISTRESSED_OFFERS_UPDATED"
     ) as any;
     expect(upd).toBeDefined();
-    const offer = upd.payload.update["industry.distressedOffers"][0];
+    const offer = upd.payload.offers[0];
     expect(offer.assetKind).toBe("vault");
     expect(offer.assetId).toBe("v1");
     expect(impacts.some((i) => i.type === "MODAL_TRIGGERED")).toBe(true);
     // No vault transfer yet
     expect(
-      impacts.some((i) => i.type === "INDUSTRY_UPDATE" && (i as any).payload.update["ip.vault"])
+      impacts.some((i) => i.type === "VAULT_UPDATED")
     ).toBe(false);
   });
 
@@ -90,9 +90,9 @@ describe("stage1IPFireSale player offer", () => {
     const seller = state.entities.rivals.r1;
     const impacts = stage1IPFireSale(state, seller as any);
     const upd = impacts.find(
-      (i) => i.type === "INDUSTRY_UPDATE" && (i as any).payload.update["industry.distressedOffers"]
+      (i) => i.type === "DISTRESSED_OFFERS_UPDATED"
     ) as any;
-    const offer = upd.payload.update["industry.distressedOffers"][0];
+    const offer = upd.payload.offers[0];
     expect(offer.id).toBe("distress-r1-10");
   });
 });

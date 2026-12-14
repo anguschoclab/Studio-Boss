@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { applySingleImpact } from "@/engine/core/impactHandlers";
 import {
   tickDistressCascade,
   stage2AssetLiquidation,
@@ -10,13 +11,12 @@ import { createMockGameState, createMockRival } from "@/test/factories";
 import * as utils from "@/engine/utils";
 
 function findDistressLogImpact(impacts: StateImpact[]): DistressEvent[] | undefined {
+  // Typed-impact successor: EVENT_LOG_APPENDED carries the new entries for
+  // the domain (append semantics mean preservation is the reducer's job).
   for (const imp of impacts) {
-    if (imp.type === "INDUSTRY_UPDATE") {
-      const payload = imp.payload as Record<string, unknown>;
-      const update = payload?.update as Record<string, unknown> | undefined;
-      if (update && "simMemory.eventLogs.distress" in update) {
-        return update["simMemory.eventLogs.distress"] as DistressEvent[];
-      }
+    if (imp.type === "EVENT_LOG_APPENDED") {
+      const payload = imp.payload as { domain: string; entries: DistressEvent[] };
+      if (payload.domain === "distress") return payload.entries;
     }
   }
   return undefined;
@@ -119,11 +119,14 @@ describe("DistressCascade simMemory log migration", () => {
       const impacts = tickDistressCascade(state);
       const log = findDistressLogImpact(impacts);
 
+      // The typed impact carries only NEW entries; preservation is the
+      // reducer's append semantics — assert at the state level.
       if (log) {
-        // First entry should be the preserved one
-        expect(log[0].studioId).toBe("old-rival");
-        // New entries should be appended
-        expect(log.length).toBeGreaterThan(1);
+        expect(log.some((e) => e.studioId === "distressed-1")).toBe(true);
+        const next = impacts.reduce((acc, imp) => applySingleImpact(acc, imp), state);
+        const full = next.simMemory.eventLogs.distress;
+        expect(full[0].studioId).toBe("old-rival");
+        expect(full.length).toBeGreaterThan(1);
       }
     });
   });

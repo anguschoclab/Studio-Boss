@@ -61,14 +61,14 @@ describe("BUYER_UPDATED insert semantics (F-004)", () => {
   });
 });
 
-describe("INDUSTRY_UPDATE awards write (F-006)", () => {
+describe("AWARDS_RECORDED awards write (F-006)", () => {
   it("writing industry.awards as an array keeps .filter/.length semantics and survives serialization", () => {
     const state = makeMockState();
     const award = { id: "a1", projectId: "p1", name: "Best Picture", status: "won" };
     const next = applySingleImpact(state, {
-      type: "INDUSTRY_UPDATE",
-      payload: { update: { "industry.awards": [...(state.industry.awards || []), award] } },
-    } as StateImpact);
+      type: "AWARDS_RECORDED",
+      payload: { awards: [award] },
+    } as unknown as StateImpact);
     expect(Array.isArray(next.industry.awards)).toBe(true);
     expect(next.industry.awards).toHaveLength(1);
     // Named-prop regression: JSON round-trip must preserve the award

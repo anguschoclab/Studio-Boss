@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { applySingleImpact } from "@/engine/core/impactHandlers";
 import { tickConsolidation } from "@/engine/systems/industry/ConsolidationEngine";
 import type { ConsolidationEvent } from "@/engine/systems/industry/ConsolidationEngine";
 import { RegulatorSystem } from "@/engine/systems/industry/RegulatorSystem";
@@ -8,13 +9,12 @@ import { createMockGameState, createMockRival } from "@/test/factories";
 import * as utils from "@/engine/utils";
 
 function findConsolidationLogImpact(impacts: StateImpact[]): ConsolidationEvent[] | undefined {
+  // Typed-impact successor: EVENT_LOG_APPENDED carries the new entries for
+  // the domain (append semantics mean preservation is the reducer's job).
   for (const imp of impacts) {
-    if (imp.type === "INDUSTRY_UPDATE") {
-      const payload = imp.payload as Record<string, unknown>;
-      const update = payload?.update as Record<string, unknown> | undefined;
-      if (update && "simMemory.eventLogs.consolidation" in update) {
-        return update["simMemory.eventLogs.consolidation"] as ConsolidationEvent[];
-      }
+    if (imp.type === "EVENT_LOG_APPENDED") {
+      const payload = imp.payload as { domain: string; entries: ConsolidationEvent[] };
+      if (payload.domain === "consolidation") return payload.entries;
     }
   }
   return undefined;
@@ -60,8 +60,16 @@ describe("ConsolidationEngine simMemory log migration", () => {
     const impacts = tickConsolidation(state);
     const log = findConsolidationLogImpact(impacts);
 
-    expect(log).toBeDefined();
-    expect(log!.length).toBe(1);
+    const logEntries = findConsolidationLogImpact(impacts);
+
+    expect(logEntries).toBeDefined();
+    // The typed impact carries only the NEW entries; preservation of prior
+    // entries is the reducer's append semantics — assert at the state level.
+    expect(logEntries!.length).toBe(1);
+
+    const next = impacts.reduce((acc, imp) => applySingleImpact(acc, imp), state);
+    const fullLog = next.simMemory.eventLogs.consolidation as unknown[] as typeof logEntries;
+    expect(fullLog!.length).toBe(1);
     expect(log![0].acquirerId).toBe("major-1");
     expect(log![0].targetId).toBe("mid-1");
     expect(log![0].motive).toBe("strategic");
@@ -117,9 +125,15 @@ describe("ConsolidationEngine simMemory log migration", () => {
     const impacts = tickConsolidation(state);
     const log = findConsolidationLogImpact(impacts);
 
+    // The typed impact carries only the NEW entry; preservation of existing
+    // entries is the reducer's append semantics — assert at the state level.
     expect(log).toBeDefined();
-    expect(log!.length).toBe(2);
-    expect(log![0].acquirerId).toBe("old-major");
-    expect(log![1].acquirerId).toBe("major-1");
+    expect(log!.length).toBe(1);
+    expect(log![0].acquirerId).toBe("major-1");
+
+    const next = impacts.reduce((acc, imp) => applySingleImpact(acc, imp), state);
+    expect(next.simMemory.eventLogs.consolidation).toHaveLength(2);
+    expect(next.simMemory.eventLogs.consolidation[0].acquirerId).toBe("old-major");
+    expect(next.simMemory.eventLogs.consolidation[1].acquirerId).toBe("major-1");
   });
 });
