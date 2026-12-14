@@ -12,7 +12,7 @@ const WINDOW = 26; // Weeks of history to evaluate
 
 /**
  * Called weekly — adjusts culture axes based on recent releases then returns
- * a SYSTEM_TICK impact carrying the updated culture.
+ * a typed STUDIO_UPDATED impact carrying the updated culture.
  */
 export function tickStudioIdentity(state: GameState): StateImpact[] {
   const current: StudioCulture = state.studio.culture || {
@@ -78,8 +78,8 @@ export function tickStudioIdentity(state: GameState): StateImpact[] {
 
   return [
     {
-      type: "SYSTEM_TICK",
-      payload: { __studioUpdate: { culture: updatedCulture } },
+      type: "STUDIO_UPDATED",
+      payload: { update: { culture: updatedCulture } },
     },
   ];
 }

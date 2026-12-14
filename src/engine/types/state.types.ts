@@ -187,7 +187,8 @@ export type ImpactType =
   | "FINANCE_SNAPSHOT_ADDED"
   | "SYNC_M_A_FUNDS"
   | "INDUSTRY_UPDATE"
-  | "SYSTEM_TICK"
+  | "STUDIO_UPDATED"
+  | "ACHIEVEMENT_UNLOCKED"
   | "MODAL_TRIGGERED"
   | "SHINGLE_CREATED"
   | "SHINGLE_UPDATED"
@@ -383,16 +384,17 @@ export interface SyncMAFundsImpact extends BaseImpact {
   type: "SYNC_M_A_FUNDS";
   payload: { amount: number };
 }
-export interface SystemTickImpact extends BaseImpact {
-  type: "SYSTEM_TICK";
+export interface StudioUpdatedImpact extends BaseImpact {
+  type: "STUDIO_UPDATED";
   payload: {
-    week?: number;
-    tickCount?: number;
-    __studioUpdate?: Record<string, unknown>;
-    newAchievementId?: string;
-    deathEvents?: unknown[];
-    deathCount?: number;
+    /** Shallow patch applied onto state.studio — explicit replacement for the
+     * untyped __studioUpdate escape hatch. */
+    update: Partial<import("./studio.types").GameState["studio"]>;
   };
+}
+export interface AchievementUnlockedImpact extends BaseImpact {
+  type: "ACHIEVEMENT_UNLOCKED";
+  payload: { achievementId: string };
 }
 export interface ModalTriggeredImpact extends BaseImpact {
   type: "MODAL_TRIGGERED";
@@ -653,7 +655,8 @@ export type StateImpact =
   | FinanceTransactionImpact
   | FinanceSnapshotImpact
   | SyncMAFundsImpact
-  | SystemTickImpact
+  | StudioUpdatedImpact
+  | AchievementUnlockedImpact
   | ModalTriggeredImpact
   | PilotGraduatedImpact
   | IndustryUpdateImpact

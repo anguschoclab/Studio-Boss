@@ -488,17 +488,6 @@ export function tickDeathSystem(state: GameState, rng: RandomGenerator): StateIm
     }
   }
 
-  // Store death events in state for historical tracking
-  if (deathEvents.length > 0) {
-    impacts.push({
-      type: "SYSTEM_TICK",
-      payload: {
-        deathEvents,
-        deathCount: deathEvents.length,
-      },
-    });
-  }
-
   return impacts;
 }
 

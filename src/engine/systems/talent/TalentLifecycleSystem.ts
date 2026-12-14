@@ -239,14 +239,6 @@ export const TalentLifecycleSystem = {
       });
     }
 
-    // Pass metadata to industry tick for metrics
-    impacts.push({
-      type: "SYSTEM_TICK",
-      payload: {
-        retiredCount: retiredIds.length,
-      },
-    } as StateImpact);
-
     return impacts;
   },
 };

@@ -122,7 +122,8 @@ const handlerRegistry: {
   // Studio handlers
   PRESTIGE_CHANGED: studioHandlers.handlePrestigeChanged,
   NEWS_ADDED: studioHandlers.handleNewsAdded,
-  SYSTEM_TICK: studioHandlers.handleSystemTick,
+  STUDIO_UPDATED: studioHandlers.handleStudioUpdated,
+  ACHIEVEMENT_UNLOCKED: studioHandlers.handleAchievementUnlocked,
 
   // IP handlers
   FRANCHISE_UPDATED: ipHandlers.handleFranchiseUpdated,
