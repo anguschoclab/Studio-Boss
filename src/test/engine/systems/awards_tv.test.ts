@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { runAwardsCeremony } from "../../../engine/systems/awards/index";
 import { GameState, Project } from "../../../engine/types";
-import { createMockGameState } from "../../utils/mockFactories";
+import { createMockGameState } from "@/test/factories";
 import { RandomGenerator } from "../../../engine/utils/rng";
 
 describe("TV Awards Filtering & Taxonomy", () => {

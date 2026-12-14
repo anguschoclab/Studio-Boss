@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { WeekCoordinator } from "@/engine/services/WeekCoordinator";
-import { createMockGameState, createMockRival, createMockProject } from "../../utils/mockFactories";
+import { createMockGameState, createMockRival, createMockProject } from "@/test/factories";
 import type { GameState, RivalStudio, StateImpact } from "@/engine/types";
 import type { DistressedAssetOffer } from "@/engine/types/distress.types";
 

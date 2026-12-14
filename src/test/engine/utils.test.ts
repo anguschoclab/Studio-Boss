@@ -11,7 +11,7 @@ import {
   countPlayerProjects,
 } from "../../engine/utils";
 import { RivalStudio, Project } from "../../engine/types";
-import { createMockGameState } from "../utils/mockFactories";
+import { createMockGameState } from "@/test/factories";
 
 describe("utils", () => {
   describe("formatMoney", () => {

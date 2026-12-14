@@ -6,7 +6,7 @@ import {
   executePoach,
 } from "../../../engine/systems/mergers";
 import { GameState, RivalStudio } from "../../../engine/types";
-import { createMockGameState, createMockRival } from "../generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 import { RegulatorSystem } from "../../../engine/systems/industry/RegulatorSystem";
 
 describe("Mergers and Sabotage System", () => {

@@ -3,11 +3,7 @@ import { generateWeeklyFinancialReport } from "@/engine/systems/finance";
 import { tickPlatforms } from "@/engine/systems/television/platformEngine";
 import { tickShingleSystem } from "@/engine/systems/deals/ShingleSystem";
 import { RandomGenerator } from "@/engine/utils/rng";
-import {
-  createMockGameState,
-  createMockRival,
-  createMockTalent,
-} from "../engine/generators/mockFactory";
+import { createMockGameState, createMockRival, createMockTalent } from "@/test/factories";
 
 // Bench coverage for the hot paths changed in the perf sweep:
 // releasedProjectIds index loop, platform tick, single-pass shingle census.

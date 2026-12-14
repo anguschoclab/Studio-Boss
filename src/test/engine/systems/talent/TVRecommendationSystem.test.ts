@@ -3,7 +3,7 @@ import {
   tickTVRecommendationSystem,
   getTVRecommendationsForTalent,
 } from "@/engine/systems/talent/TVRecommendationSystem";
-import { createMockGameState, createMockTalent } from "@/test/utils/mockFactories";
+import { createMockGameState, createMockTalent } from "@/test/factories";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { GameState, Talent } from "@/engine/types";
 

@@ -3,7 +3,7 @@ import { WeekCoordinator, TickContext } from "@/engine/services/WeekCoordinator"
 import { GameState, StateImpact } from "@/engine/types";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { buildWorldAssessment } from "@/engine/systems/ai/WorldAssessment";
-import { createMockGameState } from "@/test/utils/mockFactories";
+import { createMockGameState } from "@/test/factories";
 
 describe("WeekCoordinator.buildSummary", () => {
   let beforeState: GameState;

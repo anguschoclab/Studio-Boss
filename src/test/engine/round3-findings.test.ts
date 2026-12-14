@@ -3,7 +3,7 @@ import { applyImpacts } from "@/engine/core/impactReducer";
 import { advanceWeek, resetAdvanceWeekCache } from "@/engine/core/weekAdvance";
 import { defaultSimMemory } from "@/engine/core/simMemory";
 import { initializeGame } from "@/engine/core/gameInit";
-import { createMockGameState } from "../mockFactory";
+import { createMockGameState } from "@/test/factories";
 import { MetricsCollector } from "@/engine/simulation/MetricsCollector";
 import { StudioAutomation } from "@/engine/simulation/StudioAutomation";
 import { RandomGenerator } from "@/engine/utils/rng";
@@ -107,7 +107,7 @@ describe("F-032/F-033/F-034: PLAYER sentinel vs studio.id", () => {
             id: "p1",
             title: "Active Film",
             state: "production",
-            ownerId: "studio-1", // matches createMockGameState studio.id
+            ownerId: createMockGameState().studio.id,
             budget: 10_000_000,
             revenue: 0,
           } as never,

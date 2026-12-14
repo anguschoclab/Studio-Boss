@@ -11,7 +11,7 @@ import {
   createMockTalent,
   createMockRival,
   createMockGameState,
-} from "../../../utils/mockFactories";
+} from "@/test/factories";
 
 const mockMarket: MarketState = {
   baseRate: 0.045,

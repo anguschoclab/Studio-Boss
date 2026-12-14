@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { WeekCoordinator } from "../../../engine/services/WeekCoordinator";
-import { createMockGameState, createMockProject } from "../../utils/mockFactories";
+import { createMockGameState, createMockProject } from "@/test/factories";
 import type { StateImpact } from "../../../engine/types";
 
 function findImpacts(impacts: StateImpact[], type: string): StateImpact[] {

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { updateRival, advanceRivals } from "../../../engine/systems/rivals";
-import { createMockGameState, createMockRival } from "../generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 import { setDeterministicSeed } from "../../../engine/utils";
 
 describe("rivals system", () => {
@@ -11,7 +11,7 @@ describe("rivals system", () => {
 
   describe("updateRival", () => {
     it("returns partial updates plus bounded cash and stat deltas", () => {
-      const mockRival = createMockRival({ strength: 50, cash: 100_000_000 });
+      const mockRival = createMockRival({ archetype: "mid-tier", strength: 50, cash: 100_000_000 });
       const { update, cashDelta, statDeltas } = updateRival(mockRival);
 
       // Seed 777 first rand() -> 0.686378...

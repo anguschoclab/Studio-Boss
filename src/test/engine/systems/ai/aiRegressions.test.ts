@@ -12,7 +12,7 @@ import {
   createMockProject,
   createMockBuyer,
   createMockTalent,
-} from "../../generators/mockFactory";
+} from "@/test/factories";
 import type { Opportunity, StateImpact } from "@/engine/types";
 
 /**
@@ -47,7 +47,7 @@ describe("[B6] tickReleaseStrategy is owner-scoped", () => {
     state.entities.projects = {
       pp: createMockProject({
         id: "pp",
-        ownerId: "PLR-1",
+        ownerId: state.studio.id,
         state: "marketing",
         releaseStrategy: undefined,
       }),
@@ -100,9 +100,9 @@ describe("Relations ledger — player hostility is remembered", () => {
       targetAudience: "Broad",
       costToAcquire: 5_000_000,
       expirationWeek: 12, // expires this tick → resolves
-      highestBidderId: "PLR-1",
+      highestBidderId: state.studio.id,
       bids: {
-        "PLR-1": { bidderId: "PLR-1", amount: 8_000_000, week: 10 },
+        [state.studio.id]: { bidderId: state.studio.id, amount: 8_000_000, week: 10 },
         "riv-1": { bidderId: "riv-1", amount: 6_000_000, week: 10 },
         "riv-2": { bidderId: "riv-2", amount: 7_000_000, week: 10 },
       },

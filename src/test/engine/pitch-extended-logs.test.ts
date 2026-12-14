@@ -3,7 +3,7 @@ import { tickShinglePitchRouter } from "@/engine/systems/deals/ShinglePitchRoute
 import type { ShinglePitchOutcome } from "@/engine/systems/deals/ShinglePitchRouter";
 import type { StateImpact } from "@/engine/types";
 import { defaultSimMemory } from "@/engine/core/simMemory";
-import { createMockGameState, createMockRival } from "./generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 import { RandomGenerator } from "@/engine/utils/rng";
 
 function findPitchLogImpact(impacts: StateImpact[]): ShinglePitchOutcome[] | undefined {

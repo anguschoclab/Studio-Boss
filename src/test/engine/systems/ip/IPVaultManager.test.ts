@@ -1,10 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { tickIPVault } from "@/engine/systems/ip/IPVaultManager";
-import {
-  createMockGameState,
-  createMockIPAsset,
-  createMockProject,
-} from "@/test/utils/mockFactories";
+import { createMockGameState, createMockIPAsset, createMockProject } from "@/test/factories";
 import { GameState, IPAsset, Franchise } from "@/engine/types";
 
 describe("tickIPVault — franchise fatigue with vault lookup", () => {

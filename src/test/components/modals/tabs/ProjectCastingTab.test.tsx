@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { ProjectCastingTab } from "@/components/modals/tabs/ProjectCastingTab";
 import { Tabs } from "@/components/ui/tabs";
-import { createMockProject, createMockTalent } from "../../../utils/mockFactories";
+import { createMockProject, createMockTalent } from "@/test/factories";
 import { Talent } from "@/engine/types";
 
 vi.mock("@/components/talent/CastingFeedback", () => ({

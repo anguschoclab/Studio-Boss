@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { runAwardsCeremony, processRazzies } from "@/engine/systems/awards/index";
-import { createMockGameState } from "@/test/mockFactory";
+import { createMockGameState } from "@/test/factories";
 import { Project, GameState } from "@/engine/types";
 import { RandomGenerator } from "@/engine/utils/rng";
 

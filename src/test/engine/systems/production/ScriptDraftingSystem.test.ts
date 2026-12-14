@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import { Project } from "@/engine/types";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { tickScriptDevelopment } from "@/engine/systems/production/ScriptDraftingSystem";
-import { createMockProject } from "../../../utils/mockFactories";
+import { createMockProject } from "@/test/factories";
 
 describe("ScriptDraftingSystem - Edge Cases", () => {
   it("returns empty impacts if not in development state", () => {

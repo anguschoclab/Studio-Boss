@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { processRazzies } from "../../../engine/systems/awards/RazzieProcessor";
 import { Project, Talent, Contract } from "../../../engine/types";
-import { createMockGameState } from "../../utils/mockFactories";
+import { createMockGameState } from "@/test/factories";
 import { RandomGenerator } from "../../../engine/utils/rng";
 
 describe("Razzies Award System", () => {

@@ -7,7 +7,7 @@ import {
   createMockRival,
   createMockProject,
   createMockTalent,
-} from "../../generators/mockFactory";
+} from "@/test/factories";
 import type { StateImpact, Opportunity } from "@/engine/types";
 
 function planFor(
@@ -106,7 +106,7 @@ describe("RivalBrain — counter-programming (Phase 4)", () => {
       }),
       pp: createMockProject({
         id: "pp",
-        ownerId: "PLR-1",
+        ownerId: state.studio.id,
         state: "marketing",
         releaseWeek: 40,
       }),
@@ -138,13 +138,13 @@ describe("RivalBrain — counter-programming (Phase 4)", () => {
       }),
       pp: createMockProject({
         id: "pp",
-        ownerId: "PLR-1",
+        ownerId: state.studio.id,
         state: "marketing",
         releaseWeek: 40,
       }),
       pw: createMockProject({
         id: "pw",
-        ownerId: "PLR-1",
+        ownerId: state.studio.id,
         state: "released",
         releaseWeek: 28,
         budget: 10_000_000,
@@ -169,7 +169,7 @@ describe("RivalBrain — poach-on-delay (Phase 4)", () => {
     state.entities.projects = {
       pp: createMockProject({
         id: "pp",
-        ownerId: "PLR-1",
+        ownerId: state.studio.id,
         state: "development",
         weeksInPhase: 10,
       }),

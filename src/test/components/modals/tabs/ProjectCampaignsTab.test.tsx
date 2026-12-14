@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { ProjectCampaignsTab } from "@/components/modals/tabs/ProjectCampaignsTab";
 import { Tabs } from "@/components/ui/tabs";
-import { createMockProject } from "../../../utils/mockFactories";
+import { createMockProject } from "@/test/factories";
 import { CampaignData } from "@/engine/types";
 
 vi.mock("@/components/charts/SimpleBarChart", () => ({

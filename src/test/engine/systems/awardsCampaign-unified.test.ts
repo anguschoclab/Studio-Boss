@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { launchAwardsCampaign } from "@/engine/systems/awards/AwardsCampaign";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { GameState, AwardsProfile } from "@/engine/types";
-import { createMockGameState, createMockProject } from "@/test/utils/mockFactories";
+import { createMockGameState, createMockProject } from "@/test/factories";
 
 const mockAwardsProfile: AwardsProfile = {
   criticScore: 85,

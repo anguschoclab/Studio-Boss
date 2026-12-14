@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { selectAwardsProbability } from "@/store/chartSelectors";
-import { createMockGameState, createMockProject } from "@/test/utils/mockFactories";
+import { createMockGameState, createMockProject } from "@/test/factories";
 import type { AwardsProfile } from "@/engine/types";
 import { AWARD_CONFIGS } from "@/engine/data/awards.data";
 

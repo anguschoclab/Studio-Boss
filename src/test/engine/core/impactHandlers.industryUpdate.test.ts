@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { handleIndustryUpdate } from "../../../engine/core/impactHandlers/industryHandlers";
-import { createMockGameState } from "../generators/mockFactory";
+import { createMockGameState } from "@/test/factories";
 import type { IndustryUpdateImpact } from "../../../engine/types";
 
 const impact = (update: Record<string, unknown>): IndustryUpdateImpact => ({

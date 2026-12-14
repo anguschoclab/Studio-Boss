@@ -6,7 +6,7 @@ import {
   createMockTalent,
   createMockProject,
   createMockContract,
-} from "../../generators/mockFactory";
+} from "@/test/factories";
 import { BreakoutStar } from "@/engine/types/discovery.types";
 
 describe("tickTalentDiscoverySystem", () => {

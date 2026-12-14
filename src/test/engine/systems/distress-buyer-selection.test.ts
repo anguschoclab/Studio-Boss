@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createMockGameState, createMockRival } from "../generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 import { selectStrategicBuyer } from "@/engine/systems/industry/DistressCascade";
 import type { RivalStudio, Franchise, IPAsset, Project } from "@/engine/types";
 

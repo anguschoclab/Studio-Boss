@@ -7,7 +7,7 @@ import {
   createAgentFiringEvent,
 } from "@/engine/systems/talent/talentAgentEvents";
 import { RandomGenerator } from "@/engine/utils/rng";
-import { createMockGameState, createMockTalent } from "../../generators/mockFactory";
+import { createMockGameState, createMockTalent } from "@/test/factories";
 import type { GameState } from "@/engine/types/studio.types";
 import type { Agent, Agency } from "@/engine/types/talent.types";
 import type { TalentAgentRelationship } from "@/engine/systems/talent/talentAgentInteractions";

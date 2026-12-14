@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { tickRivalSpawner, tickHardBankruptcy } from "@/engine/systems/industry/RivalSpawner";
-import { createMockGameState, createMockRival } from "../../generators/mockFactory";
+import { createMockGameState, createMockRival } from "@/test/factories";
 
 import * as utils from "@/engine/utils";
 

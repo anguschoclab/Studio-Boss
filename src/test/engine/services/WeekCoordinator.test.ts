@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { WeekCoordinator } from "@/engine/services/WeekCoordinator";
 import { GameState } from "@/engine/types";
 
-import { createMockGameState } from "@/test/utils/mockFactories";
+import { createMockGameState } from "@/test/factories";
 
 describe("WeekCoordinator", () => {
   let state: GameState;

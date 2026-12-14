@@ -1,10 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { updateFranchiseHub, updateFranchiseHubs } from "@/engine/systems/ip/franchiseCoordinator";
-import {
-  createMockGameState,
-  createMockProject,
-  createMockIPAsset,
-} from "@/test/utils/mockFactories";
+import { createMockGameState, createMockProject, createMockIPAsset } from "@/test/factories";
 import { GameState, Franchise } from "@/engine/types";
 import { countKeys } from "@/engine/utils";
 

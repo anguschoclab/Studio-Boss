@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyStateImpact } from "@/store/storeUtils";
-import { createMockGameState } from "@/test/mockFactory";
+import { createMockGameState } from "@/test/factories";
 import { Project, GameState } from "@/engine/types";
 
 function makeProject(overrides: Partial<Project> = {}): Project {

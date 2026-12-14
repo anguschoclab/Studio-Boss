@@ -6,7 +6,7 @@ import {
   createMockTalent,
   createMockProject,
   createMockContract,
-} from "../../generators/mockFactory";
+} from "@/test/factories";
 import { Project } from "@/engine/types";
 
 function makeProject(overrides: Partial<Project> = {}): Project {
