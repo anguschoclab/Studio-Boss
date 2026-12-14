@@ -50,7 +50,6 @@ describe("AI Archetype Strategy (AgentBrain)", () => {
     });
   });
 
-
   describe("shouldAttemptHostileTakeover", () => {
     it("blocks takeover if combined market share exceeds 40% (Anti-Trust)", () => {
       const state = createMockGameState();
@@ -97,7 +96,6 @@ describe("AI Archetype Strategy (AgentBrain)", () => {
   });
 
   describe("isEligibleAcquirer", () => {
-
     it("returns true for an acquirer-strategy rival with hostile motivation", () => {
       const attacker = createMockRival({
         behaviorId: "THE_ACQUIRER",

@@ -125,9 +125,7 @@ describe("checkNaturalFormation", () => {
     const b = zeroCompatB();
     const map = workedTogether(a.id, b.id);
     for (const draw of [0, 0.3, 0.99]) {
-      expect(
-        checkNaturalFormation(a, b, makeState({}), stubRng(draw), map, [])
-      ).toBeNull();
+      expect(checkNaturalFormation(a, b, makeState({}), stubRng(draw), map, [])).toBeNull();
     }
   });
 

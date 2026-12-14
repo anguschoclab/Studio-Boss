@@ -42,9 +42,7 @@ describe("Electron main process — permission handlers", () => {
   // permission checks outright. Asserted by source inspection for the same
   // reason as the navigation-guard wiring above.
   it("denies all permission requests on the default session", () => {
-    expect(MAIN_SRC).toMatch(
-      /session\.defaultSession\.setPermissionRequestHandler\([^)]*\)/
-    );
+    expect(MAIN_SRC).toMatch(/session\.defaultSession\.setPermissionRequestHandler\([^)]*\)/);
   });
 
   it("denies all permission requests on the persist:studio-boss partition", () => {

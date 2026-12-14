@@ -19,8 +19,7 @@ function findCreatedShingle(impacts: StateImpact[]) {
   const impact = impacts.find((i) => i.type === "SHINGLE_CREATED");
   return (
     impact?.payload as
-      | { shingle?: { ownerTalentId?: string; medium?: string; dealType?: string } }
-      | undefined
+      { shingle?: { ownerTalentId?: string; medium?: string; dealType?: string } } | undefined
   )?.shingle;
 }
 

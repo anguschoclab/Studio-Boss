@@ -129,7 +129,10 @@ export const TopBar = () => {
               ACTIVE SLATE
             </span>
             <div className="flex items-center gap-3">
-              <Activity aria-hidden="true" className="h-4 w-4 text-muted-foreground/20 group-hover:text-foreground transition-colors" />
+              <Activity
+                aria-hidden="true"
+                className="h-4 w-4 text-muted-foreground/20 group-hover:text-foreground transition-colors"
+              />
               <span className="font-display font-black text-2xl text-foreground tracking-tighter italic">
                 {activeProjectsList.length}
               </span>

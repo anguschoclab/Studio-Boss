@@ -103,7 +103,8 @@ export function generateWeeklyFinancialReport(
       // Theatrical vs Streaming
       if (p.distributionStatus === "theatrical") {
         weeklyGross =
-          RevenueProcessor.calculateTheatricalDecay(p.weeklyRevenue || 0, 0.35, p.isCultClassic) * trendMultiplier; // The Studio Comptroller: Severely increased theatrical decay to 0.35 to accurately model modern front-loaded box office drops.
+          RevenueProcessor.calculateTheatricalDecay(p.weeklyRevenue || 0, 0.35, p.isCultClassic) *
+          trendMultiplier; // The Studio Comptroller: Severely increased theatrical decay to 0.35 to accurately model modern front-loaded box office drops.
         boxOffice += weeklyGross;
 
         // Track theatrical decay causality
@@ -293,7 +294,11 @@ export function calculateWeeklyRevenue(
   for (const p of projects) {
     if (p.state === "released") {
       if (p.distributionStatus === "theatrical") {
-        boxOffice += RevenueProcessor.calculateTheatricalDecay(p.weeklyRevenue || 0, 0.35, p.isCultClassic); // The Studio Comptroller: Severely increased theatrical decay to 0.35 to accurately model modern front-loaded box office drops.
+        boxOffice += RevenueProcessor.calculateTheatricalDecay(
+          p.weeklyRevenue || 0,
+          0.35,
+          p.isCultClassic
+        ); // The Studio Comptroller: Severely increased theatrical decay to 0.35 to accurately model modern front-loaded box office drops.
       } else if (p.distributionStatus === "streaming") {
         const platform = p.buyerId ? buyerMap.get(p.buyerId) : undefined;
         if (platform) {
