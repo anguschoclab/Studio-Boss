@@ -1,12 +1,16 @@
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
+import react from "@vitejs/plugin-react";
 import path from "path";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+// Vite 8 / Rolldown: chunk splitting is declarative via output.codeSplitting.
+// Localhost-only binding + strictPort: the dev server must never listen on
+// external interfaces, and Electron/Playwright both expect exactly :8081.
+export default defineConfig(() => ({
   server: {
-    host: "::",
+    host: "127.0.0.1",
     port: 8081,
+    strictPort: true,
     hmr: {
       overlay: false,
     },
@@ -14,26 +18,55 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id: string) {
-          if (id.includes("node_modules")) {
-            if (/[\\/]react(-dom)?[\\/]|[\\/]scheduler[\\/]|@tanstack/.test(id)) return "react";
-            if (id.includes("framer-motion")) return "motion";
-            if (id.includes("recharts") || id.includes("d3-") || id.includes("victory-vendor"))
-              return "charts";
-            if (id.includes("@radix-ui")) return "radix";
-            if (id.includes("lucide")) return "icons";
-            return "vendor";
-          }
-          if (id.includes(`${path.sep}src${path.sep}engine${path.sep}`)) {
-            if (id.includes(`${path.sep}systems${path.sep}`)) return "engine-systems";
-            return "engine";
-          }
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler|@tanstack)/,
+              priority: 30,
+            },
+            {
+              name: "motion",
+              test: /[\\/]node_modules[\\/]framer-motion/,
+              priority: 30,
+            },
+            {
+              name: "charts",
+              test: /[\\/]node_modules[\\/](recharts|d3-|victory-vendor)/,
+              priority: 30,
+            },
+            {
+              name: "radix",
+              test: /[\\/]node_modules[\\/]@radix-ui/,
+              priority: 30,
+            },
+            {
+              name: "icons",
+              test: /[\\/]node_modules[\\/]lucide/,
+              priority: 30,
+            },
+            {
+              name: "engine-systems",
+              test: /src[\\/]engine[\\/]systems[\\/]/,
+              priority: 20,
+            },
+            {
+              name: "engine",
+              test: /src[\\/]engine[\\/]/,
+              priority: 15,
+            },
+            {
+              name: "vendor",
+              test: /[\\/]node_modules[\\/]/,
+              priority: 10,
+            },
+          ],
         },
       },
     },

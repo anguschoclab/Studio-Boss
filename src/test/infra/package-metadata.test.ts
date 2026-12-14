@@ -20,6 +20,8 @@ describe("package.json metadata", () => {
     const pmMatch = pkg.packageManager?.match(/^bun@(.+)$/);
     expect(pmMatch).toBeTruthy();
     const version = pmMatch![1];
-    expect(pkg.engines?.bun).toBe(version);
+    // engines.bun is a minimum compatible range whose floor is the pinned
+    // packageManager version (reproducibility lives in the pin + bun.lock).
+    expect(pkg.engines?.bun).toBe(`>=${version}`);
   });
 });

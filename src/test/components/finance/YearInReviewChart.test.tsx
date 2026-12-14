@@ -7,11 +7,13 @@ import * as gameStore from "../../../../src/store/gameStore";
 vi.mock("../../../../src/store/gameStore");
 
 // Provide a basic ResizeObserver mock for Recharts
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
+global.ResizeObserver = vi.fn().mockImplementation(function () {
+  return {
   observe: vi.fn(),
   unobserve: vi.fn(),
   disconnect: vi.fn(),
-}));
+};
+});
 
 describe("YearInReviewChart", () => {
   it("renders initializing state message when ledger is empty", () => {

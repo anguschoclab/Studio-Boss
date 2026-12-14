@@ -1,4 +1,4 @@
-import { describe, bench } from "vitest";
+import { describe, test } from "vitest";
 import { Project, ProjectStatus } from "../../engine/types";
 
 // Mock data setup
@@ -37,14 +37,19 @@ const COLUMNS: { status: ProjectStatus[]; title: string; color: string }[] = [
 ];
 
 describe("PipelineBoard Grouping Performance", () => {
-  bench("Baseline (O(C * P))", () => {
+  test("Baseline (O(C * P))", async ({ bench }) => {
+    await bench("Baseline (O(C * P))", () => {
     COLUMNS.map((col) => {
       const colProjects = projects10000.filter((p) => col.status.includes(p.state));
       return colProjects;
     });
+  }).run();
   });
 
-  bench("Optimized (reduce)", () => {
+  test("Optimized (reduce)", async ({ bench }) => {
+
+
+    await bench("Optimized (reduce)", () => {
     const grouped = projects10000.reduce(
       (acc, project) => {
         const s = project.state;
@@ -57,5 +62,8 @@ describe("PipelineBoard Grouping Performance", () => {
     COLUMNS.map((col) => {
       return col.status.flatMap((status) => grouped[status] || []);
     });
+  }).run();
+
+
   });
 });

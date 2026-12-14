@@ -1,4 +1,4 @@
-import { describe, bench } from "vitest";
+import { describe, test } from "vitest";
 import { generateWeeklyFinancialReport } from "@/engine/systems/finance";
 import { tickPlatforms } from "@/engine/systems/television/platformEngine";
 import { tickShingleSystem } from "@/engine/systems/deals/ShingleSystem";
@@ -84,13 +84,23 @@ const shingleState = makeShingleState();
 const rng = new RandomGenerator(42);
 
 describe("Tick-path hot loops", () => {
-  bench(`generateWeeklyFinancialReport (${PROJECTS} projects, ${RELEASED} released)`, () => {
+  test(`generateWeeklyFinancialReport (${PROJECTS} projects, ${RELEASED} released)`, async ({ bench }) => {
+    await bench(`generateWeeklyFinancialReport (${PROJECTS} projects, ${RELEASED} released)`, () => {
     generateWeeklyFinancialReport(financeState);
+  }).run();
   });
-  bench("tickPlatforms (2 streamers)", () => {
+  test("tickPlatforms (2 streamers)", async ({ bench }) => {
+
+    await bench("tickPlatforms (2 streamers)", () => {
     tickPlatforms(platformState, rng);
+  }).run();
+
   });
-  bench(`tickShingleSystem (${TALENTS} talents)`, () => {
+  test(`tickShingleSystem (${TALENTS} talents)`, async ({ bench }) => {
+
+    await bench(`tickShingleSystem (${TALENTS} talents)`, () => {
     tickShingleSystem(shingleState, rng);
+  }).run();
+
   });
 });

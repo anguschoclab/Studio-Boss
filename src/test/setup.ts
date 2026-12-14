@@ -1,7 +1,7 @@
 // Must be first: installs a working localStorage before any module that
 // initializes zustand persist() storage (see storageShim.ts for why).
 import "./storageShim";
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 import { vi, beforeEach } from "vitest";
 import React from "react";
 import { resetAdvanceWeekCache } from "@/engine/core/weekAdvance";
