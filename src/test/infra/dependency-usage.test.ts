@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync, existsSync } from "fs";
 import { join } from "path";
+import { expectDebtBaseline } from "./helpers/ratchet";
+import { FORBIDDEN_DEPENDENCY_BASELINE } from "./baselines";
 
 const ROOT = join(__dirname, "../../..");
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
@@ -36,18 +38,14 @@ function repositorySource(): string {
 }
 
 describe("dependency usage and scaffold pruning", () => {
-  it.fails("has no scaffold or explicitly superseded packages", () => {
-    const forbidden = [
-      "lovable-tagger",
-      "@types/dompurify",
-      "@tanstack/react-query",
-      "next-themes",
-    ].filter((name) => declared.has(name));
-    expect(forbidden).toEqual([]);
+  it("matches the recorded scaffold or explicitly superseded package baseline", () => {
+    const forbidden = FORBIDDEN_DEPENDENCY_BASELINE.filter((name) => declared.has(name));
+    expectDebtBaseline(forbidden, FORBIDDEN_DEPENDENCY_BASELINE);
   });
 
-  it.fails("does not keep @testing-library/user-event installed while completely unused", () => {
-    if (!declared.has("@testing-library/user-event")) return;
-    expect(repositorySource()).toContain("@testing-library/user-event");
+  it("records whether @testing-library/user-event is installed, adopted, or removed", () => {
+    const isDeclared = declared.has("@testing-library/user-event");
+    const isUsed = repositorySource().includes("@testing-library/user-event");
+    expect({ isDeclared, isUsed }).toEqual({ isDeclared: true, isUsed: false });
   });
 });

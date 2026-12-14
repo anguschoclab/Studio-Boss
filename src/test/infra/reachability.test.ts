@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "fs";
 import { join } from "path";
 import { buildImportGraph } from "./helpers/importGraph";
+import { expectDebtBaseline } from "./helpers/ratchet";
+import { UNREACHABLE_PRODUCTION_BASELINE } from "./baselines";
 
 const ROOT = join(__dirname, "../../..");
 const graph = buildImportGraph(ROOT);
@@ -19,7 +21,7 @@ describe("production reachability", () => {
     expect(graph.unresolved).toEqual([]);
   });
 
-  it.fails("has no unreachable production modules", () => {
-    expect(graph.unreachableProduction).toEqual([]);
+  it("matches the recorded unreachable production module baseline", () => {
+    expectDebtBaseline(graph.unreachableProduction, UNREACHABLE_PRODUCTION_BASELINE);
   });
 });

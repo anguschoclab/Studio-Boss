@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, statSync } from "fs";
 import { join } from "path";
+import { expectDebtBaseline } from "./helpers/ratchet";
+import { MODULE_LAYOUT_COLLISIONS_BASELINE } from "./baselines";
 
 const ROOT = join(__dirname, "../../..");
 
@@ -27,7 +29,7 @@ function fileDirectoryCollisions(): string[] {
 }
 
 describe("module layout", () => {
-  it.fails("does not pair same-name implementation files with same-name directories", () => {
-    expect(fileDirectoryCollisions()).toEqual([]);
+  it("matches the recorded same-name file/directory collision baseline", () => {
+    expectDebtBaseline(fileDirectoryCollisions(), MODULE_LAYOUT_COLLISIONS_BASELINE);
   });
 });

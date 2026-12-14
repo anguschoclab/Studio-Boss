@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { join } from "path";
 import ts from "typescript";
+import { expectDebtBaseline } from "./helpers/ratchet";
+import { ARCHITECTURE_BOUNDARY_BASELINE } from "./baselines";
 
 const ROOT = join(__dirname, "../../..");
 const UI_DIRS = ["src/components", "src/pages", "src/hooks"];
@@ -41,25 +43,22 @@ function importSpecifiers(file: string): string[] {
 }
 
 describe("UI/engine architecture boundaries", () => {
-  it.fails(
-    "components, pages, and hooks do not import engine systems, tick services, or reducers directly",
-    () => {
-      const violations: string[] = [];
-      for (const dir of UI_DIRS) {
-        for (const file of walk(join(ROOT, dir))) {
-          const rel = file.slice(ROOT.length + 1);
-          for (const specifier of importSpecifiers(file)) {
-            if (
-              specifier.includes("/engine/systems") ||
-              specifier.includes("/engine/services") ||
-              specifier.includes("/engine/core/impact")
-            ) {
-              violations.push(`${rel} -> ${specifier}`);
-            }
+  it("matches the recorded direct UI-to-engine import baseline", () => {
+    const violations: string[] = [];
+    for (const dir of UI_DIRS) {
+      for (const file of walk(join(ROOT, dir))) {
+        const rel = file.slice(ROOT.length + 1);
+        for (const specifier of importSpecifiers(file)) {
+          if (
+            specifier.includes("/engine/systems") ||
+            specifier.includes("/engine/services") ||
+            specifier.includes("/engine/core/impact")
+          ) {
+            violations.push(`${rel} -> ${specifier}`);
           }
         }
       }
-      expect(violations).toEqual([]);
     }
-  );
+    expectDebtBaseline(violations, ARCHITECTURE_BOUNDARY_BASELINE);
+  });
 });
