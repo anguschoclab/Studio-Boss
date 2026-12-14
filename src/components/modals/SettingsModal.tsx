@@ -53,6 +53,35 @@ const POLICY_LABELS: { key: PolicyKey; label: string; hint: string }[] = [
   },
 ];
 
+const Toggle = ({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+}) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={label}
+    onClick={() => onChange(!checked)}
+    className={cn(
+      "relative h-6 w-11 rounded-none border transition-all duration-300",
+      checked ? "bg-primary/20 border-primary/50" : "bg-white/5 border-white/10"
+    )}
+  >
+    <span
+      className={cn(
+        "absolute top-0.5 h-4 w-4 transition-all duration-300",
+        checked ? "left-6 bg-primary" : "left-0.5 bg-muted-foreground/40"
+      )}
+    />
+  </button>
+);
+
 export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
   const {
     reduceMotion,
@@ -74,34 +103,6 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
   const difficulties: Difficulty[] = ["relaxed", "standard", "cutthroat"];
   const autosaveOptions: AutosaveFrequency[] = ["weekly", "off"];
 
-  const Toggle = ({
-    checked,
-    onChange,
-    label,
-  }: {
-    checked: boolean;
-    onChange: (v: boolean) => void;
-    label: string;
-  }) => (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "relative h-6 w-11 rounded-none border transition-all duration-300",
-        checked ? "bg-primary/20 border-primary/50" : "bg-white/5 border-white/10"
-      )}
-    >
-      <span
-        className={cn(
-          "absolute top-0.5 h-4 w-4 transition-all duration-300",
-          checked ? "left-6 bg-primary" : "left-0.5 bg-muted-foreground/40"
-        )}
-      />
-    </button>
-  );
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>

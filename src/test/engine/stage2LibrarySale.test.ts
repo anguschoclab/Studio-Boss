@@ -88,10 +88,9 @@ describe("stage2AssetLiquidation — library sale rightsOwner", () => {
 
     const vault = (finalState.ip as any).vault;
     const transferred = vault.filter((a: any) => a.ownerStudioId === undefined && a.id !== "v3");
-    if (transferred.length > 0) {
-      for (const a of transferred) {
-        expect(a.rightsOwner).toBe("MARKET");
-      }
+    expect(transferred.length).toBeGreaterThan(0);
+    for (const a of transferred) {
+      expect(a.rightsOwner).toBe("MARKET");
     }
   });
 });

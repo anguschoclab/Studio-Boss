@@ -49,7 +49,7 @@ describe("tickAIMinds — prestige decay (lastAwardWin)", () => {
         (i.payload as { rivalId?: string }).rivalId === rivalId &&
         (i.payload as { update?: { currentMotivation?: string } }).update?.currentMotivation
     );
-    return (rivalUpdate?.payload as { update?: { currentMotivation?: string } }).update
+    return (rivalUpdate!.payload as { update?: { currentMotivation?: string } }).update
       ?.currentMotivation;
   }
 

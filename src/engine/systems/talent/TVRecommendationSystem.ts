@@ -387,16 +387,14 @@ export function tickTVRecommendationSystem(
 
     const recommendations = generateTVRecommendationsForTalent(talent, state, config, rng);
 
-    if (recommendations.length > 0) {
-      for (const recommendation of recommendations) {
-        impacts.push({
-          type: "TV_RECOMMENDATION_CREATED",
-          payload: {
-            recommendation,
-            notification: `TV Opportunity: ${talent.name} recommended for ${recommendation.roleType} role in ${recommendation.genre} series`,
-          },
-        });
-      }
+    for (const recommendation of recommendations) {
+      impacts.push({
+        type: "TV_RECOMMENDATION_CREATED",
+        payload: {
+          recommendation,
+          notification: `TV Opportunity: ${talent.name} recommended for ${recommendation.roleType} role in ${recommendation.genre} series`,
+        },
+      });
     }
   }
 

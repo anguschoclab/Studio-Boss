@@ -506,7 +506,7 @@ export function tickDeathSystem(state: GameState, rng: RandomGenerator): StateIm
  * Get death statistics for a given time period
  */
 export function getDeathStatistics(
-  state: GameState,
+  _state: GameState,
   _weeks: number = 52
 ): {
   totalDeaths: number;

@@ -49,7 +49,7 @@ export function handleOpportunityUpdated(
   const { opportunityId, rivalId, bid } = payload;
   const opportunities = (state.market.opportunities || []).map((o) => {
     if (o.id === opportunityId) {
-      const bids = { ...(o.bids || {}), [rivalId]: bid };
+      const bids = { ...o.bids, [rivalId]: bid };
       // Keep highestBidderId in sync — stale leadership drove wrong
       // aggression/spite-bid branches in the rival bidding engine.
       let highestBidderId = o.highestBidderId;

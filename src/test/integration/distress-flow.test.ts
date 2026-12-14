@@ -37,6 +37,6 @@ describe("distress flow: modal bridge (real doAdvanceWeek)", () => {
 
     const active = useUIStore.getState().activeModal;
     expect(active?.type).toBe("DISTRESSED_ASSET_OFFER");
-    expect((active?.payload as { offerId: string }).offerId).toBe("o1");
+    expect((active!.payload as { offerId: string }).offerId).toBe("o1");
   });
 });

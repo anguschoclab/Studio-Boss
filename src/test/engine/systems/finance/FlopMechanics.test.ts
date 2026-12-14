@@ -107,11 +107,11 @@ describe("FlopMechanics", () => {
 
       const fundsDeducted = impacts.find((i) => i.type === "FUNDS_DEDUCTED");
       expect(fundsDeducted).toBeDefined();
-      expect((fundsDeducted?.payload as { amount: number }).amount).toBe(50); // 0.5 * 100
+      expect((fundsDeducted!.payload as { amount: number }).amount).toBe(50); // 0.5 * 100
 
       const prestigeChanged = impacts.find((i) => i.type === "PRESTIGE_CHANGED");
       expect(prestigeChanged).toBeDefined();
-      expect((prestigeChanged?.payload as { amount: number }).amount).toBe(-10);
+      expect((prestigeChanged!.payload as { amount: number }).amount).toBe(-10);
 
       const newsAdded = impacts.find((i) => i.type === "NEWS_ADDED");
       expect(newsAdded).toBeDefined();
@@ -145,7 +145,7 @@ describe("FlopMechanics", () => {
           (i.payload as { targetId?: string }).targetId === rivalId
       );
       expect(cashTx).toBeDefined();
-      expect((cashTx?.payload as { amount: number }).amount).toBe(-700000);
+      expect((cashTx!.payload as { amount: number }).amount).toBe(-700000);
 
       // Because it's a catastrophic flop, restructuring should be triggered
       // It pushes a RIVAL_UPDATED with strategy update
