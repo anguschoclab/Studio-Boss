@@ -13,6 +13,9 @@ playwright-report
 test-results
 sim-reports
 
+# Consolidation evidence ledger (local, untracked)
+.consolidation-evidence
+
 # Misc
 *.log
 bun.lock
