@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { WeekCoordinator } from "@/engine/services/WeekCoordinator";
 import { GameState } from "@/engine/types";
 
-import { createMockGameState } from "@/test/factories";
+import { createMockGameState, createMockTalent } from "@/test/factories";
 
 describe("WeekCoordinator", () => {
   let state: GameState;
@@ -83,4 +83,48 @@ describe("WeekCoordinator", () => {
     expect(result.summary).toBeDefined();
     expect(typeof result.summary).toBe("object");
   });
+
+  it("progresses career stats of talent contracted on projects released this week", () => {
+    state.week = 50;
+    const project = {
+      id: "proj-release",
+      title: "Big Hit",
+      type: "FILM",
+      format: "film",
+      state: "released",
+      releaseWeek: 51, // the week execute() advances into
+      budget: 50_000_000,
+      marketingBudget: 0,
+      revenue: 250_000_000,
+      buzz: 80,
+      genre: "Drama",
+      weeksInPhase: 1,
+    } as unknown as import("@/engine/types").Project;
+    const talent = createMockTalent({
+      id: "tal-star",
+      name: "Star",
+      prestige: 40,
+      draw: 40,
+      fee: 1_000_000,
+      momentum: 50,
+    });
+    const contract = {
+      id: "con-1",
+      talentId: "tal-star",
+      projectId: "proj-release",
+    } as unknown as import("@/engine/types").Contract;
+
+    state.entities.projects = { "proj-release": project };
+    state.entities.talents = { "tal-star": talent };
+    state.entities.contracts = { "con-1": contract };
+    state.entities.contractsByProjectId = { "proj-release": ["con-1"] };
+    state.entities.contractsByTalentId = { "tal-star": ["con-1"] };
+
+    const result = WeekCoordinator.execute(state);
+    const progressed = result.newState.entities.talents["tal-star"];
+    expect(progressed.prestige).toBeGreaterThan(40);
+    expect(progressed.draw).toBeGreaterThan(40);
+    expect(progressed.lastReleaseWeek).toBe(51);
+  });
+
 });

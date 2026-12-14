@@ -3,6 +3,7 @@ import { RandomGenerator } from "../../utils/rng";
 import { BardResolver } from "../bardResolver";
 import { AWARDS_CALENDAR, AWARD_CONFIGS } from "../../data/awards.data";
 import { calculateNominationWeight } from "./NominationCalculator";
+import { computeAwardBoosts, awardMultiplierForTalent, isPrestigeAwardBody } from "./AwardBoosts";
 import { getContractsByProjectId } from "@/engine/utils";
 
 export function runAwardsCeremony(
@@ -99,6 +100,51 @@ export function runAwardsCeremony(
       // would each write `[...base, award]` against the same base state and
       // overwrite each other when applied, dropping all but the last award.
       newAwards.push(award);
+
+      // Career impact: nominations and wins permanently boost the attached
+      // talent who actually earned them (role-matched categories boost
+      // qualifying talent fully; general categories lift everyone partially).
+      const winnerContracts = getContractsByProjectId(
+        state.entities.contractsByProjectId,
+        state.entities.contracts,
+        bestProject.id
+      );
+      const isPrestigeBody = isPrestigeAwardBody(config.body);
+      for (const contract of winnerContracts) {
+        const talent = state.entities.talents[contract.talentId];
+        if (!talent) continue;
+        const categoryMultiplier = awardMultiplierForTalent(talent, award);
+        if (categoryMultiplier === 0) continue;
+
+        const boosts = computeAwardBoosts(talent, award, categoryMultiplier, isPrestigeBody);
+        const nextPrestige = Math.max(
+          0,
+          Math.min(99, (talent.prestige || 50) + boosts.prestigeBoost)
+        );
+        impacts.push({
+          type: "TALENT_UPDATED",
+          payload: {
+            talentId: talent.id,
+            update: {
+              prestige: nextPrestige,
+              draw: Math.max(0, Math.min(100, (talent.draw || 0) + boosts.drawBoost)),
+              fee: Math.round(
+                Math.max(10_000, Math.min(75_000_000, (talent.fee || 0) * boosts.feeMultiplier))
+              ),
+              psychology: {
+                ...talent.psychology,
+                ego: Math.max(
+                  1,
+                  Math.min(100, (talent.psychology?.ego || 50) + boosts.egoBoost)
+                ),
+              },
+              ...(nextPrestige > (talent.legacyPrestige || 0) && {
+                legacyPrestige: Math.min(90, nextPrestige),
+              }),
+            },
+          },
+        });
+      }
 
       if (isPlayer) {
         impacts.push({ type: "PRESTIGE_CHANGED", payload: { amount: prestigeGain } });
