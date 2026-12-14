@@ -253,7 +253,7 @@ export class WeekCoordinator {
     context.impacts.push(...OpportunitySystem.tick(state, context.rng));
 
     // Rumors
-    context.impacts.push(advanceRumors(state));
+    context.impacts.push(advanceRumors(state, context.week, context.rng));
   }
 
   private static runProductionFilter(state: GameState, context: TickContext) {
@@ -529,7 +529,7 @@ export class WeekCoordinator {
   }
 
   private static runScandalFilter(state: GameState, context: TickContext) {
-    context.impacts.push(...generateScandals(state));
+    context.impacts.push(...generateScandals(state, context.rng));
     context.impacts.push(...advanceScandals(state));
   }
 

@@ -1,114 +1,111 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { advanceRumors } from "../../../engine/systems/rumors";
-import { Rumor, Talent } from "../../../engine/types";
-import { createMockGameState } from "@/test/factories";
+import { Rumor } from "../../../engine/types";
+import { RandomGenerator } from "../../../engine/utils/rng";
+import { createMockGameState, createMockTalent, createMockRival } from "@/test/factories";
+import { applyImpacts } from "@/engine/core/impactReducer";
 
-import * as utils from "../../../engine/utils";
-import { secureRandom } from "../../../engine/utils";
-
-describe("advanceRumors", () => {
-  beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.99); // Reset to default behavior before each test
+const stateWith = (rumors: Rumor[], week = 10) =>
+  createMockGameState({
+    week,
+    industry: { ...createMockGameState().industry, rumors },
   });
 
-  it("handles missing rumors array gracefully", () => {
-    const stateWithoutRumors = createMockGameState({
-      week: 10,
-      industry: { ...createMockGameState().industry, rumors: undefined },
-    });
-    const impact = advanceRumors(stateWithoutRumors);
-    expect(impact.newRumors).toBeDefined();
-    expect(impact.newRumors).toEqual([]);
+const makeRumor = (overrides: Partial<Rumor> = {}): Rumor => ({
+  id: "r1",
+  text: "Test rumor",
+  week: 5,
+  truthful: true,
+  category: "project",
+  resolved: false,
+  resolutionWeek: 10,
+  ...overrides,
+});
+
+describe("canonical advanceRumors (seeded)", () => {
+  it("is deterministic for the same seed and state", () => {
+    const state = stateWith([makeRumor()]);
+    const a = advanceRumors(state, 10, new RandomGenerator(42));
+    const b = advanceRumors(state, 10, new RandomGenerator(42));
+    expect(a).toEqual(b);
   });
 
-  it("resolves truthful rumors and generates CONFIRMED headlines", () => {
-    vi.mocked(secureRandom).mockReturnValue(0.99);
-    const rumor: Rumor = {
-      id: "r1",
-      text: "Test truthful rumor",
-      week: 5,
-      truthful: true,
-      category: "project",
-      resolved: false,
-      resolutionWeek: 10,
-    };
-
-    const stateWithRumor = createMockGameState({
-      week: 10,
-      industry: { ...createMockGameState().industry, rumors: [rumor] },
-    });
-
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.99);
-    const impact = advanceRumors(stateWithRumor);
-
-    expect(impact.newsEvents?.length).toBeGreaterThanOrEqual(1);
-    expect(impact.newsEvents![0].headline).toBe("CONFIRMED: Test truthful rumor");
+  it("emits the typed INDUSTRY_RUMORS_UPDATED impact", () => {
+    const impact = advanceRumors(stateWith([]), 10, new RandomGenerator(42));
+    expect(impact.type).toBe("INDUSTRY_RUMORS_UPDATED");
+    expect(impact.payload as { rumors: unknown[] }).toEqual({ rumors: [] });
   });
 
-  it("resolves false rumors and generates DEBUNKED headlines", () => {
-    vi.mocked(secureRandom).mockReturnValue(0.99);
-    const rumor: Rumor = {
-      id: "r1",
-      text: "Test false rumor",
-      week: 5,
-      truthful: false,
-      category: "project",
-      resolved: false,
-      resolutionWeek: 10,
-    };
+  it("applies cleanly through the impact reducer", () => {
+    const state = stateWith([makeRumor()]);
+    const impact = advanceRumors(state, 10, new RandomGenerator(42));
+    const next = applyImpacts(state, [impact]);
+    expect(next.industry.rumors).toEqual((impact.payload as { rumors: unknown[] }).rumors);
+  });
 
-    const stateWithRumor = createMockGameState({
-      week: 10,
-      industry: { ...createMockGameState().industry, rumors: [rumor] },
-    });
+  it("resolves truthful rumors into CONFIRMED headlines with a trade publication", () => {
+    const impact = advanceRumors(stateWith([makeRumor()]), 10, new RandomGenerator(42));
+    const confirmed = impact.newsEvents?.find((e) => e.headline.startsWith("CONFIRMED:"));
+    expect(confirmed).toBeDefined();
+    expect(confirmed?.headline).toBe("CONFIRMED: Test rumor");
+    expect(confirmed?.publication).toBe("Variety");
+  });
 
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.99);
-    const impact = advanceRumors(stateWithRumor);
-
-    expect(impact.newsEvents?.length).toBeGreaterThanOrEqual(1);
-    expect(impact.newsEvents![0].headline).toBe(
+  it("resolves false rumors into DEBUNKED headlines", () => {
+    const impact = advanceRumors(
+      stateWith([makeRumor({ truthful: false, text: "Test false rumor" })]),
+      10,
+      new RandomGenerator(42)
+    );
+    const debunked = impact.newsEvents?.find((e) => e.headline.startsWith("DEBUNKED:"));
+    expect(debunked).toBeDefined();
+    expect(debunked?.headline).toBe(
       "DEBUNKED: Previous rumors regarding test false rumor turn out to be false."
     );
+    expect(debunked?.publication).toBe("The Hollywood Reporter");
   });
 
-  it("generates new rumors when random conditions are met", () => {
-    const talent: Talent = {
-      id: "t1",
-      name: "Star Actor",
-      role: "actor",
-      roles: ["actor"],
-      tier: "A_LIST",
-      prestige: 50,
-      fee: 1_000_000,
-      draw: 50,
-      accessLevel: "outsider",
-      momentum: 50,
-      demographics: { age: 30, gender: "MALE", ethnicity: "White", country: "USA" },
-      psychology: {
-        ego: 50,
-        mood: 100,
-        scandalRisk: 0,
-        synergyAffinities: [],
-        synergyConflicts: [],
-      },
-    } as Talent;
+  it("drops resolved rumors older than 4 weeks but keeps fresh ones", () => {
+    const stale = makeRumor({ id: "stale", week: 1, resolved: true });
+    const fresh = makeRumor({ id: "fresh", week: 8, resolved: true });
+    const impact = advanceRumors(stateWith([stale, fresh], 10), 10, new RandomGenerator(42));
+    const ids = ((impact.payload as { rumors: Rumor[] })?.rumors || []).map((r) => r.id);
+    expect(ids).not.toContain("stale");
+    expect(ids).toContain("fresh");
+  });
 
-    const stateWithTalent = createMockGameState({
-      week: 10,
-      entities: {
-        ...createMockGameState().entities,
-        talents: { [talent.id]: talent },
-      },
-    });
+  it("generates integer-week resolutions within 2-6 weeks when a rumor spawns", () => {
+    // Scan seeds until generation triggers (5% weekly chance); assert contract.
+    let generated: Rumor | undefined;
+    for (let seed = 1; seed < 500 && !generated; seed++) {
+      const state = createMockGameState({
+        week: 10,
+        entities: {
+          ...createMockGameState().entities,
+          talents: { t1: createMockTalent({ id: "t1", name: "Star Actor" }) },
+          rivals: { r1: createMockRival({ id: "r1" }) },
+        },
+      });
+      const impact = advanceRumors(state, 10, new RandomGenerator(seed));
+      const rumors = (impact.payload as { rumors: Rumor[] })?.rumors || [];
+      generated = rumors.find((r: Rumor) => !r.resolved);
+    }
+    expect(generated).toBeDefined();
+    expect(Number.isInteger(generated!.resolutionWeek)).toBe(true);
+    const delta = generated!.resolutionWeek! - 10;
+    expect(delta).toBeGreaterThanOrEqual(2);
+    expect(delta).toBeLessThanOrEqual(6);
+  });
 
-    vi.spyOn(utils, "secureRandom").mockReturnValueOnce(0.01).mockReturnValueOnce(0.9);
-
-    const impact = advanceRumors(stateWithTalent);
-
-    if (impact.newRumors && impact.newRumors.length > 0) {
-      const newRumor = impact.newRumors[0];
-      expect(newRumor.resolved).toBe(false);
-      expect(impact.newsEvents![0].headline).toContain("RUMOR:");
+  it("caps unresolved rumor generation at 3 active rumors", () => {
+    const active = [1, 2, 3].map((i) =>
+      makeRumor({ id: `active-${i}`, resolutionWeek: 100 })
+    );
+    // Even with a generation-friendly seed, no fourth rumor appears.
+    for (let seed = 1; seed < 200; seed++) {
+      const impact = advanceRumors(stateWith(active), 10, new RandomGenerator(seed));
+      const unresolved = ((impact.payload as { rumors: Rumor[] })?.rumors || []).filter((r) => !r.resolved);
+      expect(unresolved.length).toBeLessThanOrEqual(3);
     }
   });
 });
