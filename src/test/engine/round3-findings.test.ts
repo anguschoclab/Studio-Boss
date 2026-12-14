@@ -5,7 +5,10 @@ import { defaultSimMemory } from "@/engine/core/simMemory";
 import { initializeGame } from "@/engine/core/gameInit";
 import { createMockGameState } from "@/test/factories";
 import { MetricsCollector } from "@/engine/simulation/MetricsCollector";
-import { StudioAutomation } from "@/engine/simulation/StudioAutomation";
+import { buildWorldAssessment } from "@/engine/systems/ai/WorldAssessment";
+import { planRivalWeek } from "@/engine/systems/ai/rival/RivalBrain";
+import { tickRivalSlate } from "@/engine/systems/ai/rival/RivalSlateExecutor";
+import type { RivalPlan } from "@/engine/systems/ai/rival/plan.types";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { GameState, StateImpact, Talent } from "@/engine/types";
 import type { Clique } from "@/engine/types/clique.types";
@@ -147,7 +150,13 @@ describe("F-032/F-033/F-034: PLAYER sentinel vs studio.id", () => {
     } as Partial<GameState>);
 
     const rng = new RandomGenerator(10); // liquidation roll fires under the unified planner+executor rng sequence
-    const impacts = StudioAutomation.tick(state, rng);
+    const world = buildWorldAssessment(state);
+    const plans: Record<string, RivalPlan> = {};
+    for (const rid in state.entities.rivals) {
+      if (!state.entities.rivals[rid]) continue;
+      plans[rid] = planRivalWeek(state.entities.rivals[rid], world, state, rng);
+    }
+    const impacts = tickRivalSlate(state, rng, plans);
     const ipUpdate = impacts.find((i) => i.type === "IP_UPDATED");
     expect(ipUpdate).toBeDefined();
     const ownerStudioId = (ipUpdate as { payload: { update: { ownerStudioId: string } } }).payload
