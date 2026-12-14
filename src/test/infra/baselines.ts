@@ -10,12 +10,6 @@ export const UNREACHABLE_PRODUCTION_BASELINE = [
   "src/engine/systems/ratings/index.ts",
   "src/engine/systems/ratings/ratingEconomics.ts",
   "src/engine/systems/ratings/ratingEditing.ts",
-  "src/engine/systems/rumors/RumorProcessor.ts",
-  "src/engine/systems/rumors/index.ts",
-  "src/engine/systems/scandals/GeneratorModule.ts",
-  "src/engine/systems/scandals/LifecycleModule.ts",
-  "src/engine/systems/scandals/RatingEventsModule.ts",
-  "src/engine/systems/scandals/index.ts",
   "src/engine/systems/talentStats.ts",
   "src/engine/utils/prestigeCalculator.ts",
 ];
@@ -25,8 +19,6 @@ export const MODULE_LAYOUT_COLLISIONS_BASELINE = [
   "src/engine/systems/finance.ts",
   "src/engine/systems/ratings.ts",
   "src/engine/systems/rivals.ts",
-  "src/engine/systems/rumors.ts",
-  "src/engine/systems/scandals.ts",
   "src/engine/utils.ts",
 ];
 
