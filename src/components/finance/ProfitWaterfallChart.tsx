@@ -65,7 +65,7 @@ export const ProfitWaterfallChart: React.FC<ProfitWaterfallChartProps> = ({ snap
               textTransform: "uppercase",
               letterSpacing: "0.2em",
             }}
-            formatter={(value: number) => formatMoney(value)}
+            formatter={(value) => formatMoney(value as number)}
           />
           <ReferenceLine y={0} stroke="rgba(255,255,255,0.1)" strokeDasharray="4 4" />
           <Bar dataKey="value" radius={[0, 0, 0, 0]}>

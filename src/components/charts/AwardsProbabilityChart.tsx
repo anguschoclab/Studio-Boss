@@ -1,15 +1,6 @@
 import React from "react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-  LabelList,
-} from "recharts";
-import type { TooltipProps } from "recharts";
+import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList, } from "recharts";
+import type { TooltipContentProps } from "recharts";
 import type { AwardProbability } from "@/store/chartSelectors";
 
 interface AwardsProbabilityChartProps {
@@ -54,7 +45,7 @@ export const AwardsProbabilityChart: React.FC<AwardsProbabilityChartProps> = ({
             width={120}
           />
           <Tooltip
-            content={({ active, payload }: TooltipProps<number, string>) => {
+            content={({ active, payload }: TooltipContentProps) => {
               if (!active || !payload || !payload.length) return null;
               const entry = payload[0].payload as AwardProbability;
               return (
@@ -84,7 +75,7 @@ export const AwardsProbabilityChart: React.FC<AwardsProbabilityChartProps> = ({
             <LabelList
               dataKey="probability"
               position="right"
-              formatter={(value: number) => `${value}%`}
+              formatter={(value) => `${value}%`}
               style={{ fontSize: 10, fill: "#f59e0b", fontWeight: 700 }}
             />
           </Bar>

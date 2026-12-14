@@ -73,7 +73,7 @@ export const RevenueStreamChart: React.FC<RevenueStreamChartProps> = ({ data }) 
               textTransform: "uppercase",
               letterSpacing: "0.2em",
             }}
-            formatter={(value: number) => formatMoney(value)}
+            formatter={(value) => formatMoney(value as number)}
           />
           <Area
             type="monotone"

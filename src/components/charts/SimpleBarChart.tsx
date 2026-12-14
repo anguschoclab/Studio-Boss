@@ -73,7 +73,7 @@ export const SimpleBarChart: React.FC<SimpleBarChartProps> = ({
           />
           {showTooltip && (
             <Tooltip
-              formatter={(value: number) => [valueFormatter(value), "Value"]}
+              formatter={(value) => [valueFormatter(value as number), "Value"]}
               contentStyle={{
                 backgroundColor: "hsl(var(--card))",
                 border: "1px solid hsl(var(--border))",
