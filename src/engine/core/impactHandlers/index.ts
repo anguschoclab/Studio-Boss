@@ -85,10 +85,18 @@ const handlerRegistry: {
   // Market handlers
   BUYER_UPDATED: marketHandlers.handleBuyerUpdated,
   OPPORTUNITY_UPDATED: marketHandlers.handleOpportunityUpdated,
+  OPPORTUNITIES_UPDATED: marketHandlers.handleOpportunitiesUpdated,
   TRENDS_UPDATED: marketHandlers.handleTrendsUpdated,
 
   // Industry handlers
-  INDUSTRY_UPDATE: industryHandlers.handleIndustryUpdate,
+  SIM_MEMORY_UPDATED: industryHandlers.handleSimMemoryUpdated,
+  EVENT_LOG_APPENDED: industryHandlers.handleEventLogAppended,
+  AWARDS_RECORDED: industryHandlers.handleAwardsRecorded,
+  RIVALS_MERGED: industryHandlers.handleRivalsMerged,
+  RIVAL_ADDED: industryHandlers.handleRivalAdded,
+  RIVAL_REMOVED: industryHandlers.handleRivalRemoved,
+  DISTRESSED_OFFERS_UPDATED: industryHandlers.handleDistressedOffersUpdated,
+  FESTIVAL_SUBMISSIONS_UPDATED: industryHandlers.handleFestivalSubmissionsUpdated,
   SCANDAL_ADDED: industryHandlers.handleScandalAdded,
   SCANDAL_REMOVED: industryHandlers.handleScandalRemoved,
   SCANDAL_UPDATED: (state: GameState, impact: import("@/engine/types").StateImpact) => {
@@ -126,6 +134,7 @@ const handlerRegistry: {
   // IP handlers
   FRANCHISE_UPDATED: ipHandlers.handleFranchiseUpdated,
   VAULT_ASSET_UPDATED: ipHandlers.handleVaultAssetUpdated,
+  VAULT_UPDATED: ipHandlers.handleVaultUpdated,
   IP_UPDATED: ipHandlers.handleIpUpdated,
 
   // TV handlers
@@ -276,19 +285,6 @@ export function applySingleImpact(state: GameState, impact: StateImpact): GameSt
             week: e.week,
           },
         });
-      });
-    }
-    if (impact.newAwards) {
-      impact.newAwards.forEach((award) => {
-        const projects = { ...newState.entities.projects };
-        const project = projects[award.projectId];
-        if (project) {
-          projects[award.projectId] = {
-            ...project,
-            awards: [...(project.awards || []), award],
-          };
-        }
-        newState = { ...newState, entities: { ...newState.entities, projects } };
       });
     }
     if (impact.cultClassicProjectIds) {

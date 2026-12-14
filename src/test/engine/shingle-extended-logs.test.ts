@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { applySingleImpact } from "@/engine/core/impactHandlers";
 import { cancelHighestOverheadDeal } from "@/engine/systems/deals/ShingleSystem";
 import type { ShingleLogEntry } from "@/engine/systems/deals/ShingleSystem";
 import type { StateImpact } from "@/engine/types";
@@ -7,13 +8,12 @@ import { createMockGameState, createMockRival } from "@/test/factories";
 import * as utils from "@/engine/utils";
 
 function findShingleLogImpact(impacts: StateImpact[]): ShingleLogEntry[] | undefined {
+  // Typed-impact successor: EVENT_LOG_APPENDED carries the new entries for
+  // the domain (append semantics mean preservation is the reducer's job).
   for (const imp of impacts) {
-    if (imp.type === "INDUSTRY_UPDATE") {
-      const payload = imp.payload as Record<string, unknown>;
-      const update = payload?.update as Record<string, unknown> | undefined;
-      if (update && "simMemory.eventLogs.shingle" in update) {
-        return update["simMemory.eventLogs.shingle"] as ShingleLogEntry[];
-      }
+    if (imp.type === "EVENT_LOG_APPENDED") {
+      const payload = imp.payload as { domain: string; entries: ShingleLogEntry[] };
+      if (payload.domain === "shingle") return payload.entries;
     }
   }
   return undefined;
@@ -151,9 +151,15 @@ describe("ShingleSystem simMemory log migration", () => {
     expect(impacts).not.toBeNull();
     const log = findShingleLogImpact(impacts!);
 
+    // The typed impact carries only the NEW entry; preservation of existing
+    // entries is the reducer's append semantics — assert at the state level.
     expect(log).toBeDefined();
-    expect(log!.length).toBe(2);
-    expect(log![0].shingleId).toBe("old-shingle");
-    expect(log![1].shingleId).toBe("shingle-1");
+    expect(log!.length).toBe(1);
+    expect(log![0].shingleId).toBe("shingle-1");
+
+    const next = impacts!.reduce((acc, imp) => applySingleImpact(acc, imp), state);
+    expect(next.simMemory.eventLogs.shingle.length).toBe(2);
+    expect(next.simMemory.eventLogs.shingle[0].shingleId).toBe("old-shingle");
+    expect(next.simMemory.eventLogs.shingle[1].shingleId).toBe("shingle-1");
   });
 });

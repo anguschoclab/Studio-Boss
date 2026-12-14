@@ -66,10 +66,10 @@ describe("TV Awards Filtering & Taxonomy", () => {
       rng
     );
 
-    // New CeremonyRunner emits INDUSTRY_UPDATE impacts with award data in update
-    const awardImpacts = impacts.filter((i) => i.type === "INDUSTRY_UPDATE");
+    // CeremonyRunner emits typed AWARDS_RECORDED impacts with award data in update
+    const awardImpacts = impacts.filter((i) => i.type === "AWARDS_RECORDED");
     const allAwards = awardImpacts
-      .map((i) => (i.payload as any).update?.["industry.awards"] || [])
+      .map((i) => (i.payload as any).awards || [])
       .flat();
     const bestSeries = allAwards.find((a: any) => a?.category === "Best Series") as any;
 
@@ -83,9 +83,9 @@ describe("TV Awards Filtering & Taxonomy", () => {
     const rng = new RandomGenerator(12345);
     const impacts = runAwardsCeremony(baseState({ sitcom_1: sitcomShow }), 37, 2026, rng);
 
-    const awardImpacts = impacts.filter((i) => i.type === "INDUSTRY_UPDATE");
+    const awardImpacts = impacts.filter((i) => i.type === "AWARDS_RECORDED");
     const allAwards = awardImpacts
-      .map((i) => (i.payload as any).update?.["industry.awards"] || [])
+      .map((i) => (i.payload as any).awards || [])
       .flat();
     const bestSeries = allAwards.find((a: any) => a?.category === "Best Series") as any;
 

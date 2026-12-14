@@ -1,7 +1,9 @@
 import { GameState, Franchise, StateImpact } from "@/engine/types";
 import type {
   FranchiseUpdatedImpact,
-  VaultAssetUpdatedImpact,} from "@/engine/types/state.types";
+  VaultAssetUpdatedImpact,
+  VaultUpdatedImpact,
+} from "@/engine/types/state.types";
 
 /**
  * IP-related impact handlers
@@ -62,5 +64,12 @@ export function handleIpUpdated(state: GameState, impact: StateImpact): GameStat
       ...state.ip,
       vault,
     },
+  };
+}
+
+export function handleVaultUpdated(state: GameState, impact: VaultUpdatedImpact): GameState {
+  return {
+    ...state,
+    ip: { ...state.ip, vault: impact.payload.vault },
   };
 }

@@ -8,8 +8,8 @@ import type { GameState, StateImpact } from "@/engine/types";
  * Red pins for census-found pipeline bugs:
  *  - OPPORTUNITY_UPDATED {action:"EXPIRE"} must remove the opportunity
  *    (currently destructured as a rival bid — writes bids[undefined])
- *  - INDUSTRY_UPDATE market.opportunities path must apply (emit shape)
- *  - SYSTEM_TICK must apply studio culture updates (currently dropped)
+ *  - OPPORTUNITIES_UPDATED replaces the canonical opportunity list
+ *  - STUDIO_UPDATED must apply studio culture updates
  *  - Agent hire/fire events must carry a headline (summary renders
  *    "Unknown Event" otherwise)
  */
@@ -50,11 +50,11 @@ describe("opportunity lifecycle impacts", () => {
     expect(next.market.opportunities.find((o) => o.id === "opp-x")).toBeUndefined();
   });
 
-  it("INDUSTRY_UPDATE deep-path update can replace market.opportunities", () => {
+  it("OPPORTUNITIES_UPDATED replaces market.opportunities", () => {
     const state = baseState();
     const next = applySingleImpact(state, {
-      type: "INDUSTRY_UPDATE",
-      payload: { update: { "market.opportunities": [{ id: "fresh-opp" }] } },
+      type: "OPPORTUNITIES_UPDATED",
+      payload: { opportunities: [{ id: "fresh-opp" }] },
     } as unknown as StateImpact);
     expect(next.market.opportunities.map((o) => o.id)).toContain("fresh-opp");
   });

@@ -1,6 +1,7 @@
 import { GameState, StateImpact, RivalStudio } from "@/engine/types";
-import { secureRandom, pick } from "../../utils";
+import { pick } from "../../utils";
 import { getSimMemory } from "../../core/simMemory";
+import type { RandomGenerator } from "../../utils/rng";
 
 /**
  * Antitrust — concentration monitor + occasional interventions.
@@ -80,7 +81,7 @@ export function isAcquirerBlockedByAntitrust(
   return blockList.some((b) => b.acquirerId === acquirerId && b.untilWeek > week);
 }
 
-export function tickAntitrust(state: GameState): StateImpact[] {
+export function tickAntitrust(state: GameState, rng: RandomGenerator): StateImpact[] {
   const impacts: StateImpact[] = [];
   const { top1, top3, leader, positiveCount } = computeConcentration(state);
   const week = state.week;
@@ -96,18 +97,18 @@ export function tickAntitrust(state: GameState): StateImpact[] {
   if (positiveCount < MIN_POSITIVE_COUNT) return impacts;
   if (week - mem.antitrust.lastActionWeek < ACTION_COOLDOWN_WEEKS) return impacts;
   // Low per-week probability so events are spread ~5-10 years apart even when triggers are chronic.
-  if (secureRandom() > 0.005) return impacts;
+  if (rng.next() > 0.005) return impacts;
 
   impacts.push({
-    type: "INDUSTRY_UPDATE",
-    payload: { update: { "simMemory.antitrust": { lastActionWeek: week } } },
+    type: "SIM_MEMORY_UPDATED",
+    payload: { update: { antitrust: { lastActionWeek: week } } },
   });
 
   // Block dominant player from M&A for 2 years.
   blockList.push({ acquirerId: leader.id, untilWeek: week + 104 });
   impacts.push({
-    type: "INDUSTRY_UPDATE",
-    payload: { update: { "simMemory.antitrustBlockList": blockList } },
+    type: "SIM_MEMORY_UPDATED",
+    payload: { update: { antitrustBlockList: blockList } },
   });
 
   // Pick intervention: divestiture if top1 > 35%, else block-warning + fine.
@@ -119,7 +120,7 @@ export function tickAntitrust(state: GameState): StateImpact[] {
       pick(DISRUPTOR_SAFE(leader.name)) + " " + pick(["Pictures", "Films", "Studios"]);
     const spinoffCash = leader.cash * 0.08;
     const spinoff: RivalStudio = {
-      id: `divest-${week}-${Math.floor(secureRandom() * 1e6)}`,
+      id: rng.uuid("divest"),
       name: spinoffName,
       motto: "Independence restored.",
       archetype: "indie",
@@ -137,11 +138,8 @@ export function tickAntitrust(state: GameState): StateImpact[] {
       ownedPlatforms: [],
     };
     impacts.push({
-      type: "INDUSTRY_UPDATE",
-      payload: {
-        update: {},
-        rival: { rivalId: spinoff.id, update: spinoff },
-      },
+      type: "RIVAL_ADDED",
+      payload: { rival: spinoff },
     });
     // Penalize dominant: lose divested cash.
     impacts.push({
@@ -181,25 +179,22 @@ export function tickAntitrust(state: GameState): StateImpact[] {
     });
   }
 
-  const existingLog = mem.eventLogs.antitrust;
   impacts.push({
-    type: "INDUSTRY_UPDATE",
+    type: "EVENT_LOG_APPENDED",
     payload: {
-      update: {
-        "simMemory.eventLogs.antitrust": [
-          ...existingLog,
-          {
-            week,
-            year,
-            kind,
-            dominantId: leader.id,
-            dominantName: leader.name,
-            topShare: top1,
-            top3Share: top3,
-            note: kind === "divestiture" ? "Forced spinoff" : "M&A freeze + fine",
-          },
-        ],
-      },
+      domain: "antitrust",
+      entries: [
+        {
+          week,
+          year,
+          kind,
+          dominantId: leader.id,
+          dominantName: leader.name,
+          topShare: top1,
+          top3Share: top3,
+          note: kind === "divestiture" ? "Forced spinoff" : "M&A freeze + fine",
+        },
+      ],
     },
   });
 

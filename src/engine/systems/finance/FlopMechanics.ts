@@ -144,8 +144,12 @@ export function applyFlopPenalties(
     }
 
     impacts.push({
-      type: "INDUSTRY_UPDATE",
-      payload: { update: { [`simMemory.flops.${ownerId}`]: history } },
+      type: "SIM_MEMORY_UPDATED",
+      payload: {
+        update: {
+          flops: { ...state.simMemory.flops, [ownerId]: history },
+        },
+      },
     });
 
     if (shouldRestructureStudio(history, state.week)) {

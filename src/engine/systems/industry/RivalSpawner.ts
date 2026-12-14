@@ -149,11 +149,8 @@ export function tickRivalSpawner(state: GameState): StateImpact[] {
   const newRival = isIndie ? makeIndie(state, usedNames) : makeDisruptor(state, usedNames);
 
   impacts.push({
-    type: "INDUSTRY_UPDATE",
-    payload: {
-      update: {},
-      rival: { rivalId: newRival.id, update: newRival },
-    },
+    type: "RIVAL_ADDED",
+    payload: { rival: newRival },
   });
 
   impacts.push({
@@ -189,8 +186,8 @@ export function tickHardBankruptcy(state: GameState): StateImpact[] {
     // 8% weekly conversion from flagged to hard-bankrupt once truly in distress.
     if (secureRandom() > 0.08) continue;
     impacts.push({
-      type: "INDUSTRY_UPDATE",
-      payload: { update: {}, bankruptRivalId: r.id },
+      type: "RIVAL_REMOVED",
+      payload: { rivalId: r.id },
     });
     impacts.push({
       type: "NEWS_ADDED",

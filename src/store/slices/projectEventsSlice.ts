@@ -108,7 +108,7 @@ export const createProjectEventsSlice: StateCreator<GameStore, [], [], ProjectEv
             payload: { amount: offerAmount },
           },
           {
-            type: "INDUSTRY_UPDATE",
+            type: "RIVALS_MERGED",
             payload: { mergedRivalId: targetId, acquirerId: attackerId },
           },
         ]);

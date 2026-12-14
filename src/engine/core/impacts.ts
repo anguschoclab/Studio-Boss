@@ -13,9 +13,7 @@ import type {
   TalentUpdateImpact,
   PrestigeChangedImpact,
   BuyerUpdateImpact,
-  RivalUpdateImpact,
-  IndustryUpdateImpact,
-  ModalTriggeredImpact,
+  RivalUpdateImpact,  ModalTriggeredImpact,
   FranchiseUpdatedImpact,  FinanceTransactionImpact,
 } from "@/engine/types/state.types";
 
@@ -84,19 +82,6 @@ export const impacts = {
 
   franchiseUpdated(franchiseId: string, update: Partial<Franchise>): FranchiseUpdatedImpact {
     return { type: "FRANCHISE_UPDATED", payload: { franchiseId, update } };
-  },
-
-  industryUpdate(
-    update: Record<string, unknown>,
-    opts?: { mergedRivalId?: string; acquirerId?: string; bankruptRivalId?: string }
-  ): IndustryUpdateImpact {
-    return {
-      type: "INDUSTRY_UPDATE",
-      payload: {
-        update,
-        ...opts,
-      },
-    };
   },
 
   modalTriggered(

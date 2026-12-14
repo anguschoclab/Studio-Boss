@@ -48,10 +48,10 @@ describe("flop memory in simMemory", () => {
     const state = makeState();
     const impacts = applyFlopPenalties(state, makeProject("r1", 0, 1_000_000), "r1");
     const memWrite = impacts.find(
-      (i: any) => i.type === "INDUSTRY_UPDATE" && i.payload?.update?.["simMemory.flops.r1"]
+      (i: any) => i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.flops?.["r1"]
     ) as any;
     expect(memWrite).toBeTruthy();
-    const history = memWrite.payload.update["simMemory.flops.r1"];
+    const history = memWrite.payload.update.flops["r1"];
     expect(history.catastrophicFlops).toBe(1);
   });
 
@@ -62,9 +62,9 @@ describe("flop memory in simMemory", () => {
     const state = makeState(10, existingFlops);
     const impacts = applyFlopPenalties(state, makeProject("r1", 250, 1000), "r1");
     const memWrite = impacts.find(
-      (i: any) => i.type === "INDUSTRY_UPDATE" && i.payload?.update?.["simMemory.flops.r1"]
+      (i: any) => i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.flops?.["r1"]
     ) as any;
-    const history = memWrite.payload.update["simMemory.flops.r1"];
+    const history = memWrite.payload.update.flops["r1"];
     expect(history.majorFlops).toBe(3);
     expect(history.flopWeeks).toContain(10);
   });

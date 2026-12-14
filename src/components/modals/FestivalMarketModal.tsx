@@ -49,8 +49,8 @@ export const FestivalMarketModal: React.FC = () => {
     );
     useGameStore.setState({
       gameState: applyStateImpact(state, {
-        type: "INDUSTRY_UPDATE",
-        payload: { update: { "industry.festivalSubmissions": updated } },
+        type: "FESTIVAL_SUBMISSIONS_UPDATED",
+        payload: { submissions: updated },
       }),
     });
   };

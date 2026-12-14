@@ -107,8 +107,8 @@ describe("awards system", () => {
       const rng = new RandomGenerator(12345);
       const impacts = runAwardsCeremony(state, 4, 2024, rng);
 
-      // New CeremonyRunner emits INDUSTRY_UPDATE impacts with awards
-      const _awardImpacts = impacts.filter((i) => i.type === "INDUSTRY_UPDATE");
+      // CeremonyRunner emits typed AWARDS_RECORDED impacts
+      const _awardImpacts = impacts.filter((i) => i.type === "AWARDS_RECORDED");
       expect(impacts.length).toBeGreaterThan(0);
     });
 

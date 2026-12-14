@@ -104,13 +104,16 @@ export const OpportunitySystem = {
             lastHostileWeek: 0,
           };
           impacts.push({
-            type: "INDUSTRY_UPDATE",
+            type: "SIM_MEMORY_UPDATED",
             payload: {
               update: {
-                [`simMemory.rivalRelations.${bidderId}`]: {
-                  ...rel,
-                  playerOutbids: rel.playerOutbids + 1,
-                  lastHostileWeek: state.week,
+                rivalRelations: {
+                  ...state.simMemory.rivalRelations,
+                  [bidderId]: {
+                    ...rel,
+                    playerOutbids: rel.playerOutbids + 1,
+                    lastHostileWeek: state.week,
+                  },
                 },
               },
             },
@@ -156,10 +159,8 @@ export const OpportunitySystem = {
       const newOpps = Array.from({ length: toGenerate }, () => generateOpportunity(state.week));
 
       impacts.push({
-        type: "INDUSTRY_UPDATE",
-        payload: {
-          update: { "market.opportunities": [...remainingOpportunities, ...newOpps] },
-        },
+        type: "OPPORTUNITIES_UPDATED",
+        payload: { opportunities: [...remainingOpportunities, ...newOpps] },
       });
     }
 

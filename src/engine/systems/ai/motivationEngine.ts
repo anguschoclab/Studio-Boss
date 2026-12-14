@@ -297,10 +297,13 @@ export function tickAIMinds(
           },
         } as StateImpact);
         impacts.push({
-          type: "INDUSTRY_UPDATE",
+          type: "SIM_MEMORY_UPDATED",
           payload: {
             update: {
-              [`simMemory.syndication.${rival.id}`]: { syndicatedCount, bestTier },
+              syndication: {
+                ...state.simMemory.syndication,
+                [rival.id]: { syndicatedCount, bestTier },
+              },
             },
           },
         } as StateImpact);

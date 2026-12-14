@@ -73,8 +73,8 @@ describe("awards system uses releasedProjectIds index", () => {
       const rng = new RandomGenerator(12345);
       const impacts = runAwardsCeremony(state, 4, 2024, rng);
 
-      // New CeremonyRunner emits INDUSTRY_UPDATE impacts
-      const awardImpacts = impacts.filter((i) => i.type === "INDUSTRY_UPDATE");
+      // CeremonyRunner emits typed AWARDS_RECORDED impacts
+      const awardImpacts = impacts.filter((i) => i.type === "AWARDS_RECORDED");
       expect(awardImpacts).toBeDefined();
     });
 

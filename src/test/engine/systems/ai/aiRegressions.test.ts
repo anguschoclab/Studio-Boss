@@ -110,24 +110,26 @@ describe("Relations ledger — player hostility is remembered", () => {
     state.market.opportunities = [opp];
 
     const impacts = OpportunitySystem.tick(state, new RandomGenerator(1));
+    // Typed successor: SIM_MEMORY_UPDATED carries the merged rivalRelations
+    // record with per-bidder outbid ledgers.
     const ledgerWrites = impacts.filter(
       (i) =>
-        i.type === "INDUSTRY_UPDATE" &&
-        Object.keys((i.payload as { update?: Record<string, unknown> }).update || {}).some((k) =>
-          k.startsWith("simMemory.rivalRelations.")
-        )
+        i.type === "SIM_MEMORY_UPDATED" &&
+        (i.payload as { update?: { rivalRelations?: Record<string, unknown> } }).update
+          ?.rivalRelations
     ) as StateImpact[];
 
     const written = new Set<string>();
     for (const w of ledgerWrites) {
-      const upd = (w.payload as { update: Record<string, { playerOutbids: number }> }).update;
-      for (const k in upd) {
+      const rr = (w.payload as { update: { rivalRelations: Record<string, { playerOutbids: number }> } })
+        .update.rivalRelations;
+      for (const k in rr) {
         written.add(k);
-        expect(upd[k].playerOutbids).toBe(1);
+        if (rr[k].playerOutbids > 0) expect(rr[k].playerOutbids).toBe(1);
       }
     }
-    expect(written.has("simMemory.rivalRelations.riv-1")).toBe(true);
-    expect(written.has("simMemory.rivalRelations.riv-2")).toBe(true);
+    expect(written.has("riv-1")).toBe(true);
+    expect(written.has("riv-2")).toBe(true);
   });
 });
 

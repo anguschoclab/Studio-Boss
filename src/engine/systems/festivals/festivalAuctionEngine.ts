@@ -126,8 +126,8 @@ export function runFestivalMarket(state: GameState, rng: RandomGenerator): State
         s.projectId === sub.projectId ? { ...s, status: "selected" as const } : s
       );
       impacts.push({
-        type: "INDUSTRY_UPDATE",
-        payload: { update: { "industry.festivalSubmissions": updatedSubs } },
+        type: "FESTIVAL_SUBMISSIONS_UPDATED",
+        payload: { submissions: updatedSubs },
       });
     }
   });

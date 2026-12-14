@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { applySingleImpact } from "@/engine/core/impactHandlers";
 import { tickShinglePitchRouter } from "@/engine/systems/deals/ShinglePitchRouter";
 import type { ShinglePitchOutcome } from "@/engine/systems/deals/ShinglePitchRouter";
 import type { StateImpact } from "@/engine/types";
@@ -7,20 +8,19 @@ import { createMockGameState, createMockRival } from "@/test/factories";
 import { RandomGenerator } from "@/engine/utils/rng";
 
 function findPitchLogImpact(impacts: StateImpact[]): ShinglePitchOutcome[] | undefined {
+  // Typed-impact successor: EVENT_LOG_APPENDED carries the new entries for
+  // the domain (append semantics mean preservation is the reducer's job).
   for (const imp of impacts) {
-    if (imp.type === "INDUSTRY_UPDATE") {
-      const payload = imp.payload as Record<string, unknown>;
-      const update = payload?.update as Record<string, unknown> | undefined;
-      if (update && "simMemory.eventLogs.pitch" in update) {
-        return update["simMemory.eventLogs.pitch"] as ShinglePitchOutcome[];
-      }
+    if (imp.type === "EVENT_LOG_APPENDED") {
+      const payload = imp.payload as { domain: string; entries: ShinglePitchOutcome[] };
+      if (payload.domain === "pitch") return payload.entries;
     }
   }
   return undefined;
 }
 
 describe("ShinglePitchRouter simMemory log migration", () => {
-  it("writes to simMemory.eventLogs.pitch via INDUSTRY_UPDATE impact", () => {
+  it("appends pitch outcomes to the typed event log", () => {
     const rival = createMockRival({
       id: "rival-1",
       name: "Rival Studio",
@@ -81,10 +81,17 @@ describe("ShinglePitchRouter simMemory log migration", () => {
     const impacts = tickShinglePitchRouter(state, riggedRng);
     const log = findPitchLogImpact(impacts);
 
-    expect(log).toBeDefined();
-    expect(log!.length).toBe(1);
-    expect(log![0].shingleId).toBe("shingle-1");
-    expect(log![0].dealType).toBe("OVERALL");
+    const logEntries = findPitchLogImpact(impacts);
+
+    expect(logEntries).toBeDefined();
+    // The typed impact carries only the NEW entries; preservation of prior
+    // entries is the reducer's append semantics — assert at the state level.
+    expect(logEntries!.length).toBe(1);
+    expect(logEntries![0].shingleId).toBe("shingle-1");
+    expect(logEntries![0].dealType).toBe("OVERALL");
+
+    const next = impacts.reduce((acc, imp) => applySingleImpact(acc, imp), state);
+    expect(next.simMemory.eventLogs.pitch).toHaveLength(1);
   });
 
   it("preserves existing pitch log entries when adding new ones", () => {
@@ -169,9 +176,15 @@ describe("ShinglePitchRouter simMemory log migration", () => {
     const impacts = tickShinglePitchRouter(state, riggedRng);
     const log = findPitchLogImpact(impacts);
 
+    // The typed impact carries only the NEW entry; preservation of existing
+    // entries is the reducer's append semantics — assert at the state level.
     expect(log).toBeDefined();
-    expect(log!.length).toBe(2);
-    expect(log![0].shingleId).toBe("old-shingle");
-    expect(log![1].shingleId).toBe("shingle-1");
+    expect(log!.length).toBe(1);
+    expect(log![0].shingleId).toBe("shingle-1");
+
+    const next = impacts.reduce((acc, imp) => applySingleImpact(acc, imp), state);
+    expect(next.simMemory.eventLogs.pitch).toHaveLength(2);
+    expect(next.simMemory.eventLogs.pitch[0].shingleId).toBe("old-shingle");
+    expect(next.simMemory.eventLogs.pitch[1].shingleId).toBe("shingle-1");
   });
 });

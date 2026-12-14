@@ -184,18 +184,12 @@ export function runAwardsCeremony(
   }
 
   if (newAwards.length > 0) {
+    // Single typed write: the handler appends to both industry.awards and the
+    // winning project entities. The coordinator also reads this impact type
+    // for the awards modal bridge.
     impacts.push({
-      type: "INDUSTRY_UPDATE",
-      payload: {
-        update: {
-          // industry.awards is Award[] — single appended write for the whole
-          // ceremony batch.
-          "industry.awards": [...(state.industry.awards || []), ...newAwards],
-        },
-        // New-ceremony awards ride along for the modal bridge — the state
-        // handler ignores payload fields outside `update`.
-        newAwards,
-      },
+      type: "AWARDS_RECORDED",
+      payload: { awards: newAwards },
     });
   }
 

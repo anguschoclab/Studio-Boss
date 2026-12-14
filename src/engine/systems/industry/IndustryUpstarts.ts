@@ -59,11 +59,8 @@ export function tickIndustryUpstarts(state: GameState): StateImpact[] {
     };
 
     impacts.push({
-      type: "INDUSTRY_UPDATE",
-      payload: {
-        update: {},
-        rival: { rivalId: newStudio.id, update: newStudio },
-      },
+      type: "RIVAL_ADDED",
+      payload: { rival: newStudio },
     });
 
     impacts.push({

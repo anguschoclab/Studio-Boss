@@ -62,7 +62,7 @@ describe("impact emitter semantics", () => {
     for (let i = 0; i < 50 && emitted.length === 0; i++) {
       emitted = tickRivalSpawner(state);
     }
-    const spawnImpact = emitted.find((i) => i.type === "INDUSTRY_UPDATE");
+    const spawnImpact = emitted.find((i) => i.type === "RIVAL_ADDED");
     expect(spawnImpact).toBeTruthy();
 
     const next = applySingleImpact(state, spawnImpact!);
@@ -84,7 +84,7 @@ describe("impact emitter semantics", () => {
     for (let i = 0; i < 50 && emitted.length === 0; i++) {
       emitted = tickHardBankruptcy(state);
     }
-    const bankrupt = emitted.find((i) => i.type === "INDUSTRY_UPDATE");
+    const bankrupt = emitted.find((i) => i.type === "RIVAL_REMOVED");
     expect(bankrupt).toBeTruthy();
 
     const next = applySingleImpact(state, bankrupt!);
@@ -129,11 +129,11 @@ describe("impact emitter semantics", () => {
     expect(next.entities.talents["tx1"]).toBeTruthy();
   });
 
-  it("INDUSTRY_UPDATE deep-path update merges nested keys", () => {
+  it("SIM_MEMORY_UPDATED merges sim-memory fields into state", () => {
     const state = baseState();
     const next = applySingleImpact(state, {
-      type: "INDUSTRY_UPDATE",
-      payload: { update: { "simMemory.headlessCashStreaks": { r1: 3 } } },
+      type: "SIM_MEMORY_UPDATED",
+      payload: { update: { headlessCashStreaks: { r1: 3 } } },
     } as unknown as Parameters<typeof applySingleImpact>[1]);
     const mem = (
       next as GameState & { simMemory?: { headlessCashStreaks?: Record<string, number> } }

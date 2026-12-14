@@ -89,29 +89,7 @@ describe("typed impact constructors", () => {
     expect(i.payload.update.ownerId).toBe("PLAYER");
   });
 
-  // ── industryUpdate ──
-  it("industryUpdate takes dot-path keys from the state root", () => {
-    const i = impacts.industryUpdate({ "ip.vault": [] });
-    expect(i.type).toBe("INDUSTRY_UPDATE");
-    expect(i.payload.update!["ip.vault"]).toEqual([]);
-  });
 
-  it("industryUpdate accepts mergedRivalId and acquirerId", () => {
-    const i = impacts.industryUpdate({}, { mergedRivalId: "r1", acquirerId: "r2" });
-    expect(i.payload.mergedRivalId).toBe("r1");
-    expect(i.payload.acquirerId).toBe("r2");
-  });
-
-  it("industryUpdate accepts bankruptRivalId", () => {
-    const i = impacts.industryUpdate({}, { bankruptRivalId: "r1" });
-    expect(i.payload.bankruptRivalId).toBe("r1");
-  });
-
-  it("industryUpdate works with empty update record", () => {
-    const i = impacts.industryUpdate({});
-    expect(i.type).toBe("INDUSTRY_UPDATE");
-    expect(i.payload.update).toEqual({});
-  });
 
   // ── modalTriggered ──
   it("modalTriggered defaults priority and passes a payload through", () => {
@@ -177,14 +155,12 @@ describe("typed impact constructors", () => {
       impacts.fundsChanged(100),
       impacts.rivalUpdated("r1", { cash: 10 }),
       impacts.franchiseUpdated("f1", { ownerId: "P" }),
-      impacts.industryUpdate({ "ip.vault": [] }),
-      impacts.industryUpdate({}, { mergedRivalId: "r1", acquirerId: "r2" }),
       impacts.modalTriggered("CRISIS"),
       impacts.projectUpdated("p1", { state: "archived" }),
       impacts.buyerUpdated("b1", { ownerId: undefined }),
       impacts.prestigeChanged(10),
       impacts.talentUpdated("t1", { razzieWinner: true }),
     ];
-    expect(_check.length).toBe(12);
+    expect(_check.length).toBe(10);
   });
 });

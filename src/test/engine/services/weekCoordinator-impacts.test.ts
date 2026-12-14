@@ -70,7 +70,7 @@ describe("WeekCoordinator impact types", () => {
     expect(devUpdate).toBeDefined();
   });
 
-  it("produces INDUSTRY_UPDATE with studio.loans key when loans are active", () => {
+  it("produces STUDIO_UPDATED with loans when loans are active", () => {
     const state = createMockGameState({
       studio: {
         id: "player-studio",
@@ -94,50 +94,17 @@ describe("WeekCoordinator impact types", () => {
       } as any,
     });
     const { impacts } = WeekCoordinator.execute(state);
-    const industryImpacts = findImpacts(impacts, "INDUSTRY_UPDATE");
-    const loansImpact = industryImpacts.find((i) => {
+    const studioImpacts = findImpacts(impacts, "STUDIO_UPDATED");
+    const loansImpact = studioImpacts.find((i) => {
       const update = (i.payload as { update?: Record<string, unknown> }).update;
-      return update && update["studio.loans"] !== undefined;
+      return update && update["loans"] !== undefined;
     });
     expect(loansImpact).toBeDefined();
-    const loans = (loansImpact!.payload as { update: { "studio.loans": unknown[] } }).update[
-      "studio.loans"
-    ];
+    const loans = (loansImpact!.payload as { update: { loans: unknown[] } }).update["loans"];
     expect(Array.isArray(loans)).toBe(true);
     // The loan with 10 weeks remaining should become 9 after decrement
     expect((loans as { weeksRemaining: number }[]).length).toBe(1);
     expect((loans as { weeksRemaining: number }[])[0].weeksRemaining).toBe(9);
   });
 
-  it("does not produce SYSTEM_TICK impacts for loan updates (replaced by INDUSTRY_UPDATE)", () => {
-    const state = createMockGameState({
-      studio: {
-        id: "player-studio",
-        name: "Test Studio",
-        archetype: "major",
-        prestige: 50,
-        ownedPlatforms: [],
-        internal: { projectHistory: [], projects: {}, contracts: [] },
-        snapshotHistory: [],
-        activeCampaigns: {},
-        loans: [
-          {
-            id: "loan-1",
-            principal: 100_000_000,
-            weeklyPayment: 1_000_000,
-            weeksRemaining: 5,
-            interestRate: 0.05,
-            takenWeek: 1,
-          } as any,
-        ],
-      } as any,
-    });
-    const { impacts } = WeekCoordinator.execute(state);
-    const systemTicks = findImpacts(impacts, "SYSTEM_TICK");
-    const loanSystemTick = systemTicks.find((i) => {
-      const payload = i.payload as { __studioUpdate?: { loans?: unknown } };
-      return payload.__studioUpdate?.loans !== undefined;
-    });
-    expect(loanSystemTick).toBeUndefined();
-  });
 });

@@ -56,12 +56,12 @@ describe("distress cascade simMemory", () => {
     const state = makeState();
     const impacts = tickDistressCascade(state);
     const memWrite = impacts.find(
-      (i: any) => i.type === "INDUSTRY_UPDATE" && i.payload?.update?.["simMemory.distress"]
+      (i: any) => i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.distress
     ) as any;
     if (impacts.length > 0) {
       expect(memWrite).toBeTruthy();
-      expect(memWrite.payload.update["simMemory.distress"]).toBeDefined();
-      expect(memWrite.payload.update["simMemory.distress"].negativeStreak["r1"]).toBeGreaterThan(0);
+      expect(memWrite.payload.update.distress).toBeDefined();
+      expect(memWrite.payload.update.distress.negativeStreak["r1"]).toBeGreaterThan(0);
     }
   });
 

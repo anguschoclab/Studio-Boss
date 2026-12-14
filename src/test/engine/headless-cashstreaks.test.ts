@@ -49,10 +49,10 @@ describe("headless cash streaks in simMemory", () => {
     const impacts = HeadlessController.tick(state, rng);
     const memWrite = impacts.find(
       (i: any) =>
-        i.type === "INDUSTRY_UPDATE" && i.payload?.update?.["simMemory.headlessCashStreaks"]
+        i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.headlessCashStreaks
     ) as any;
     expect(memWrite).toBeTruthy();
-    const streaks = memWrite.payload.update["simMemory.headlessCashStreaks"];
+    const streaks = memWrite.payload.update.headlessCashStreaks;
     expect(streaks["r1"]).toBe(1); // r1 has negative cash, streak increments
     expect(streaks["r2"]).toBe(0); // r2 has positive cash, streak resets
   });
@@ -63,9 +63,9 @@ describe("headless cash streaks in simMemory", () => {
     const impacts = HeadlessController.tick(state, rng);
     const memWrite = impacts.find(
       (i: any) =>
-        i.type === "INDUSTRY_UPDATE" && i.payload?.update?.["simMemory.headlessCashStreaks"]
+        i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.headlessCashStreaks
     ) as any;
-    const streaks = memWrite.payload.update["simMemory.headlessCashStreaks"];
+    const streaks = memWrite.payload.update.headlessCashStreaks;
     // r1 had streak 51, now 52 — should trigger bankruptcy (>= BANKRUPTCY_WEEKS_REQUIRED)
     expect(streaks["r1"]).toBe(0); // reset after bankruptcy
     const bankruptcy = impacts.find(

@@ -265,19 +265,23 @@ export class HeadlessController {
             if (currentSeason + 1 >= 3 && !project.franchiseId) {
               const fid = rng.uuid("FR");
               impacts.push({
-                type: "INDUSTRY_UPDATE",
+                type: "FRANCHISE_UPDATED",
                 payload: {
+                  franchiseId: fid,
                   update: {
-                    [`ip.franchises.${fid}`]: {
-                      id: fid,
-                      name: project.title,
-                      medium: "TV",
-                      rootProjectId: project.parentProjectId || project.id,
-                      creationWeek: state.week,
-                      entries: [project.id, nextId],
-                      heat: 70,
-                      fatigue: 0,
-                    },
+                    id: fid,
+                    name: project.title,
+                    // Canonical Franchise shape — the former deep-path write
+                    // invented phantom fields (medium/entries/heat) and omitted
+                    // required ones, corrupting the franchise record.
+                    relevanceScore: 70,
+                    fatigueLevel: 0,
+                    audienceLoyalty: 50,
+                    totalEquity: 0,
+                    synergyMultiplier: 1.0,
+                    assetIds: [],
+                    activeProjectIds: [project.id, nextId],
+                    lastReleaseWeeks: [state.week],
                   },
                 },
               });
@@ -445,8 +449,8 @@ export class HeadlessController {
       }
     }
     impacts.push({
-      type: "INDUSTRY_UPDATE",
-      payload: { update: { "simMemory.headlessCashStreaks": cashStreaks } },
+      type: "SIM_MEMORY_UPDATED",
+      payload: { update: { headlessCashStreaks: cashStreaks } },
     });
 
     return impacts;

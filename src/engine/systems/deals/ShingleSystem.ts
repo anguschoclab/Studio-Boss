@@ -3,7 +3,7 @@ import { ProducerShingle, ShingleDealType, ShingleMedium } from "@/engine/types/
 import { RandomGenerator } from "@/engine/utils/rng";
 import { isPlayerOwner, getPlayerId } from "@/engine/utils/ownership";
 import { getContractsByTalentId } from "@/engine/utils";
-import { getSimMemory } from "../../core/simMemory";
+import {} from "../../core/simMemory";
 import { impacts as I } from "../../core/impacts";
 
 /**
@@ -39,8 +39,10 @@ export interface ShingleLogEntry {
 }
 
 function pushLogImpact(state: GameState, impacts: StateImpact[], entry: ShingleLogEntry): void {
-  const existingLog = getSimMemory(state).eventLogs.shingle;
-  impacts.push(I.industryUpdate({ "simMemory.eventLogs.shingle": [...existingLog, entry] }));
+  impacts.push({
+    type: "EVENT_LOG_APPENDED",
+    payload: { domain: "shingle", entries: [entry] },
+  });
 }
 
 const OVERHEAD_RANGES: Record<ShingleDealType, [number, number]> = {
