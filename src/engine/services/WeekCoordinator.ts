@@ -74,7 +74,7 @@ import { RivalPlan } from "../systems/ai/rival/plan.types";
 // IP Systems
 import { tickIPVault } from "../systems/ip/IPVaultManager";
 import { advanceIPRights } from "../systems/ipRetention";
-import { updateFranchiseHubs } from "../systems/ip/franchiseCoordinator";
+import { evaluateFranchiseHubs } from "../systems/ip/franchiseCoordinator";
 import { AnnualScans } from "./filters/AnnualScans";
 import { RegulatorSystem } from "../systems/industry/RegulatorSystem";
 
@@ -188,7 +188,11 @@ export class WeekCoordinator {
     }
 
     if (newlyReleasedProjects.length > 0) {
-      nextState = updateFranchiseHubs(nextState, newlyReleasedProjects);
+      const franchiseImpacts = evaluateFranchiseHubs(nextState, newlyReleasedProjects, context.rng);
+      if (franchiseImpacts.length > 0) {
+        nextState = applyImpacts(nextState, franchiseImpacts);
+        context.impacts.push(...franchiseImpacts);
+      }
     }
 
     // 2.7 Player-agency hook (Plan 2): prompt a greenlight decision for any
