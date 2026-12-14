@@ -34,7 +34,7 @@ export default defineConfig(() => ({
             },
             {
               name: "motion",
-              test: /[\\/]node_modules[\\/]framer-motion/,
+              test: /[\\/]node_modules[\\/](framer-motion|motion)[\\/]/,
               priority: 30,
             },
             {
