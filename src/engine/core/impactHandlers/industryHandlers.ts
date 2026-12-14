@@ -336,3 +336,29 @@ export function handleRivalsMerged(state: GameState, impact: RivalsMergedImpact)
   }
   return nextState;
 }
+
+export function handleScandalUpdated(
+  state: GameState,
+  impact: import("@/engine/types").StateImpact
+): GameState {
+  const { scandalUpdates } = impact.payload as {
+    scandalUpdates: import("@/engine/types/state.types").ScandalUpdate[];
+  };
+  if (!scandalUpdates || scandalUpdates.length === 0) return state;
+
+  const updatesMap = new Map(scandalUpdates.map((u) => [u.scandalId, u.update]));
+
+  return {
+    ...state,
+    industry: {
+      ...state.industry,
+      scandals: (state.industry.scandals || []).map((sc) => {
+        const update = updatesMap.get(sc.id);
+        if (update) {
+          return { ...sc, ...update };
+        }
+        return sc;
+      }),
+    },
+  };
+}

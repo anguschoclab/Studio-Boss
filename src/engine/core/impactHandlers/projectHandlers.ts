@@ -84,3 +84,19 @@ export function handlePilotGraduated(state: GameState, impact: PilotGraduatedImp
     },
   };
 }
+
+export function handleProjectCreated(
+  state: GameState,
+  impact: import("@/engine/types").StateImpact
+): GameState {
+  const { project } = impact.payload as { project: import("@/engine/types").Project };
+  const projects = { ...state.entities.projects };
+  projects[project.id] = project;
+  return {
+    ...state,
+    entities: {
+      ...state.entities,
+      projects,
+    },
+  };
+}

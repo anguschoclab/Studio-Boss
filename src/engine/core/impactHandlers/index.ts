@@ -17,6 +17,8 @@ import * as studioHandlers from "./studioHandlers";
 import * as ipHandlers from "./ipHandlers";
 import * as tvHandlers from "./tvHandlers";
 import * as dealHandlers from "./dealHandlers";
+import * as shingleHandlers from "./shingleHandlers";
+import * as contractHandlers from "./contractHandlers";
 import * as noopHandlers from "./noopHandlers";
 
 /**
@@ -42,18 +44,8 @@ const handlerRegistry: {
   // Project handlers
   PROJECT_UPDATED: projectHandlers.handleProjectUpdated,
   PROJECT_REMOVED: projectHandlers.handleProjectRemoved,
-  PROJECT_CREATED: (state: GameState, impact: import("@/engine/types").StateImpact) => {
-    const { project } = impact.payload as { project: import("@/engine/types").Project };
-    const projects = { ...state.entities.projects };
-    projects[project.id] = project;
-    return {
-      ...state,
-      entities: {
-        ...state.entities,
-        projects,
-      },
-    };
-  },
+
+  PROJECT_CREATED: projectHandlers.handleProjectCreated,
   PILOT_GRADUATED: projectHandlers.handlePilotGraduated,
 
   // Talent handlers
@@ -99,28 +91,8 @@ const handlerRegistry: {
   FESTIVAL_SUBMISSIONS_UPDATED: industryHandlers.handleFestivalSubmissionsUpdated,
   SCANDAL_ADDED: industryHandlers.handleScandalAdded,
   SCANDAL_REMOVED: industryHandlers.handleScandalRemoved,
-  SCANDAL_UPDATED: (state: GameState, impact: import("@/engine/types").StateImpact) => {
-    const { scandalUpdates } = impact.payload as {
-      scandalUpdates: import("@/engine/types/state.types").ScandalUpdate[];
-    };
-    if (!scandalUpdates || scandalUpdates.length === 0) return state;
+  SCANDAL_UPDATED: industryHandlers.handleScandalUpdated,
 
-    const updatesMap = new Map(scandalUpdates.map((u) => [u.scandalId, u.update]));
-
-    return {
-      ...state,
-      industry: {
-        ...state.industry,
-        scandals: (state.industry.scandals || []).map((s) => {
-          const update = updatesMap.get(s.id);
-          if (update) {
-            return { ...s, ...update };
-          }
-          return s;
-        }),
-      },
-    };
-  },
   RIVAL_UPDATED: industryHandlers.handleRivalUpdated,
   HEADLINE_POSTED: industryHandlers.handleHeadlinePosted,
   INDUSTRY_RUMORS_UPDATED: industryHandlers.handleIndustryRumorsUpdated,
@@ -152,69 +124,16 @@ const handlerRegistry: {
   MODAL_TRIGGERED: (state: GameState) => state,
 
   // Shingle handlers
-  SHINGLE_CREATED: (state: GameState, impact: import("@/engine/types").StateImpact) => {
-    const { shingle } = impact.payload as { shingle: import("@/engine/types").ProducerShingle };
-    const existing = state.entities.shingles || {};
-    return {
-      ...state,
-      entities: {
-        ...state.entities,
-        shingles: { ...existing, [shingle.id]: shingle },
-      },
-    };
-  },
-  SHINGLE_UPDATED: (state: GameState, impact: import("@/engine/types").StateImpact) => {
-    const { shingleId, update } = impact.payload as {
-      shingleId: string;
-      update: Partial<import("@/engine/types").ProducerShingle>;
-    };
-    const existing = state.entities.shingles || {};
-    const cur = existing[shingleId];
-    if (!cur) return state;
-    return {
-      ...state,
-      entities: {
-        ...state.entities,
-        shingles: { ...existing, [shingleId]: { ...cur, ...update } },
-      },
-    };
-  },
-  SHINGLE_DISSOLVED: (state: GameState, impact: import("@/engine/types").StateImpact) => {
-    const { shingleId } = impact.payload as { shingleId: string };
-    const existing = { ...state.entities.shingles };
-    delete existing[shingleId];
-    return {
-      ...state,
-      entities: {
-        ...state.entities,
-        shingles: existing,
-      },
-    };
-  },
+  SHINGLE_CREATED: shingleHandlers.handleShingleCreated,
+  SHINGLE_UPDATED: shingleHandlers.handleShingleUpdated,
+  SHINGLE_DISSOLVED: shingleHandlers.handleShingleDissolved,
+
+
+
 
   // Contract handlers
-  CONTRACT_ADDED: (state: GameState, impact: import("@/engine/types").StateImpact) => {
-    const { contract } = impact.payload as { contract: import("@/engine/types").Contract };
-    const contracts = { ...state.entities.contracts, [contract.id]: contract };
-    const newContracts = [contract];
-    const contractsByProjectId = addContractsToIndex(
-      state.entities.contractsByProjectId,
-      newContracts
-    );
-    const contractsByTalentId = addContractsToTalentIndex(
-      state.entities.contractsByTalentId,
-      newContracts
-    );
-    return {
-      ...state,
-      entities: {
-        ...state.entities,
-        contracts,
-        contractsByProjectId,
-        contractsByTalentId,
-      },
-    };
-  },
+
+  CONTRACT_ADDED: contractHandlers.handleContractAdded,
 };
 
 /**
