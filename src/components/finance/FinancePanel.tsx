@@ -241,7 +241,7 @@ export const FinancePanel = () => {
                     <p className="text-xs font-black uppercase tracking-[0.15em]">
                       NO HISTORICAL DATA
                     </p>
-                    <p className="text-[10px] font-black uppercase tracking-[0.15em] max-w-[240px] leading-relaxed">
+                    <p className="text-[10px] font-black tracking-[0.15em] max-w-[240px] leading-relaxed">
                       BENCHMARKS ARE GENERATED AT THE CLOSE OF EACH FISCAL YEAR (WEEK 52).
                     </p>
                   </div>
@@ -471,9 +471,9 @@ export const FinancePanel = () => {
                           <p className="text-xs font-black uppercase tracking-[0.15em]">
                             NO ACTIVE BURN
                           </p>
-                          <p className="text-[10px] font-black uppercase tracking-[0.15em] leading-relaxed">
-                            YOUR STUDIO CURRENTLY HAS NO ACTIVE PROJECTS INCURRING WEEKLY PRODUCTION
-                            COSTS.
+                          <p className="text-[10px] font-black tracking-[0.15em] leading-relaxed">
+                            Your studio currently has no active projects incurring weekly production
+                            costs.
                           </p>
                         </div>
                       </div>
@@ -599,7 +599,7 @@ export const FinancePanel = () => {
                       <p className="text-sm font-black uppercase tracking-[0.15em]">
                         NO ACTIVE CATALOG
                       </p>
-                      <p className="text-xs font-black uppercase tracking-[0.15em] leading-relaxed max-w-[400px]">
+                      <p className="text-xs font-black tracking-[0.15em] leading-relaxed max-w-[400px]">
                         PROPERTIES WILL APPEAR HERE FOR ROI AUDITING ONCE THEY HAVE CONCLUDED THEIR
                         PRIMARY DISTRIBUTION WINDOWS.
                       </p>

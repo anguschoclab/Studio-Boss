@@ -12,10 +12,10 @@ export function TrendBoard() {
       <Card className="rounded-none border-white/5 bg-white/[0.01] backdrop-blur-3xl shadow-2xl">
         <CardHeader>
           <CardTitle className="font-display font-black uppercase tracking-[0.15em] text-primary/60">
-            MARKET SENTIMENT SCAN
+            MARKET TRENDS
           </CardTitle>
           <CardDescription className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/30">
-            AUDIENCE TASTES CURRENTLY UNPREDICTABLE.
+            No trend data yet — audience tastes develop as weeks advance.
           </CardDescription>
         </CardHeader>
       </Card>

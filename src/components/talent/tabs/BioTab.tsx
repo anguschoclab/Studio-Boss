@@ -170,7 +170,7 @@ export const BioTab = ({
                 </div>
               )}
 
-              <p className="text-[10px] text-amber-200/40 leading-relaxed font-bold uppercase tracking-tight mt-3">
+              <p className="text-[10px] text-amber-200/40 leading-relaxed font-bold tracking-tight mt-3">
                 A recognized lineage in the Hollywood hierarchy. Transitioning from {family.status}{" "}
                 status.
               </p>

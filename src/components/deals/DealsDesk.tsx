@@ -181,10 +181,10 @@ const BuyerCard = ({
 
         {/* Intelligence Feed */}
         <div className="p-4 bg-black/40 rounded-none border border-white/5 shadow-inner">
-          <p className="text-[10px] text-muted-foreground/60 leading-relaxed uppercase tracking-wider group-hover:text-muted-foreground transition-all duration-700">
+          <p className="text-[10px] text-muted-foreground/60 leading-relaxed tracking-wider group-hover:text-muted-foreground transition-all duration-700">
             {buyer.currentMandate
-              ? `STRATEGIC FOCUS LOCKED UNTIL WEEK ${buyer.currentMandate.activeUntilWeek}. HIGH PRIORITY FOR ${buyer.currentMandate.type.toUpperCase()} ASSETS.`
-              : "ACQUISITION DESK IS CURRENTLY SEEKING NEW HIGH-POTENTIAL PROPERTY SLATES."}
+              ? `Strategic focus locked until week ${buyer.currentMandate.activeUntilWeek}. High priority for ${buyer.currentMandate.type.toLowerCase()} assets.`
+              : "The acquisition desk is currently seeking new high-potential property slates."}
           </p>
         </div>
 

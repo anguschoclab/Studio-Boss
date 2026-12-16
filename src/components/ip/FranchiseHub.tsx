@@ -16,7 +16,7 @@ export const FranchiseHub = () => {
     return (
       <div className="py-24 text-center glass-card border-none">
         <Network className="w-12 h-12 text-muted-foreground/10 mx-auto mb-4" />
-        <p className="text-sm font-bold text-muted-foreground/30 uppercase tracking-widest max-w-[280px] mx-auto leading-relaxed">
+        <p className="text-sm font-bold text-muted-foreground/30 tracking-widest max-w-[280px] mx-auto leading-relaxed">
           No Shared Universes established. Franchises are born when you sequelise or spinoff a
           successful IP.
         </p>

@@ -173,6 +173,51 @@ describe("generation canonical vocabulary (item 2)", () => {
     }
   });
 
+  it("concurrent cap: active recommendations consume documented capacity", () => {
+    // Regression pin (Phase 12): maxRecommendationsPerTalent is a CONCURRENT
+    // cap. Before the fix, every quad-weekly pass minted up to 3 fresh recs
+    // per talent regardless of outstanding ones — measured equilibrium was
+    // ~10,300 recs (5.4MB of state) vs the documented-intent ~3,500.
+    const state = createMockGameState();
+    state.week = 4;
+    const talent = createMockTalent({ id: "t1", tier: "A_LIST", prestige: 80 });
+
+    const existing = generateTVRecommendationsForTalent(
+      talent,
+      state,
+      undefined as never,
+      new RandomGenerator(7)
+    );
+    expect(existing.length).toBeGreaterThan(0);
+
+    // A talent already at capacity generates nothing further.
+    const atCapacity = generateTVRecommendationsForTalent(
+      talent,
+      state,
+      undefined as never,
+      new RandomGenerator(8),
+      existing
+    );
+    expect(atCapacity).toEqual([]);
+
+    // A talent with partial capacity generates at most the remainder, and
+    // never duplicates an outstanding family+role combination.
+    const partial = existing.slice(0, 1);
+    const refill = generateTVRecommendationsForTalent(
+      talent,
+      state,
+      undefined as never,
+      new RandomGenerator(9),
+      partial
+    );
+    expect(refill.length).toBeLessThanOrEqual(3 - partial.length);
+    for (const rec of refill) {
+      expect(partial.some((r) => r.family === rec.family && r.roleType === rec.roleType)).toBe(
+        false
+      );
+    }
+  });
+
   it("generation is deterministic for a fixed seed", () => {
     const state = createMockGameState();
     state.week = 4;

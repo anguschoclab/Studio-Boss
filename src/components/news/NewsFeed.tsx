@@ -167,7 +167,7 @@ export const NewsFeed = () => {
                 <h4 className="text-xs font-black text-foreground group-hover:text-primary transition-all duration-700 leading-none uppercase tracking-tight">
                   {item.headline}
                 </h4>
-                <p className="text-[10px] text-muted-foreground/60 leading-relaxed font-black uppercase tracking-wider line-clamp-2 group-hover:line-clamp-none transition-all duration-700">
+                <p className="text-[10px] text-muted-foreground/60 leading-relaxed font-black tracking-wider line-clamp-2 group-hover:line-clamp-none transition-all duration-700">
                   {item.description}
                 </p>
               </div>

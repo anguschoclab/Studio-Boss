@@ -1,86 +1,55 @@
 import { describe, test } from "vitest";
-import { advanceWeek } from "@/engine/core/weekAdvance";
-import { GameState, Project, Contract } from "@/engine/types";
+import { initializeGame } from "@/engine/core/gameInit";
+import { WeekCoordinator } from "@/engine/services/WeekCoordinator";
+import { GameState } from "@/engine/types";
 
-function createMockState(projectCount: number, contractsPerProject: number): GameState {
-  const projects: Record<string, Project> = {};
-  const contracts: Contract[] = [];
+/**
+ * Steady-state week-advance benchmark.
+ *
+ * Rebuilt in Phase 12: the original fixture hand-constructed a pre-entities
+ * state shape (studio.internal.projects) that no longer exists, so the bench
+ * silently broke instead of measuring. The fixture is now a REAL bootstrapped
+ * game advanced 20 weeks into representative entity density.
+ *
+ * Measurement design: each bench iteration clones the snapshot once and runs
+ * 10 sequential week advances, so the clone cost amortizes to ~10% of the
+ * iteration and the measured cost is week-over-week steady-state advance —
+ * the number the regression budget actually cares about. Reported ops/sec is
+ * iterations (batches of 10 ticks); per-tick cost ≈ 1000ms / (ops × 10).
+ */
 
-  for (let i = 0; i < projectCount; i++) {
-    const projectId = `p${i}`;
-    projects[projectId] = {
-      id: projectId,
-      title: `Project ${i}`,
-      state: "production",
-      weeklyCost: 100,
-      budget: 1000,
-      weeksInPhase: 0,
-      developmentWeeks: 10,
-      productionWeeks: 10,
-      revenue: 0,
-      weeklyRevenue: 0,
-      releaseWeek: null,
-      buzz: 0,
-      format: "film",
-      genre: "Drama",
-      budgetTier: "mid",
-      targetAudience: "General",
-      flavor: "",
-    } as unknown as Project;
+const SEED = 67890;
+const WARMUP_WEEKS = 20;
+const TICKS_PER_ITERATION = 10;
 
-    for (let j = 0; j < contractsPerProject; j++) {
-      contracts.push({
-        id: `c${i}-${j}`,
-        projectId: projectId,
-        talentId: `t${j}`,
-        fee: 100,
-        backendPercent: 1,
-      } as Contract);
-    }
+function buildSteadyState(): GameState {
+  let state = initializeGame("Bench Studios", "major", SEED);
+  for (let w = 0; w < WARMUP_WEEKS; w++) {
+    state = WeekCoordinator.execute(state).newState;
   }
-
-  return {
-    week: 1,
-    studio: {
-      name: "Test Studio",
-      archetype: "indie",
-      prestige: 50,
-      internal: {
-        projects,
-        contracts,
-      },
-    },
-    market: {
-      opportunities: [],
-      buyers: [],
-    },
-    industry: {
-      rivals: [],
-      families: [],
-      agencies: [],
-      agents: [],
-      talentPool: {},
-      awards: [],
-    },
-    culture: { genrePopularity: {} },
-    finance: { cash: 1000000, ledger: [] },
-    history: [],
-  } as unknown as GameState;
+  return state;
 }
 
-const PROJECT_COUNT = 100;
-const CONTRACTS_PER_PROJECT = 50;
-const state = createMockState(PROJECT_COUNT, CONTRACTS_PER_PROJECT);
+const steadyState = buildSteadyState();
+const serialized = JSON.stringify(steadyState);
 
 describe("advanceWeek Performance", () => {
-  test(`advanceWeek with ${PROJECT_COUNT} projects and ${PROJECT_COUNT * CONTRACTS_PER_PROJECT} total contracts`, async ({
+  test(`steady-state week advance after ${WARMUP_WEEKS} weeks of buildup (batches of ${TICKS_PER_ITERATION})`, async ({
     bench,
   }) => {
     await bench(
-      `advanceWeek with ${PROJECT_COUNT} projects and ${PROJECT_COUNT * CONTRACTS_PER_PROJECT} total contracts`,
+      `WeekCoordinator.execute — steady state ×${TICKS_PER_ITERATION}`,
+      // Bounded sample count — unbounded tinybench sampling at ~2s per
+      // iteration overran the test timeout instead of reporting. The field
+      // exists at runtime in tinybench but vitest's re-exported BenchFnOptions
+      // type omits it — narrow justified cast, test infrastructure only.
+      { iterations: 12 } as never,
       () => {
-        advanceWeek(state);
+        let state = JSON.parse(serialized) as GameState;
+        for (let i = 0; i < TICKS_PER_ITERATION; i++) {
+          state = WeekCoordinator.execute(state).newState;
+        }
       }
     ).run();
-  });
+  }, 120_000);
 });

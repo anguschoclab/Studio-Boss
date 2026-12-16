@@ -158,7 +158,7 @@ const EmptyVault = ({ message }: { message: string }) => (
       <p className="text-sm font-black text-muted-foreground uppercase tracking-[0.15em]">
         VAULT EMPTY
       </p>
-      <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.15em] max-w-[400px] mx-auto leading-relaxed">
+      <p className="text-xs font-black text-muted-foreground tracking-[0.15em] max-w-[400px] mx-auto leading-relaxed">
         {message}
       </p>
     </div>

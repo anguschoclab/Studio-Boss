@@ -23,6 +23,7 @@
     "electron:package": "vite build && electron-builder --dir",
     "electron:dist": "vite build && electron-builder",
     "smoke:electron": "node scripts/smoke-electron.mjs",
+    "smoke:electron:dev": "node scripts/smoke-electron-dev.mjs",
     "lint:ox": "oxlint src",
     "test:stress": "vitest run src/test/engine/stress_determinism.test.ts src/test/engine/stress_save_reload.test.ts src/test/engine/stateGrowthInvariant.test.ts src/test/engine/simulationParity.test.ts src/test/persistence"
   },

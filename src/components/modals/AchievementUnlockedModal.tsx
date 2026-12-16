@@ -74,7 +74,7 @@ export const AchievementUnlockedModal: React.FC<{ payload?: AchievementUnlockedP
             <h2 className="text-5xl font-display font-black tracking-tighter uppercase leading-none text-foreground">
               {achievement?.name ?? "MILESTONE REACHED"}
             </h2>
-            <p className="text-sm font-black uppercase tracking-[0.15em] text-muted-foreground/50 leading-relaxed max-w-xs mx-auto">
+            <p className="text-sm font-black tracking-[0.15em] text-muted-foreground/50 leading-relaxed max-w-xs mx-auto">
               {achievement?.description ?? ""}
             </p>
           </div>

@@ -26,7 +26,7 @@ export const MarketRatesWidget: React.FC = () => {
           </div>
           <div>
             <h3 className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.15em] leading-none mb-3">
-              EXCHANGE PROTOCOL // MARKET
+              MARKET BASE RATE
             </h3>
             <p className="text-4xl font-display font-black text-foreground flex items-center gap-4 tracking-tighter leading-none">
               {formatRate(market.baseRate)}
