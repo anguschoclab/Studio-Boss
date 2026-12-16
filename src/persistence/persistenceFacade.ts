@@ -138,7 +138,7 @@ export async function loadSlotMetadata(slot: number): Promise<SaveSlotInfo> {
     try {
       result = parseAndValidate(json);
     } catch {
-      // unparseable JSON (truncated write, corruption) — the slot IS occupied,
+      // unparsable JSON (truncated write, corruption) — the slot IS occupied,
       // its content is corrupt. Honest surfacing, never silent absence.
       return { ...base, occupied: true, corrupt: true };
     }

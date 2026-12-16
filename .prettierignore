@@ -19,3 +19,4 @@ sim-reports
 # Misc
 *.log
 bun.lock
+.playwright-mcp/

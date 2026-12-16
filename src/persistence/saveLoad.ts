@@ -3,7 +3,6 @@ import {
   saveGameToSlot,
   loadGameFromSlot,
   listSaveSlots,
-  type SaveResult as FacadeSaveResult,
   type SaveSlotInfo as FacadeSaveSlotInfo,
 } from "./persistenceFacade";
 import { AUTOSAVE_SLOT, MANUAL_SLOTS } from "./backends";

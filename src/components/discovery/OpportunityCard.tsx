@@ -59,7 +59,7 @@ export const OpportunityCard = ({ opportunity: opp, onEnterAuction }: Opportunit
             </div>
           </div>
 
-          <div className="p-8 rounded-none bg-black/40 text-xs text-muted-foreground/60 leading-relaxed border-l-2 border-primary/20 group-hover:border-secondary/40 transition-all duration-700 shadow-inner uppercase tracking-wider">
+          <div className="p-8 rounded-none bg-black/40 text-xs text-muted-foreground/60 leading-relaxed border-l-2 border-primary/20 group-hover:border-secondary/40 transition-all duration-700 shadow-inner normal-case tracking-normal">
             "{opp.flavor.toUpperCase()}"
           </div>
 

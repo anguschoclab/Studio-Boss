@@ -328,7 +328,8 @@ export function generateTVRecommendationsForTalent(
   talent: Talent,
   state: GameState,
   config: TVRecommendationConfig = DEFAULT_TV_RECOMMENDATION_CONFIG,
-  rng: RandomGenerator
+  rng: RandomGenerator,
+  existingActive: TVShowRecommendation[] = []
 ): TVShowRecommendation[] {
   const criteria: TVRecommendationCriteria = {
     talentId: talent.id,
@@ -351,19 +352,18 @@ export function generateTVRecommendationsForTalent(
   };
 
   const recommendations: TVShowRecommendation[] = [];
-  const maxAttempts = config.maxRecommendationsPerTalent * 3; // Allow some failures
+  const capacity = config.maxRecommendationsPerTalent - existingActive.length;
+  if (capacity <= 0) return recommendations;
+  const maxAttempts = capacity * 3; // Allow some failures
 
-  for (
-    let i = 0;
-    i < maxAttempts && recommendations.length < config.maxRecommendationsPerTalent;
-    i++
-  ) {
+  for (let i = 0; i < maxAttempts && recommendations.length < capacity; i++) {
     const rec = generateRecommendation(criteria, config, rng);
     if (rec) {
-      // Avoid duplicate family+role combinations
-      const isDuplicate = recommendations.some(
-        (r) => r.family === rec.family && r.roleType === rec.roleType
-      );
+      // Avoid duplicate family+role combinations — across both the recs
+      // minted in this pass and the active ones already outstanding.
+      const isDuplicate =
+        recommendations.some((r) => r.family === rec.family && r.roleType === rec.roleType) ||
+        existingActive.some((r) => r.family === rec.family && r.roleType === rec.roleType);
       if (!isDuplicate) {
         recommendations.push(rec);
       }
@@ -398,6 +398,19 @@ export function tickTVRecommendationSystem(
   // spike ticks pre-batching). One batch impact amortizes the clone.
   const created: TVShowRecommendation[] = [];
 
+  // Single census of active (unexpired, unaccepted) recs per talent — the
+  // documented maxRecommendationsPerTalent is a CONCURRENT cap, not a
+  // per-pass allowance. Accepted recs are consumed into projects and no
+  // longer occupy capacity; expired ones are pruned by retention.
+  const activeByTalent: Record<string, TVShowRecommendation[]> = {};
+  const existing = state.tvRecommendations?.recommendations ?? {};
+  for (const id in existing) {
+    const r = existing[id];
+    if (!r.accepted && r.expiresWeek > state.week) {
+      (activeByTalent[r.talentId] ??= []).push(r);
+    }
+  }
+
   for (const tid in talents) {
     const talent = talents[tid];
     if (!talent) continue;
@@ -411,7 +424,13 @@ export function tickTVRecommendationSystem(
       continue;
     }
 
-    const recommendations = generateTVRecommendationsForTalent(talent, state, config, rng);
+    const recommendations = generateTVRecommendationsForTalent(
+      talent,
+      state,
+      config,
+      rng,
+      activeByTalent[tid] ?? []
+    );
     created.push(...recommendations);
   }
 

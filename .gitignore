@@ -82,3 +82,4 @@ verification/
 
 # local registry config — never commit (BUG-016)
 .npmrc
+.playwright-mcp/

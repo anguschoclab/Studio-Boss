@@ -51,7 +51,7 @@ export const CastingFeedback: React.FC<CastingFeedbackProps> = ({ talent, projec
                 aria-hidden="true"
               />
             </div>
-            <p className="text-[11px] font-black text-muted-foreground/60 leading-relaxed group-hover:text-foreground transition-colors uppercase tracking-tight">
+            <p className="text-[11px] font-black text-muted-foreground/60 leading-relaxed group-hover:text-foreground transition-colors tracking-tight">
               {reason.toUpperCase()}
             </p>
           </div>

@@ -86,9 +86,9 @@ export const GameOverModal = () => {
             <p className="text-[11px] font-black uppercase tracking-[0.15em] text-rose-500/60">
               CRITICAL FISCAL FAILURE
             </p>
-            <p className="text-sm font-medium text-muted-foreground/40 leading-relaxed uppercase tracking-tight">
-              THE CREDITORS HAVE SEIZED ALL ASSETS. PRODUCTION SLATE DISSOLVED. THE HOLLYWOOD DREAM
-              HAS REACHED TERMINAL STATUS.
+            <p className="text-sm font-medium text-muted-foreground/40 leading-relaxed tracking-tight">
+              The creditors have seized all assets. Production slate dissolved. The Hollywood dream
+              has reached its terminal state.
             </p>
           </div>
         </div>

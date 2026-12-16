@@ -146,7 +146,7 @@ export const ProjectCastingTab = ({
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-8 opacity-20">
                   <Brain className="w-12 h-12 mb-4" />
-                  <p className="text-[10px] font-black uppercase tracking-[0.15em] leading-relaxed">
+                  <p className="text-[10px] font-black tracking-[0.15em] leading-relaxed">
                     Hover over available talent
                     <br />
                     to analyze psychological fit

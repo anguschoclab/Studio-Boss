@@ -46,12 +46,12 @@ export const RecoupmentStatus: React.FC<RecoupmentStatusProps> = ({ project, cla
           </div>
           {isProfitable ? (
             <div className="bg-emerald-400/5 p-3 border border-emerald-400/10">
-              <p className="text-[8px] text-emerald-400/60 uppercase font-black tracking-[0.15em] leading-relaxed flex items-start gap-2">
+              <p className="text-[8px] text-emerald-400/60 font-black tracking-[0.15em] leading-relaxed flex items-start gap-2">
                 <Info className="w-3 h-3 shrink-0" /> NET POINTS ROYALTIES ACTIVE
               </p>
             </div>
           ) : (
-            <p className="text-[8px] text-muted-foreground/20 uppercase font-black tracking-[0.15em] leading-relaxed">
+            <p className="text-[8px] text-muted-foreground/20 font-black tracking-[0.15em] leading-relaxed">
               TALENT ROYALTIES TRIGGER AFTER BREAK-EVEN
             </p>
           )}
