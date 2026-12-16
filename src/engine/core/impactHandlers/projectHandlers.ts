@@ -1,5 +1,6 @@
 import { GameState } from "@/engine/types";
 import type {
+  ProjectsBatchUpdatedImpact,
   ProjectUpdateImpact,
   ProjectRemovedImpact,  PilotGraduatedImpact,
 } from "@/engine/types/state.types";
@@ -97,6 +98,49 @@ export function handleProjectCreated(
     entities: {
       ...state.entities,
       projects,
+    },
+  };
+}
+
+export function handleProjectsBatchUpdated(
+  state: GameState,
+  impact: ProjectsBatchUpdatedImpact
+): GameState {
+  if (!state.entities?.projects) return state;
+  const { updates } = impact.payload;
+  if (!updates || updates.length === 0) return state;
+  // ONE projects-map clone plus ONE releasedProjectIds pass for the batch.
+  const projects = { ...state.entities.projects };
+  let releasedProjectIds = state.entities.releasedProjectIds;
+  let releasedChanged = false;
+  let changed = false;
+  for (const { projectId, update } of updates) {
+    const project = projects[projectId];
+    if (project) {
+      projects[projectId] = { ...project, ...update } as typeof project;
+      changed = true;
+    }
+    if (update && typeof update.state === "string") {
+      const newState = update.state as string;
+      const isInIndex = releasedProjectIds.indexOf(projectId) !== -1;
+      if (RELEASED_STATES.has(newState)) {
+        if (!isInIndex) {
+          releasedProjectIds = [...releasedProjectIds, projectId];
+          releasedChanged = true;
+        }
+      } else if (isInIndex) {
+        releasedProjectIds = releasedProjectIds.filter((id) => id !== projectId);
+        releasedChanged = true;
+      }
+    }
+  }
+  if (!changed && !releasedChanged) return state;
+  return {
+    ...state,
+    entities: {
+      ...state.entities,
+      projects,
+      releasedProjectIds,
     },
   };
 }

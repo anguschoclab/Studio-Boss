@@ -26,7 +26,7 @@ function pickKey(keys: string[], rng: RandomGenerator): string | undefined {
  * Canonical pipe-and-filter implementation: all randomness flows through the
  * per-tick seeded generator and the result is a typed impact.
  */
-export function advanceRumors(state: GameState, week: number, rng: RandomGenerator): StateImpact {
+export function advanceRumors(state: GameState, week: number, rng: RandomGenerator): StateImpact[] {
   const newsEvents: import("../../types/engine.types").NewsEvent[] = [];
   const currentRumors = state.industry?.rumors || [];
   const updatedRumors: Rumor[] = [];
@@ -120,10 +120,13 @@ export function advanceRumors(state: GameState, week: number, rng: RandomGenerat
     });
   }
 
-  return {
-    type: "INDUSTRY_RUMORS_UPDATED",
-    payload: { rumors: updatedRumors },
-    // Collected by WeekCoordinator.buildSummary into WeekSummary.newsEvents
-    newsEvents,
-  };
+  return [
+    {
+      type: "INDUSTRY_RUMORS_UPDATED",
+      payload: { rumors: updatedRumors },
+    },
+    ...newsEvents.map(
+      (payload): import("../../types/state.types").StateImpact => ({ type: "NEWS_ADDED", payload })
+    ),
+  ];
 }

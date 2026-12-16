@@ -51,7 +51,7 @@ export function handleFinanceSnapshotAdded(
 
 
 export function handleFundsDeducted(state: GameState, impact: FundsDeductedImpact): GameState {
-  const amount = impact.payload?.amount ?? impact.cashChange ?? 0;
+  const amount = impact.payload?.amount ?? 0;
   return {
     ...state,
     finance: {

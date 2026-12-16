@@ -49,3 +49,14 @@ export function handleAchievementUnlocked(
     },
   };
 }
+
+/**
+ * Summary-only impact — collected by WeekCoordinator.buildSummary into
+ * WeekSummary.narrativeEvents. Deliberate reducer no-op, same contract as news.
+ */
+export function handleNarrativeEvent(
+  state: GameState,
+  _impact: import("@/engine/types/state.types").NarrativeEventImpact
+): GameState {
+  return state;
+}

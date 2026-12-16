@@ -450,12 +450,25 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
         .find((c) => c && c.talentId === payload.talentId);
       if (oldContract) {
         const { id: _oldId, ...rest } = oldContract;
-        impacts.push({
-          removeContracts: [oldContract.id],
-          newContracts: [
-            { ...rest, id: `${oldContract.id}-r${state.week}`, talentId: option.replaceTalentId },
-          ],
-        });
+        // The legacy bag emission here passed a bare contract id, but the
+        // removal path required "projectId:talentId" — the old contract was
+        // silently never removed. The typed impact keys removal correctly.
+        impacts.push(
+          {
+            type: "CONTRACT_REMOVED",
+            payload: { projectId: oldContract.projectId, talentId: oldContract.talentId },
+          },
+          {
+            type: "CONTRACT_ADDED",
+            payload: {
+              contract: {
+                ...rest,
+                id: `${oldContract.id}-r${state.week}`,
+                talentId: option.replaceTalentId,
+              },
+            },
+          }
+        );
       }
     }
     if (impacts.length > 0) {
@@ -470,17 +483,17 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
     const project = state.entities.projects[projectId];
     if (!project) return;
 
-    const impact = resolveCrisis(state, project.id, optionIndex);
-    const newState = applyStateImpact(state, impact);
+    const impacts = resolveCrisis(state, project.id, optionIndex);
+    const newState = applyStateImpact(state, impacts);
     set({ gameState: newState });
   },
 
   submitToFestival: (projectId, festivalBody) => {
     set((s) => {
       if (!s.gameState) return s;
-      const impact = festivalsEngine.submitToFestival(s.gameState, projectId, festivalBody);
-      if (!impact) return s;
-      const newState = applyStateImpact(s.gameState, impact);
+      const impacts = festivalsEngine.submitToFestival(s.gameState, projectId, festivalBody);
+      if (!impacts) return s;
+      const newState = applyStateImpact(s.gameState, impacts);
       return { gameState: newState };
     });
   },

@@ -66,11 +66,12 @@ export function releaseDirectorsCut(
       }
     : {};
 
-  impacts.push({
-    cashChange: cutRevenue,
-    prestigeChange: 8,
-    projectUpdates: [
-      {
+  impacts.push(
+    { type: "FUNDS_CHANGED", payload: { amount: cutRevenue } },
+    { type: "PRESTIGE_CHANGED", payload: { amount: 8 } },
+    {
+      type: "PROJECT_UPDATED",
+      payload: {
         projectId: project.id,
         update: {
           buzz: Math.min(100, project.buzz + 15),
@@ -79,9 +80,10 @@ export function releaseDirectorsCut(
           ...awardsUpdate,
         },
       },
-    ],
-    newsEvents: [
-      {
+    },
+    {
+      type: "NEWS_ADDED",
+      payload: {
         id: rng.uuid("NWS"),
         headline: `Director's Cut of "${project.title}" arrives to critical acclaim`,
         description: "",
@@ -91,33 +93,24 @@ export function releaseDirectorsCut(
         publication: "Variety",
         projectId: project.id,
       },
-    ],
-  });
+    }
+  );
 
   if (directorId) {
+    // The director's actual prestige change happens via the TalentSystem
+    // weekly cycle — marked here via a milestone news event.
     impacts.push({
-      type: "TALENT_UPDATED",
+      type: "NEWS_ADDED",
       payload: {
+        id: rng.uuid("NWS"),
+        week: 0,
+        type: "MILESTONE",
+        headline: "DIRECTOR'S VISION VINDICATED",
+        description: `The director's cut release has significantly boosted their critical standing.`,
+        publication: "IndieWire",
+        projectId: project.id,
         talentId: directorId,
-        update: { prestige: undefined }, // prestige will be incremented via a separate helper
       },
-    });
-    // Prestige increment via the TALENT_UPDATED mechanism needs current value.
-    // Push a raw prestige-style note as a headline — director's actual prestige
-    // change happens via the TalentSystem weekly cycle. We mark it via a news event.
-    impacts.push({
-      newsEvents: [
-        {
-          id: rng.uuid("NWS"),
-          week: 0,
-          type: "MILESTONE",
-          headline: "DIRECTOR'S VISION VINDICATED",
-          description: `The director's cut release has significantly boosted their critical standing.`,
-          publication: "IndieWire",
-          projectId: project.id,
-          talentId: directorId,
-        },
-      ],
     });
   }
 
@@ -166,9 +159,10 @@ export function releaseUnrated(
   const hasExtremeStack =
     flags.includes("gore") && flags.includes("sexual_content") && flags.includes("nudity");
   if (hasExtremeStack && rng.next() < 0.4) {
-    impacts.push({
-      newsEvents: [
-        {
+    impacts.push(
+      {
+        type: "NEWS_ADDED",
+        payload: {
           id: rng.uuid("NWS"),
           week,
           type: "SCANDAL",
@@ -176,9 +170,9 @@ export function releaseUnrated(
           description: `The unrated release of "${project.title}" has sparked industry outrage over extreme content.`,
           publication: "TMZ",
         },
-      ],
-      prestigeChange: -5,
-    });
+      },
+      { type: "PRESTIGE_CHANGED", payload: { amount: -5 } }
+    );
   }
 
   return impacts;

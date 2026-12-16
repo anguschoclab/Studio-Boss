@@ -121,7 +121,7 @@ export function handleRivalUpdated(state: GameState, impact: StateImpact): GameS
   };
 }
 
-// News is carried on impact.newsEvents and collected by
+// News is carried on typed NEWS_ADDED impacts and collected by
 // WeekCoordinator.buildSummary into WeekSummary.newsEvents. Handlers must not
 // write a state.news field — that shape was removed, and writing it is a dead
 // store that drops headlines from the feed.

@@ -42,10 +42,12 @@ export const createMarketingSlice: StateCreator<GameStore, [], [], MarketingSlic
     const result = launchAwardsCampaignEngine(state, projectId, tierKey, rng, targetCategories);
     if (!result) return;
 
+    // The engine emits typed NEWS_ADDED impacts — harvesting the legacy bag
+    // field here silently dropped every campaign-backlash headline.
     const newsEvents: import("@/engine/types").NewsEvent[] = [];
     for (const impact of result.impacts) {
-      if (impact.newsEvents) {
-        newsEvents.push(...impact.newsEvents);
+      if (impact.type === "NEWS_ADDED") {
+        newsEvents.push(impact.payload as import("@/engine/types").NewsEvent);
       }
     }
 

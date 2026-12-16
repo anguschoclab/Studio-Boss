@@ -478,7 +478,7 @@ export function implementScreenplayNote(
   // Deduct cost
   impacts.push({
     type: "FUNDS_DEDUCTED",
-    cashChange: -note.cost,
+    payload: { amount: note.cost },
   });
 
   // Mark as implemented

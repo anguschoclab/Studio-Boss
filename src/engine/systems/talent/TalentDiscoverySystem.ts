@@ -301,7 +301,7 @@ export function acceptGuestStarBooking(
   // Deduct cost
   impacts.push({
     type: "FUNDS_DEDUCTED",
-    cashChange: -booking.cost,
+    payload: { amount: booking.cost },
   });
 
   // Update booking status
@@ -367,7 +367,7 @@ export function signBreakoutStar(
   // Deduct signing fee
   impacts.push({
     type: "FUNDS_DEDUCTED",
-    cashChange: -offerFee,
+    payload: { amount: offerFee },
   });
 
   // Update breakout status

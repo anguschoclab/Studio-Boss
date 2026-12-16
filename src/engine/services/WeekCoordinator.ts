@@ -278,11 +278,11 @@ export class WeekCoordinator {
 
   private static runMarketFilter(state: GameState, context: TickContext) {
     context.impacts.push(...tickPlatforms(state, context.rng));
-    context.impacts.push(InterestRateSimulator.advance(state));
+    context.impacts.push(...InterestRateSimulator.advance(state));
     context.impacts.push(...tickWorldEvents(state, context.rng));
     context.impacts.push(...advanceTrends(state.market.trends || []));
     context.impacts.push(...advanceMarketEvents(state));
-    context.impacts.push(advanceBuyers(state));
+    context.impacts.push(...advanceBuyers(state));
     context.impacts.push(...tickBuyerMandates(state, context.rng, context.world));
 
     // New Industry Filters
@@ -303,7 +303,7 @@ export class WeekCoordinator {
     context.impacts.push(...OpportunitySystem.tick(state, context.rng));
 
     // Rumors
-    context.impacts.push(advanceRumors(state, context.week, context.rng));
+    context.impacts.push(...advanceRumors(state, context.week, context.rng));
   }
 
   private static runProductionFilter(state: GameState, context: TickContext) {
@@ -335,7 +335,7 @@ export class WeekCoordinator {
       const project = state.entities.projects[id];
       if (project.state === "production") {
         const crisis = checkAndTriggerCrisis(project);
-        if (crisis) context.impacts.push(crisis);
+        if (crisis) context.impacts.push(...crisis);
       }
     }
 
@@ -398,7 +398,7 @@ export class WeekCoordinator {
     context.impacts.push(...SchedulingEngine.tick(state, context.rng));
 
     // 9. Festival resolution (ported from dead IndustryFilter)
-    context.impacts.push(resolveFestivals(state));
+    context.impacts.push(...resolveFestivals(state));
   }
 
   private static runTalentFilter(state: GameState, context: TickContext) {
@@ -433,10 +433,15 @@ export class WeekCoordinator {
       projectsDict,
       contractsDict
     );
-    for (const update of moraleUpdates) {
+    // One batched impact for the whole pool — the morale pass touches most
+    // active talents weekly, and per-entity fan-out here was the dominant
+    // impact amplification (thousands of full-map clones per tick).
+    if (moraleUpdates.length > 0) {
       context.impacts.push({
-        type: "TALENT_UPDATED",
-        payload: { talentId: update.talentId, update: update.update },
+        type: "TALENTS_BATCH_UPDATED",
+        payload: {
+          updates: moraleUpdates.map((u) => ({ talentId: u.talentId, update: u.update })),
+        },
       });
     }
 
@@ -554,7 +559,7 @@ export class WeekCoordinator {
   private static runIPFilter(state: GameState, context: TickContext) {
     context.impacts.push(...tickIPVault(state));
     // ⚡ Bolt: Passed record directly instead of Object.values allocation
-    context.impacts.push(advanceIPRights(state.entities.projects, context.week));
+    context.impacts.push(...advanceIPRights(state.entities.projects, context.week));
     AnnualScans.execute(state, context);
   }
 
@@ -639,28 +644,25 @@ export class WeekCoordinator {
     context: TickContext
   ): WeekSummary {
     const newsImpacts: import("../types/state.types").StateImpact[] = [];
-    const compoundNewsEvents: import("../types/engine.types").NewsEvent[] = [];
     const projectUpdates: string[] = [];
     let ledgerImpact: import("../types/state.types").StateImpact | undefined;
     const narrativeEvents: import("../types/engine.types").NarrativeEvent[] = [];
 
     for (const impact of context.impacts) {
       if (impact.type === "NEWS_ADDED") newsImpacts.push(impact);
-      if (impact.newsEvents) compoundNewsEvents.push(...impact.newsEvents);
       if (impact.type === "LEDGER_UPDATED" && !ledgerImpact) ledgerImpact = impact;
       if (impact.type === "PROJECT_UPDATED") {
         const payload = impact.payload as import("../types/state.types").ProjectUpdate;
         projectUpdates.push(payload.projectId);
       }
-      if (impact.uiNotifications) {
-        for (const notification of impact.uiNotifications) {
-          narrativeEvents.push({
-            type: notification.startsWith("CRISIS") ? "crisis" : "general",
-            title: notification,
-            description: notification,
-            severity: notification.startsWith("CRISIS") ? "high" : "low",
-          });
-        }
+      if (impact.type === "PROJECTS_BATCH_UPDATED") {
+        const payload = impact.payload as import("../types/state.types").ProjectsBatchUpdatedImpact["payload"];
+        for (const u of payload.updates) projectUpdates.push(u.projectId);
+      }
+      if (impact.type === "NARRATIVE_EVENT") {
+        narrativeEvents.push(
+          impact.payload as import("../types/engine.types").NarrativeEvent
+        );
       }
     }
 
@@ -698,7 +700,7 @@ export class WeekCoordinator {
     );
 
     // Map compound headlines (NewsEvent = NewsEvent alias) to NewsEvent
-    const allNewsEvents = [...newsEventsFromImpacts, ...compoundNewsEvents];
+    const allNewsEvents = newsEventsFromImpacts;
 
     // Quiet week detection
     const isQuietWeek =

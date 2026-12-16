@@ -181,18 +181,22 @@ export function requestStudioEdit(
             : 0;
 
       if (scandalChance > 0 && rng.next() < scandalChance) {
-        impacts.push({
-          newScandals: [
-            {
-              id: rng.uuid("SND"),
-              talentId: request.directorId,
-              severity: 40 + Math.floor(rng.next() * 40),
-              type: "director_speaks_out",
-              weeksRemaining: 3 + Math.floor(rng.next() * 4),
+        impacts.push(
+          {
+            type: "SCANDAL_ADDED",
+            payload: {
+              scandal: {
+                id: rng.uuid("SND"),
+                talentId: request.directorId,
+                severity: 40 + Math.floor(rng.next() * 40),
+                type: "director_speaks_out",
+                weeksRemaining: 3 + Math.floor(rng.next() * 4),
+              } as import("@/engine/types").Scandal,
             },
-          ],
-          newsEvents: [
-            {
+          },
+          {
+            type: "NEWS_ADDED",
+            payload: {
               id: rng.uuid("NWS"),
               week: state.week,
               type: "SCANDAL",
@@ -200,9 +204,9 @@ export function requestStudioEdit(
               description: `${director.name} publicly condemns studio interference on "${project.title}", calling the cuts "a betrayal of the film's vision."`,
               publication: "The Hollywood Reporter",
             },
-          ],
-          prestigeChange: -8,
-        });
+          },
+          { type: "PRESTIGE_CHANGED", payload: { amount: -8 } }
+        );
       }
     }
   }

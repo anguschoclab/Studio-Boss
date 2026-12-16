@@ -78,9 +78,12 @@ export const OpportunitySystem = {
           payload: { amount: bidData.amount },
         });
         impacts.push({
-          newProjects: [{ ...winnerProject, ownerId: state.studio.id }],
-          newContracts: newContracts,
-        } as StateImpact);
+          type: "PROJECT_CREATED",
+          payload: { project: { ...winnerProject, ownerId: state.studio.id } },
+        });
+        for (const contract of newContracts) {
+          impacts.push({ type: "CONTRACT_ADDED", payload: { contract } });
+        }
         impacts.push({
           type: "NEWS_ADDED",
           payload: {
@@ -123,12 +126,15 @@ export const OpportunitySystem = {
         // Rival Winner
         const rival = state.entities.rivals[winnerId];
         if (rival) {
-          // PROJECT_UPDATED cannot insert — the project must arrive via the
-          // newProjects bag field or the rival is charged for nothing.
+          // PROJECT_UPDATED cannot insert — the project must arrive via
+          // PROJECT_CREATED or the rival is charged for nothing.
           impacts.push({
-            newProjects: [{ ...winnerProject, ownerId: rival.id }],
-            newContracts,
-          } as StateImpact);
+            type: "PROJECT_CREATED",
+            payload: { project: { ...winnerProject, ownerId: rival.id } },
+          });
+          for (const contract of newContracts) {
+            impacts.push({ type: "CONTRACT_ADDED", payload: { contract } });
+          }
           impacts.push({
             type: "FINANCE_TRANSACTION",
             payload: {

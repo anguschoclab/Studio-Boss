@@ -375,6 +375,7 @@ function generatePersonalitySection(talent: Talent): string {
  */
 export function tickBiographyGenerator(state: GameState, rng: RandomGenerator): StateImpact[] {
   const impacts: StateImpact[] = [];
+  const bioUpdates: { talentId: string; update: Partial<Talent> }[] = [];
   const talents = state.entities.talents || {};
 
   // Pre-group recent relationship talent IDs into a Set for O(1) lookup
@@ -433,17 +434,16 @@ export function tickBiographyGenerator(state: GameState, rng: RandomGenerator): 
       const newBio = generateBiography(talent, state, rng);
 
       if (newBio !== currentBio) {
-        impacts.push({
-          type: "TALENT_UPDATED",
-          payload: {
-            talentId: talent.id,
-            update: {
-              bio: newBio,
-            },
-          },
-        });
+        bioUpdates.push({ talentId: talent.id, update: { bio: newBio } });
       }
     }
+  }
+
+  // One batched impact for the whole pass — biography refreshes can touch a
+  // large fraction of the pool, and per-entity fan-out cloned the entire
+  // talents map per update.
+  if (bioUpdates.length > 0) {
+    impacts.push({ type: "TALENTS_BATCH_UPDATED", payload: { updates: bioUpdates } });
   }
 
   return impacts;

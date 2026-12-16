@@ -79,8 +79,6 @@ describe("ShinglePitchRouter simMemory log migration", () => {
     } as unknown as RandomGenerator;
 
     const impacts = tickShinglePitchRouter(state, riggedRng);
-    const log = findPitchLogImpact(impacts);
-
     const logEntries = findPitchLogImpact(impacts);
 
     expect(logEntries).toBeDefined();

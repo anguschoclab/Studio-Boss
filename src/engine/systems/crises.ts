@@ -3,7 +3,7 @@ import { pick, rand, generateId } from "../utils";
 import { StateImpact } from "../types/state.types";
 import { CRISIS_POOLS } from "../data/crises.data";
 
-export function generateCrisis(project: Project): StateImpact | null {
+export function generateCrisis(project: Project): StateImpact[] | null {
   const template = pick(CRISIS_POOLS);
   if (!template) return null;
 
@@ -17,18 +17,28 @@ export function generateCrisis(project: Project): StateImpact | null {
     severity: "medium",
   };
 
-  return {
-    projectUpdates: [
-      {
+  return [
+    {
+      type: "PROJECT_UPDATED",
+      payload: {
         projectId: project.id,
         update: { activeCrisis: crisis },
       },
-    ],
-    uiNotifications: [`CRISIS: "${project.title}" - ${crisis.description}`],
-  };
+    },
+    {
+      type: "NARRATIVE_EVENT",
+      payload: {
+        type: "crisis",
+        title: `CRISIS: "${project.title}" - ${crisis.description}`,
+        description: `CRISIS: "${project.title}" - ${crisis.description}`,
+        severity: "high",
+        projectId: project.id,
+      },
+    },
+  ];
 }
 
-export function checkAndTriggerCrisis(project: Project): StateImpact | null {
+export function checkAndTriggerCrisis(project: Project): StateImpact[] | null {
   // 3% base chance of a production crisis per week
   if (rand() < 0.03) {
     return generateCrisis(project);
@@ -40,22 +50,23 @@ export function resolveCrisis(
   state: GameState,
   projectId: string,
   optionIndex: number
-): StateImpact {
+): StateImpact[] {
   const project = state.entities.projects[projectId];
   if (!project || !project.activeCrisis || project.activeCrisis.resolved) {
-    return {};
+    return [];
   }
 
   const option = project.activeCrisis.options[optionIndex];
-  if (!option) return {};
+  if (!option) return [];
 
-  const impact: StateImpact = {
-    cashChange: option.cashPenalty ? -option.cashPenalty : 0,
-    prestigeChange: option.reputationPenalty ? -option.reputationPenalty : 0,
-    projectUpdates: [],
-    removeContracts: [],
-    newsEvents: [],
-  };
+  const impacts: StateImpact[] = [];
+
+  if (option.cashPenalty) {
+    impacts.push({ type: "FUNDS_CHANGED", payload: { amount: -option.cashPenalty } });
+  }
+  if (option.reputationPenalty) {
+    impacts.push({ type: "PRESTIGE_CHANGED", payload: { amount: -option.reputationPenalty } });
+  }
 
   const projectUpdate: Partial<Project> = {
     activeCrisis: {
@@ -72,33 +83,42 @@ export function resolveCrisis(
     projectUpdate.buzz = Math.max(0, project.buzz - option.buzzPenalty);
   }
 
-  impact.projectUpdates!.push({
-    projectId,
-    update: projectUpdate,
+  impacts.push({
+    type: "PROJECT_UPDATED",
+    payload: { projectId, update: projectUpdate },
   });
 
   if (option.removeTalentId) {
-    impact.removeContracts!.push(`${projectId}:${option.removeTalentId}`);
+    impacts.push({
+      type: "CONTRACT_REMOVED",
+      payload: { projectId, talentId: option.removeTalentId },
+    });
   }
 
-  impact.newsEvents!.push({
-    id: generateId("HL"),
-    week: state.week,
-    category: "general",
-    headline: `Crisis resolved for "${project.title}": ${option.text}`,
-    description: "",
-    type: "STUDIO_EVENT",
-    projectId,
+  impacts.push({
+    type: "NEWS_ADDED",
+    payload: {
+      id: generateId("HL"),
+      week: state.week,
+      category: "general",
+      headline: `Crisis resolved for "${project.title}": ${option.text}`,
+      description: "",
+      type: "STUDIO_EVENT",
+      projectId,
+    },
   });
 
-  impact.newsEvents!.push({
-    id: generateId("NEWS"),
-    week: state.week,
-    type: "CRISIS",
-    headline: `Crisis at ${project.title}`,
-    description: `The production faced a major setback: ${project.activeCrisis.description.slice(0, 100)}... Studio resolved it by: ${option.text}`,
-    projectId,
+  impacts.push({
+    type: "NEWS_ADDED",
+    payload: {
+      id: generateId("NEWS"),
+      week: state.week,
+      type: "CRISIS",
+      headline: `Crisis at ${project.title}`,
+      description: `The production faced a major setback: ${project.activeCrisis.description.slice(0, 100)}... Studio resolved it by: ${option.text}`,
+      projectId,
+    },
   });
 
-  return impact;
+  return impacts;
 }

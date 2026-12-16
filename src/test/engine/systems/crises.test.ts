@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { resolveCrisis, checkAndTriggerCrisis } from "../../../engine/systems/crises";
 import { Project, GameState } from "../../../engine/types";
+import { applyImpacts } from "../../../engine/core/impactReducer";
 import * as utils from "../../../engine/utils";
 
 describe("crises system", () => {
@@ -51,14 +52,20 @@ describe("crises system", () => {
     entities: {
       projects: { [mockProject.id]: mockProject },
       contracts: {},
+      contractsByProjectId: {},
+      contractsByTalentId: {},
       talents: {},
       rivals: {},
+      releasedProjectIds: [],
     },
+    finance: { cash: 5_000_000 },
     studio: {
+      prestige: 50,
       internal: {
         projects: { [mockProject.id]: mockProject },
       },
     },
+    week: 10,
   } as any;
 
   describe("checkAndTriggerCrisis", () => {
@@ -70,36 +77,57 @@ describe("crises system", () => {
       // But we can test the probability.
     });
 
-    it("should trigger a crisis in production with rand probability", () => {
+    it("should trigger a typed crisis impact in production with rand probability", () => {
       vi.spyOn(utils, "rand").mockReturnValue(0.01);
-      const impact = checkAndTriggerCrisis(mockProject);
-      expect(impact!.projectUpdates).toHaveLength(1);
-      expect(impact!.projectUpdates![0].update.activeCrisis?.resolved).toBe(false);
+      const impacts = checkAndTriggerCrisis(mockProject);
+      expect(impacts).not.toBeNull();
+      const projectUpdate = impacts!.find((i) => i.type === "PROJECT_UPDATED");
+      expect(projectUpdate).toBeDefined();
+      const narrative = impacts!.find((i) => i.type === "NARRATIVE_EVENT");
+      expect(narrative).toBeDefined();
+
+      const next = applyImpacts(mockGameState, impacts!);
+      const updated = next.entities.projects[mockProject.id];
+      expect(updated.activeCrisis?.resolved).toBe(false);
       vi.restoreAllMocks();
     });
   });
 
   describe("resolveCrisis", () => {
-    it("should return correct impact for cash penalty option", () => {
-      const impact = resolveCrisis(mockGameState, mockProject.id, 0);
-      expect(impact.cashChange).toBe(-1000000);
-      expect(impact.projectUpdates![0].update.activeCrisis?.resolved).toBe(true);
+    it("should deduct funds for the cash penalty option", () => {
+      const impacts = resolveCrisis(mockGameState, mockProject.id, 0);
+      const cashImpact = impacts.find((i) => i.type === "FUNDS_CHANGED");
+      expect(cashImpact).toBeDefined();
+      expect((cashImpact!.payload as { amount: number }).amount).toBe(-1000000);
+
+      const next = applyImpacts(mockGameState, impacts);
+      expect(next.entities.projects[mockProject.id].activeCrisis?.resolved).toBe(true);
     });
 
-    it("should return correct impact for delay option", () => {
-      const impact = resolveCrisis(mockGameState, mockProject.id, 1);
-      expect(impact.projectUpdates![0].update.productionWeeks).toBe(
+    it("should extend production for the delay option", () => {
+      const impacts = resolveCrisis(mockGameState, mockProject.id, 1);
+      const next = applyImpacts(mockGameState, impacts);
+      expect(next.entities.projects[mockProject.id].productionWeeks).toBe(
         mockProject.productionWeeks + 2
       );
     });
 
-    it("should return correct impact for buzz/prestige penalty option", () => {
-      const impact = resolveCrisis(mockGameState, mockProject.id, 2);
-      expect(impact.projectUpdates![0].update.buzz).toBe(mockProject.buzz - 20);
-      expect(impact.prestigeChange).toBe(-5);
+    it("should apply buzz and prestige penalties", () => {
+      const impacts = resolveCrisis(mockGameState, mockProject.id, 2);
+      const prestigeImpact = impacts.find((i) => i.type === "PRESTIGE_CHANGED");
+      expect((prestigeImpact!.payload as { amount: number }).amount).toBe(-5);
+
+      const next = applyImpacts(mockGameState, impacts);
+      expect(next.entities.projects[mockProject.id].buzz).toBe(mockProject.buzz - 20);
     });
 
-    it("should return empty impact if crisis already resolved", () => {
+    it("emits typed news impacts for the resolution", () => {
+      const impacts = resolveCrisis(mockGameState, mockProject.id, 0);
+      const news = impacts.filter((i) => i.type === "NEWS_ADDED");
+      expect(news.length).toBe(2);
+    });
+
+    it("should return no impacts if crisis already resolved", () => {
       const resolvedProject = {
         ...mockProject,
         activeCrisis: { ...mockProject.activeCrisis!, resolved: true },
@@ -112,7 +140,7 @@ describe("crises system", () => {
         },
         studio: { internal: { projects: { [resolvedProject.id]: resolvedProject } } },
       } as any;
-      resolveCrisis(stateWithResolved, resolvedProject.id, 0);
+      expect(resolveCrisis(stateWithResolved, resolvedProject.id, 0)).toEqual([]);
     });
   });
 });

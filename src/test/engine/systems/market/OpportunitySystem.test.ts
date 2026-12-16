@@ -55,32 +55,23 @@ function makeContract(id: string, projectId: string, talentId: string): Contract
 }
 
 describe("OpportunitySystem impact processing", () => {
-  it("bag impact with newContracts adds contracts to entities.contracts and contractsByProjectId", () => {
-    const state = makeMockState();
-    const contract = makeContract("c1", "p1", "t1");
-    const impact = { newContracts: [contract] } as StateImpact;
-    const result = applySingleImpact(state, impact);
-    expect(result.entities.contracts["c1"]).toBeDefined();
-    expect(result.entities.contractsByProjectId["p1"]).toContain("c1");
-  });
-
-  it("bag impact with newProjects adds projects to entities.projects", () => {
-    const state = makeMockState();
-    const project = makeProject("p1");
-    const impact = { newProjects: [project] } as StateImpact;
-    const result = applySingleImpact(state, impact);
-    expect(result.entities.projects["p1"]).toBeDefined();
-    expect(result.entities.projects["p1"].id).toBe("p1");
-  });
-
-  it("bag impact with both newContracts and newProjects processes both", () => {
+  it("typed CONTRACT_ADDED + PROJECT_CREATED sequence materializes an auction win", () => {
+    // The engine emits this sequence when a bid resolves — applying it must
+    // insert both the project and its contracts with indexes synchronized.
     const state = makeMockState();
     const contract = makeContract("c1", "p1", "t1");
     const project = makeProject("p1");
-    const impact = { newContracts: [contract], newProjects: [project] } as StateImpact;
-    const result = applySingleImpact(state, impact);
+    const result = applySingleImpact(
+      applySingleImpact(state, {
+        type: "PROJECT_CREATED",
+        payload: { project },
+      } as StateImpact),
+      { type: "CONTRACT_ADDED", payload: { contract } } as StateImpact
+    );
+    expect(result.entities.projects["p1"]).toBeDefined();
     expect(result.entities.contracts["c1"]).toBeDefined();
     expect(result.entities.contractsByProjectId["p1"]).toContain("c1");
-    expect(result.entities.projects["p1"]).toBeDefined();
+    expect(result.entities.contractsByTalentId["t1"]).toContain("c1");
   });
 });
+

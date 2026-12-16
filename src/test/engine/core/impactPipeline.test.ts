@@ -42,7 +42,7 @@ function makeMockState(overrides?: Partial<GameState>): GameState {
 }
 
 describe("Impact pipeline preserves entity refs and type", () => {
-  it("bag-impact newsEvents conversion produces NEWS_ADDED impacts with preserved fields", () => {
+  it("typeless bag impacts are rejected at the reducer boundary", () => {
     const state = makeMockState();
     const bagImpact = {
       newsEvents: [
@@ -52,45 +52,14 @@ describe("Impact pipeline preserves entity refs and type", () => {
           type: "RIVAL",
           headline: "Rival news",
           description: "Desc",
-          category: "rival",
-          impact: "Available",
-          publication: "Variety",
-          talentId: "talent-1",
-          projectId: "proj-1",
-          rivalId: "rival-1",
-          buyerId: "buyer-1",
         },
       ],
     } as unknown as StateImpact;
 
-    // applySingleImpact processes bag impacts by converting newsEvents to NEWS_ADDED impacts.
-    // handleNewsAdded is a no-op (news captured by WeekCoordinator), so state is unchanged.
-    const result = applySingleImpact(state, bagImpact);
-    expect(result).toBe(state);
-  });
-
-  it("bag-impact newsEvents conversion produces NEWS_ADDED impacts with preserved fields", () => {
-    const state = makeMockState();
-    const bagImpact = {
-      newsEvents: [
-        {
-          id: "h-1",
-          week: 1,
-          type: "STUDIO_EVENT",
-          headline: "NewsEvent news",
-          description: "",
-          category: "market",
-          publication: "Deadline",
-          talentId: "talent-2",
-          projectId: "proj-2",
-          rivalId: "rival-2",
-          buyerId: "buyer-2",
-        },
-      ],
-    } as unknown as StateImpact;
-
-    const result = applySingleImpact(state, bagImpact);
-    expect(result).toBe(state);
+    // The translation adapter is gone: an impact without a registered
+    // discriminated type cannot enter the pipeline. In development the
+    // reducer fails fast rather than silently dropping or half-applying it.
+    expect(() => applySingleImpact(state, bagImpact)).toThrow();
   });
 
   it("handleNewsAdded is a no-op — state unchanged (news captured by WeekCoordinator)", () => {

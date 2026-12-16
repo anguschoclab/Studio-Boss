@@ -122,18 +122,17 @@ describe("WeekCoordinator.buildSummary", () => {
     expect(summary.newsEvents[0].projectId).toBe("proj-1");
   });
 
-  it("collects compound newsEvents from bag impacts into newsEvents", () => {
+  it("collects compound typed NEWS_ADDED fields into newsEvents", () => {
     context.impacts.push({
-      newsEvents: [
-        {
-          id: "ne-1",
-          week: 2,
-          type: "RIVAL",
-          headline: "Compound news",
-          description: "Desc",
-          rivalId: "rival-2",
-        },
-      ],
+      type: "NEWS_ADDED",
+      payload: {
+        id: "ne-1",
+        week: 2,
+        type: "RIVAL",
+        headline: "Compound news",
+        description: "Desc",
+        rivalId: "rival-2",
+      },
     } as unknown as StateImpact);
 
     const summary = (
@@ -154,18 +153,17 @@ describe("WeekCoordinator.buildSummary", () => {
     );
   });
 
-  it("collects compound newsEvents from bag impacts into summary newsEvents", () => {
+  it("collects typed NEWS_ADDED category into summary newsEvents", () => {
     context.impacts.push({
-      newsEvents: [
-        {
-          id: "h-1",
-          week: 2,
-          type: "STUDIO_EVENT",
-          headline: "Bag headline news",
-          description: "",
-          category: "market",
-        },
-      ],
+      type: "NEWS_ADDED",
+      payload: {
+        id: "h-1",
+        week: 2,
+        type: "STUDIO_EVENT",
+        headline: "Bag headline news",
+        description: "",
+        category: "market",
+      },
     } as unknown as StateImpact);
 
     const summary = (

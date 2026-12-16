@@ -1,11 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { tickAntitrust, isAcquirerBlockedByAntitrust } from "@/engine/systems/industry/Antitrust";
 import type { AntitrustEvent } from "@/engine/systems/industry/Antitrust";
 import type { StateImpact } from "@/engine/types";
 import { defaultSimMemory } from "@/engine/core/simMemory";
 import { applySingleImpact } from "@/engine/core/impactHandlers";
 import { createMockGameState, createMockRival } from "@/test/factories";
-import * as utils from "@/engine/utils";
 
 const mockRng = {
   next: () => 0.001,

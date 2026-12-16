@@ -1,6 +1,6 @@
 import { GameState, Scandal, ScandalType, StateImpact } from "@/engine/types";
 import { RandomGenerator } from "../../utils/rng";
-import { getContractsByTalentId, countKeys } from "../../utils";
+import { getContractsByTalentId } from "../../utils";
 import { isPlayerProject } from "../../utils/ownership";
 import { BardResolver } from "../bardResolver";
 
@@ -20,7 +20,8 @@ export function generateScandals(state: GameState, rng: RandomGenerator): StateI
   const projectsDict = state.entities.projects || {};
 
   const talentToProjectMap = new Map<string, string>();
-  let numContracts = 0;
+  let numPlayerContracts = 0;
+  let numPlayerProjects = 0;
   for (const talentId in talentIdx) {
     if (!Object.prototype.hasOwnProperty.call(talentIdx, talentId)) continue;
     const talentContracts = getContractsByTalentId(talentIdx, contractsDict, talentId);
@@ -29,20 +30,33 @@ export function generateScandals(state: GameState, rng: RandomGenerator): StateI
       // Only player-project attachments generate player-facing crises.
       if (project && isPlayerProject(state, project)) {
         talentToProjectMap.set(c.talentId, c.projectId);
+        numPlayerContracts++;
       }
-      numContracts++;
+    }
+  }
+  for (const projectId in projectsDict) {
+    if (
+      Object.prototype.hasOwnProperty.call(projectsDict, projectId) &&
+      isPlayerProject(state, projectsDict[projectId])
+    ) {
+      numPlayerProjects++;
     }
   }
 
-  // Larger studios attract more tabloid attention.
-  const sizeModifier = 1.0 + numContracts * 0.5 + countKeys(projectsDict) * 0.75;
+  // Larger studios attract more tabloid attention — scaled by the PLAYER
+  // studio's footprint, which is what tabloids actually cover.
+  const sizeModifier = 1.0 + numPlayerContracts * 0.5 + numPlayerProjects * 0.75;
 
   const talentPool = state.entities.talents || {};
   for (const talentId in talentPool) {
     if (!Object.prototype.hasOwnProperty.call(talentPool, talentId)) continue;
     const talent = talentPool[talentId];
     const risk = talent.psychology?.scandalRisk || 5;
-    if (rng.next() * 1000 >= risk * sizeModifier) continue;
+    // The size modifier amplifies attention on the player studio's own talent
+    // only — industry-wide talents roll at their base rate.
+    const isPlayerAttached = talentToProjectMap.has(talent.id);
+    const effectiveRisk = isPlayerAttached ? risk * sizeModifier : risk;
+    if (rng.next() * 1000 >= effectiveRisk) continue;
 
     const types: ScandalType[] = ["financial", "personal", "onset_behavior", "legal", "feud"];
     const type = types[Math.floor(rng.next() * types.length)];

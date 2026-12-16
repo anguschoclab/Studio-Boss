@@ -270,6 +270,7 @@ export function tickMarketingPromotionSystem(
   rng: RandomGenerator
 ): StateImpact[] {
   const impacts: StateImpact[] = [];
+  const talentUpdates: { talentId: string; update: Partial<import("@/engine/types").Talent> }[] = [];
   const talentsRecord = state.entities.talents || {};
 
   // 1 & 2. Individual talk show appearances & photoshoots
@@ -291,9 +292,7 @@ export function tickMarketingPromotionSystem(
 
         // Apply star meter boost
         if (appearance.starMeterBoost !== 0) {
-          impacts.push({
-            type: "TALENT_UPDATED",
-            payload: {
+          talentUpdates.push({
               talentId: talent.id,
               update: {
                 starMeter: Math.max(
@@ -301,8 +300,7 @@ export function tickMarketingPromotionSystem(
                   Math.min(100, (talent.starMeter || 50) + appearance.starMeterBoost)
                 ),
               },
-            },
-          });
+            });
         }
 
         // Viral moment news
@@ -358,9 +356,7 @@ export function tickMarketingPromotionSystem(
 
         // Apply boosts when published
         if (photoshoot.publicationWeek === state.week) {
-          impacts.push({
-            type: "TALENT_UPDATED",
-            payload: {
+          talentUpdates.push({
               talentId: talent.id,
               update: {
                 starMeter: Math.max(
@@ -369,8 +365,7 @@ export function tickMarketingPromotionSystem(
                 ),
                 prestige: (talent.prestige || 50) + photoshoot.prestigeChange,
               },
-            },
-          });
+            });
 
           // News about cover
           if (photoshoot.shootType === "magazine_cover") {
@@ -460,7 +455,7 @@ export function tickMarketingPromotionSystem(
             // Deduct cost
             impacts.push({
               type: "FUNDS_DEDUCTED",
-              cashChange: -tour.totalCost,
+              payload: { amount: tour.totalCost },
             });
 
             // News about tour
@@ -478,6 +473,10 @@ export function tickMarketingPromotionSystem(
         }
       }
     }
+  }
+
+  if (talentUpdates.length > 0) {
+    impacts.push({ type: "TALENTS_BATCH_UPDATED", payload: { updates: talentUpdates } });
   }
 
   return impacts;
