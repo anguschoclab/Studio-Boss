@@ -30,23 +30,24 @@ Copy `.env.example` to `.env` and fill in the required values:
 cp .env.example .env
 ```
 
-Required environment variables:
-
-- `GEMINI_API_KEY`: Google Generative AI API key for narrative generation
+No environment variables are required. The game is fully self-contained;
+narrative content is generated locally by the deterministic engine.
 
 ## Development Scripts
 
 - `bun run dev` - Start development server
 - `bun run build` - Build for production
-- `bun run build:dev` - Build for development
-- `bun run lint` - Run ESLint
-- `bun run lint:fix` - Fix ESLint issues automatically
+- `bun run lint` - Oxlint fast lane + ESLint
+- `bun run lint:ox` - Oxlint fast lane only
+- `bun run lint:eslint` - ESLint only
 - `bun run format` - Format code with Prettier
 - `bun run format:check` - Check code formatting
 - `bun run test` - Run tests
 - `bun run test:watch` - Run tests in watch mode
-- `bun run analyze` - Analyze bundle size
+- `bun run test:stress` - Determinism / save-reload / growth / persistence stress lane
+- `bun run typecheck` - TypeScript check (app + node configs)
 - `bun run electron:dev` - Run Electron app in development mode
+- `bun run smoke:electron` - Packaged-app smoke test
 
 ## Tech Stack
 

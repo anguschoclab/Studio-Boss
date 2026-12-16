@@ -2,135 +2,67 @@
 
 ## Overview
 
-This document provides instructions for deploying Studio Boss to production environments.
+Studio Boss ships as a static web build and as a packaged Electron desktop app. The game is fully self-contained: **no environment variables, API keys, or backend services are required** for any build target.
 
 ## Prerequisites
 
-- Node.js 18+ or Bun 1.0+
-- Git
-- Electron (for desktop builds)
+- Bun 1.1+
+- For desktop packaging: macOS or Windows host with Electron build dependencies (electron-builder handles packaging; no signing identity is configured for local builds)
 
-## Environment Setup
-
-### Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-GEMINI_API_KEY=your_api_key_here
-```
-
-## Building for Production
-
-### Web Build
+## Web build
 
 ```bash
 bun install
 bun run build
 ```
 
-The production build will be in the `dist/` directory.
+Output lands in `dist/`. The app is a pure static SPA:
 
-### Electron Desktop Builds
+- Assets are content-hashed; `index.html` carries a strict CSP meta tag.
+- Fonts are self-hosted through the asset pipeline — no external font origin is needed, and the CSP permits none.
+- Saves use OPFS in capable browsers; where OPFS is unavailable the game reports persistence unavailable rather than silently falling back to lossy storage.
 
-#### macOS
+### Static hosting
+
+The `dist/` folder can be deployed to any static host (S3/CloudFront, Netlify, Vercel, GitHub Pages). Requirements:
+
+- SPA fallback: rewrite unknown paths to `/index.html` (TanStack Router uses real pathnames).
+- No server-side anything is needed.
+
+## Desktop builds
 
 ```bash
-bun run electron:build
+# Unsigned local directory package (fast; good for smoke testing)
+bun run electron:package
+
+# Distributable artifacts (.dmg etc.) via electron-builder
+bun run electron:dist
 ```
 
-#### Windows
+Output lands in `release/`. Notes:
+
+- The packaged app loads over the fixed `app://studio-boss/` protocol — no remote content.
+- Saves write through the Electron IPC backend with temp-file-then-rename atomicity.
+- Local builds are unsigned. Distribution signing/notarization requires a real Apple Developer identity and is intentionally out of scope for the repository default.
+
+### Verifying a packaged build
 
 ```bash
-bun run electron:build:win
+bun run smoke:electron
 ```
 
-#### All Platforms
+Boots the packaged app over CDP and checks shell render, asset serving, save/load IPC roundtrip, navigation denial, and protocol security behavior.
+
+## CI
+
+`.github/workflows/ci.yml` runs audit (high severity), typecheck, typos, lint, unit tests, build, and e2e on pull requests and pushes to `main`. See the workflow file for the exact gate list.
+
+## Verifying before release
 
 ```bash
-bun run electron:build:all
-```
-
-## Deployment Options
-
-### Static Web Hosting
-
-The `dist/` folder can be deployed to any static hosting service:
-
-- **Vercel**: `vercel deploy dist`
-- **Netlify**: `netlify deploy --prod --dir=dist`
-- **GitHub Pages**: Push `dist/` to `gh-pages` branch
-- **AWS S3 + CloudFront**: Upload `dist/` to S3 bucket
-
-### Electron Distribution
-
-Desktop builds are created in the `release/` directory.
-
-#### macOS
-
-- Distribute the `.dmg` file
-- Requires code signing for distribution outside Mac App Store
-
-#### Windows
-
-- Distribute the `.exe` installer
-- Requires code signing for distribution
-
-## CI/CD
-
-The project includes a GitHub Actions workflow (`.github/workflows/ci.yml`) that:
-
-1. Runs tests on pull requests and pushes
-2. Performs type checking
-3. Runs linting
-4. Builds the production bundle
-5. Uploads build artifacts
-
-## Testing Before Deployment
-
-```bash
-# Run all tests
-bun run test
-
-# Run type checking
-bun run type-check
-
-# Run linting
+bun run typecheck
 bun run lint
-
-# Build verification
+bun run test
+bun run test:stress   # determinism, save/reload, growth invariants, persistence parity
 bun run build
 ```
-
-## Performance Considerations
-
-- The production build is optimized with Vite
-- Large component lists may benefit from virtualization (see virtualization TODO)
-- Consider enabling compression on your web server (gzip/brotli)
-
-## Security Notes
-
-- CSP policy is configured in `index.html`
-- Never commit `.env` files with real API keys
-- Use environment-specific API keys
-- Enable HTTPS in production
-
-## Troubleshooting
-
-### Build Fails
-
-- Clear cache: `rm -rf node_modules .vite dist`
-- Reinstall dependencies: `bun install`
-- Check Node/Bun version compatibility
-
-### Electron Build Fails
-
-- Ensure Electron Builder is properly configured in `package.json`
-- Check platform-specific build requirements
-- Verify code signing certificates (for distribution)
-
-### Runtime Errors
-
-- Check browser console for errors
-- Verify environment variables are set
-- Ensure API keys are valid and have proper permissions

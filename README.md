@@ -7,82 +7,63 @@
 
 ---
 
-**STUDIO BOSS** is a dynamic simulation game where you take the helm of a film and television studio. Navigate the cutthroat entertainment industry, manage your project pipeline, handle the finances, and compete against rival studios to become the ultimate powerhouse in Hollywood.
+**STUDIO BOSS** is a deterministic simulation game where you take the helm of a film and television studio. Navigate the entertainment industry, manage your project pipeline, handle finances, and compete against rival studios. It runs as a web app (browser, OPFS-persisted) and as a packaged desktop app (Electron).
 
 ## Features
 
 - **Studio Management:** Choose your studio's archetype (Major, Mid-tier, Indie), start with initial capital, and build prestige.
-- **Project Slate & Pipeline:** Greenlight and oversee film and TV projects through various stages (Development, Production, Released).
-- **Financial Strategy:** Balance your checkbook with different budget tiers (Low, Mid, High, Blockbuster) and weekly operating costs. Track your weekly revenue vs expenses.
-- **Dynamic Rivals:** Compete against procedurally generated rival studios that are constantly making their own moves.
-- **News Feed & Events:** Stay updated with industry headlines spanning rival activities, market changes, talent updates, and award shows.
-- **Save & Load:** Persistent saves allow you to pick up your studio empire right where you left off.
+- **Project Slate & Pipeline:** Greenlight and oversee film and TV projects through development, production, and release — including scripted series, unscripted formats, franchise exploitation, and talent-driven series development.
+- **Financial Strategy:** Balance budget tiers, weekly operating costs, loans, and distribution deals. Track weekly revenue versus expenses over the studio's lifetime.
+- **Dynamic Rivals:** Compete against procedurally generated rival studios making their own moves — and attract regulatory scrutiny if you dominate.
+- **News Feed & Events:** Industry headlines spanning rival activity, market changes, talent, and awards.
+- **Save & Load:** Versioned, schema-validated saves — atomic file writes in the Electron backend, OPFS in capable browsers — with explicit manual slots and a protected autosave slot.
 
-## Tech Stack
+## Requirements
 
-This project is built using a modern frontend stack:
+- [Bun](https://bun.sh) 1.1+ (package management, scripts, tests)
+- No environment variables or API keys are required — the game is fully self-contained and offline-capable.
 
-- **TypeScript** - Type safety
-- **React + Vite** - UI Library and Build tool
-- **TanStack Router** - Navigation
-- **Zustand** - State Management
-- **Zod** - Schema validation
-- **Web Workers** - Multithreading
-- **Tailwind CSS + Radix** - Styling and Headless UI
-- **Framer Motion** - Animations
-- **Lucide** - Icons
-- **Recharts** - Charts
-- **Vitest + React Testing Library** - Unit and Integration Testing
-- **Playwright** - End-to-End Testing
-
----
-
-## Welcome to your Lovable project
-
-### How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having [Bun](https://bun.sh) installed
-
-Follow these steps:
+## Getting started
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <repo-url>
+cd Studio-Boss
 bun install
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-bun run dev # (run in background)
+bun run dev
 ```
 
-**Edit a file directly in GitHub**
+The dev server binds `127.0.0.1:8081` (strict port). Open http://localhost:8081/ in a browser.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Common commands
 
-**Use GitHub Codespaces**
+| Command                           | Purpose                                                        |
+| --------------------------------- | -------------------------------------------------------------- |
+| `bun run dev`                     | Vite dev server with HMR                                       |
+| `bun run build`                   | Production web build to `dist/`                                |
+| `bun run test`                    | Unit/integration test suite (vitest)                           |
+| `bun run test:watch`              | Tests in watch mode                                            |
+| `bun run typecheck`               | TypeScript check (app + node configs)                          |
+| `bun run lint`                    | Oxlint fast lane + ESLint                                      |
+| `bun run format` / `format:check` | Prettier write/check                                           |
+| `bunx playwright test`            | E2E tests (auto-starts the dev server)                         |
+| `bun run electron:dev`            | Desktop app in dev mode (Vite + Electron together)             |
+| `bun run electron:package`        | Unsigned local desktop package into `release/`                 |
+| `bun run electron:dist`           | Desktop distributables via electron-builder                    |
+| `bun run smoke:electron`          | Packaged-app smoke test (CDP-driven, no Playwright dependency) |
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Project layout
 
-### Can I connect a custom domain to my Lovable project?
+- `src/engine/` — deterministic simulation core: types, systems, impact vocabulary, and the week coordinator. UI code consumes it only through the `src/engine/public.ts` facade.
+- `src/store/` — zustand store: slices dispatch typed impacts through the reducer; all state writes flow through `applyImpacts`.
+- `src/persistence/` — versioned save envelope, schema gate, and the Electron/OPFS backends.
+- `src/components/`, `src/pages/` — UI. Design rules live in `docs/UI_UX_Design_Bible.md` and are enforced.
+- `electron/` — main-process entry, preload bridge, and the `app://` protocol handler.
+- `docs/` — design bibles, audit ledgers, deployment/persistence guides.
 
-Yes, you can!
+## Testing philosophy
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+The simulation is deterministic: the same seed and inputs produce bit-identical outcomes, and the test suite pins that property. Impact-volume, state-growth, and persistence-parity invariants are enforced by dedicated stress/contract tests. If you change gameplay tuning, expect RNG-stream divergence — several tests document how to recalibrate ceilings honestly rather than blanket-bumping them.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## Desktop (Electron)
+
+`bun run electron:dev` starts Vite and Electron together with a live-reloading shell. Packaged builds load the app over a fixed `app://studio-boss/` protocol with strict host validation, path-traversal rejection, and SPA fallback only for extensionless client routes. Saves are transport-validated in the main process and schema-validated in the renderer before use. Signing/notarization for distribution is out of scope for local builds.
