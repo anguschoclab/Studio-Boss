@@ -8,9 +8,8 @@ here or in `docs/BUG-AUDIT.md`. Git history preserves all predecessor documents.
 
 - **Backup branch (pre-consolidation):** `backup/pre-consolidation-8f32f735`
   tip `8f32f7354e88f212c4eebf17fe049bf53a2da9a4`
-- **Consolidation head at verdict time:** `e25b7b82954bd710602f0dec86c1e8fc59cefba3`
-  plus the uncommitted Phase 12 final batch (see below — commit SHA recorded in
-  the final checkpoint addendum)
+- **Consolidation head:** `dee09dcb7c2fed040e931c8cc074be1262d6d859`
+  (Phase 12 part 4 — the final batch described in §3, containing this document)
 - **Remote state:** no push, no force-push, no branch deletion, no settings
   mutation has been performed. Local `main` is intentionally ahead of origin.
 
