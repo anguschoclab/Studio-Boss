@@ -25,6 +25,8 @@ import { calculateLiveCounterBid } from "@/engine/systems/ai/biddingEngine";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { TalentAgentInteractionEngine } from "@/engine/systems/talent/talentAgentInteractions";
 import { getPlayerId } from "@/engine/utils/ownership";
+import { validateTVRecommendationAcceptance } from "@/engine/systems/talent/tvRecommendationAcceptance";
+import { TV_FORMATS, TV_FAMILY_TO_PROJECT_GENRE } from "@/engine/data/tvFormats";
 
 export interface TalentSlice {
   signContract: (talentId: string, projectId: string) => void;
@@ -41,6 +43,12 @@ export interface TalentSlice {
     starMeter: number;
   } | null;
   calculateStarMeter: (talentId: string) => number;
+  /** Accept a TV recommendation — creates a SERIES development project around
+   * the talent through the canonical project/casting economics (Phase 10).
+   * Returns the validation outcome so the UI can surface honest failures. */
+  acceptTVRecommendation: (
+    recommendationId: string
+  ) => import("@/engine/systems/talent/tvRecommendationAcceptance").TVAcceptanceValidation;
 }
 
 export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (set, get) => ({
@@ -430,6 +438,105 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       highestSalaryMovie: talent.highestSalaryMovie,
       highestSalaryTv: talent.highestSalaryTv,
       starMeter: talent.starMeter || 50 };
+  },
+
+  acceptTVRecommendation: (recommendationId) => {
+    const s = get();
+    if (!s.gameState) return { ok: false, blocker: "not-found" as const, reason: "No active game" };
+
+    // single validation source — the UI's disabled state reads the same function
+    const validation = validateTVRecommendationAcceptance(s.gameState, recommendationId);
+    if (!validation.ok) return validation;
+
+    const rec = s.gameState.tvRecommendations.recommendations[recommendationId];
+    const talent = s.gameState.entities.talents[rec.talentId];
+
+    set((current) => {
+      if (!current.gameState) return current;
+      const state = current.gameState;
+      const rng = new RandomGenerator(state.rngState);
+
+      // SERIES project draft through the canonical project/casting economics —
+      // same constructor the manual project flow uses, with the concrete
+      // tvFormat/episodes/releaseModel the recommendation carries.
+      const formatData = TV_FORMATS[rec.format];
+      const title =
+        rec.suggestedShowTitles[0] ?? `Untitled ${talent.name} Series`;
+      const params: CreateProjectParams = {
+        title,
+        format: "tv",
+        genre: TV_FAMILY_TO_PROJECT_GENRE[rec.family] ?? "Drama",
+        budgetTier: "low",
+        targetAudience: "General Audience",
+        flavor: `${talent.name} stars in this ${formatData?.name ?? rec.format} series.`,
+        attachedTalentIds: [rec.talentId],
+        tvFormat: rec.format,
+        episodes: formatData?.defaultEpisodes ?? 8,
+        releaseModel: rec.releaseModel,
+      };
+
+      const { project, newContracts, talentFees } = buildProjectAndContracts(
+        state,
+        params,
+        rng,
+        { [rec.talentId]: validation.role! }
+      );
+
+      // All five effects as explicit typed impacts in one atomic batch (item 5):
+      // project creation, contract addition, fee deduction, recommendation
+      // acceptance, news — with the RNG stream consumed exactly once.
+      const newsPayload = {
+        headline: `${talent.name} to headline new series "${title}"`,
+        description: `${talent.name} signs on as ${validation.role} for the upcoming ${formatData?.name ?? rec.format} series in development.`,
+        type: "STUDIO_EVENT" as const,
+        talentId: rec.talentId,
+        projectId: project.id,
+      };
+      const impacts: StateImpact[] = [
+        I.fundsDeducted(talentFees),
+        I.projectCreated(project),
+        ...newContracts.map((contract) => I.contractAdded(contract)),
+        I.tvRecommendationAccepted(
+          recommendationId,
+          rec.talentId,
+          `${talent.name} attached to new series ${title}`
+        ),
+        I.newsAdded(newsPayload),
+      ];
+      const next = applyImpacts(state, impacts);
+      return {
+        gameState: {
+          ...next,
+          rngState: rng.getState(),
+        },
+      };
+    });
+
+    // Player-initiated actions append news outside the weekly coordinator
+    // harvest for immediate visibility — the established marketingSlice /
+    // rivalSlice pattern. Side effects run outside the set() updater because
+    // updaters can re-run.
+    const acceptedState = get().gameState;
+    if (acceptedState) {
+      const series = Object.values(acceptedState.entities.projects ?? {}).find(
+        (proj) => proj.title === rec.suggestedShowTitles[0]
+      );
+      get().appendNewsEvents([
+        {
+          id: `tv-accept-${recommendationId}-${acceptedState.week}`,
+          week: acceptedState.week,
+          headline: `${talent.name} to headline new series "${rec.suggestedShowTitles[0]}"`,
+          description: `${talent.name} signs on as ${validation.role} for the upcoming series in development.`,
+          type: "STUDIO_EVENT",
+          talentId: rec.talentId,
+          projectId: series?.id,
+        },
+      ]);
+    }
+
+    // the pre-acceptance validation IS the success receipt — it carries the
+    // honest cost and role the acceptance committed to
+    return validation;
   },
 
   calculateStarMeter: (talentId) => {
