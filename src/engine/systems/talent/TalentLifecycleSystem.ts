@@ -10,6 +10,7 @@ import { TalentDriftEngine, DEFAULT_DRIFT_CONFIG } from "./driftEngine";
 export const TalentLifecycleSystem = {
   tick(state: GameState, rng: RandomGenerator): StateImpact[] {
     const impacts: StateImpact[] = [];
+    const talentUpdates: { talentId: string; update: Partial<import("@/engine/types").Talent> }[] = [];
     const isYearEnd = state.week % 52 === 0;
 
     // Process archetype/personality drift
@@ -32,10 +33,7 @@ export const TalentLifecycleSystem = {
           state.entities.talents[talentId],
           driftResult
         );
-        impacts.push({
-          type: "TALENT_UPDATED",
-          payload: { talentId, update: updatedTalent },
-        });
+        talentUpdates.push({ talentId, update: updatedTalent });
 
         // Add news event for age-based archetype transitions
         if (driftResult.archetypeChanged && updatedTalent.role === "actor") {
@@ -92,13 +90,10 @@ export const TalentLifecycleSystem = {
         talent.medicalLeaveEndsWeek !== undefined &&
         state.week >= talent.medicalLeaveEndsWeek
       ) {
-        impacts.push({
-          type: "TALENT_UPDATED",
-          payload: {
+        talentUpdates.push({
             talentId: talent.id,
             update: { onMedicalLeave: false, medicalLeaveEndsWeek: undefined },
-          },
-        });
+          });
         continue; // skip rest of processing while recovering
       }
       if (talent.onMedicalLeave) continue; // still on leave
@@ -110,10 +105,7 @@ export const TalentLifecycleSystem = {
       if (activeCommitments.length > 0) {
         const fatigueGain = activeCommitments.some((c) => c.format === "animation") ? 10 : 20;
         const newFatigue = Math.min(100, (talent.fatigue ?? 0) + fatigueGain * 0.1); // incremental weekly gain
-        impacts.push({
-          type: "TALENT_UPDATED",
-          payload: { talentId: talent.id, update: { fatigue: newFatigue } },
-        });
+        talentUpdates.push({ talentId: talent.id, update: { fatigue: newFatigue } });
 
         // 0c. Burnout check
         if (newFatigue > 90 && rng.next() < 0.25) {
@@ -138,13 +130,10 @@ export const TalentLifecycleSystem = {
         // Natural fatigue recovery when not committed
         const recovery = Math.min(talent.fatigue ?? 0, 5);
         if (recovery > 0) {
-          impacts.push({
-            type: "TALENT_UPDATED",
-            payload: {
+          talentUpdates.push({
               talentId: talent.id,
               update: { fatigue: Math.max(0, (talent.fatigue ?? 0) - recovery) },
-            },
-          });
+            });
         }
       }
 
@@ -161,16 +150,13 @@ export const TalentLifecycleSystem = {
         const raw = (talent.prestige || 50) + decay;
         const nextPrestige = Math.max(legacy, Math.max(0, raw));
 
-        impacts.push({
-          type: "TALENT_UPDATED",
-          payload: {
+        talentUpdates.push({
             talentId: talent.id,
             update: {
               demographics: { ...talent.demographics, age: (talent.demographics.age || 40) + 1 },
               prestige: nextPrestige,
             },
-          },
-        });
+          });
       }
 
       // 2. Retirement Evaluation
@@ -236,6 +222,15 @@ export const TalentLifecycleSystem = {
       impacts.push({
         type: "TALENT_ADDED",
         payload: { talents: newTalents },
+      });
+    }
+
+    // One batched impact for the whole pass — replaces the per-entity fan-out
+    // that cloned the ~2,500-entry talents map once per update.
+    if (talentUpdates.length > 0) {
+      impacts.push({
+        type: "TALENTS_BATCH_UPDATED",
+        payload: { updates: talentUpdates },
       });
     }
 

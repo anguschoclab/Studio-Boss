@@ -32,11 +32,8 @@ const STREAMER_DECLINE_EVENTS = [
  * Simulate weekly buyer/platform dynamics — financial health and M&A activity.
  * Subscriber fluctuations are handled by platformEngine.ts.
  */
-export function advanceBuyers(state: GameState): StateImpact {
-  const impact: StateImpact = {
-    buyerUpdates: [],
-    newsEvents: [],
-  };
+export function advanceBuyers(state: GameState): StateImpact[] {
+  const impacts: StateImpact[] = [];
 
   const currWeek = state.week;
   const buyers = state.market.buyers;
@@ -61,7 +58,7 @@ export function advanceBuyers(state: GameState): StateImpact {
       update.strength = Math.max(10, Math.min(100, currentStrength + performance));
 
       if (rand() < 0.02) {
-        impact.newsEvents!.push({
+        impacts.push({ type: "NEWS_ADDED", payload: {
           id: generateId("HL"),
           week: currWeek,
           category: "market",
@@ -71,7 +68,7 @@ export function advanceBuyers(state: GameState): StateImpact {
           description: "",
           type: "STUDIO_EVENT",
           buyerId: buyer.id,
-        });
+        } });
       }
     } else {
       const cashDelta = randRange(-2_000_000, 5_000_000);
@@ -86,7 +83,7 @@ export function advanceBuyers(state: GameState): StateImpact {
     if (finalCash < 10_000_000 && finalStrength < 35) {
       if (!buyer.isAcquirable) {
         update.isAcquirable = true;
-        impact.newsEvents!.push({
+        impacts.push({ type: "NEWS_ADDED", payload: {
           id: generateId("HL"),
           week: currWeek,
           category: "market",
@@ -94,13 +91,13 @@ export function advanceBuyers(state: GameState): StateImpact {
           description: "",
           type: "STUDIO_EVENT",
           buyerId: buyer.id,
-        });
+        } });
       }
     } else {
       update.isAcquirable = false;
     }
 
-    impact.buyerUpdates!.push({ buyerId: buyer.id, update });
+    impacts.push({ type: "BUYER_UPDATED", payload: { buyerId: buyer.id, update } });
   }
 
   // M&A Execution
@@ -120,24 +117,24 @@ export function advanceBuyers(state: GameState): StateImpact {
           value: target.cash, // Using cash as proxy for valuation
         });
 
-        impact.buyerUpdates!.push({
+        impacts.push({ type: "BUYER_UPDATED", payload: {
           buyerId: target.id,
           update: {
             acquiredBy: acquirer.id,
             parentCompany: acquirer.name,
             maHistory,
           },
-        });
+        } });
 
-        impact.buyerUpdates!.push({
+        impacts.push({ type: "BUYER_UPDATED", payload: {
           buyerId: acquirer.id,
           update: {
             ownedPlatforms: [...(acquirer.ownedPlatforms || []), target.id],
             strength: Math.min(100, (acquirer.strength ?? 60) + 12),
           },
-        });
+        } });
 
-        impact.newsEvents!.push({
+        impacts.push({ type: "NEWS_ADDED", payload: {
           id: generateId("HL"),
           week: currWeek,
           category: "market",
@@ -145,10 +142,10 @@ export function advanceBuyers(state: GameState): StateImpact {
           description: "",
           type: "STUDIO_EVENT",
           buyerId: acquirer.id,
-        });
+        } });
       }
     }
   }
 
-  return impact;
+  return impacts;
 }

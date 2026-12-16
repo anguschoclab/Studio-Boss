@@ -1,11 +1,4 @@
 import { GameState, StateImpact, ImpactType } from "@/engine/types";
-import {
-  addContractsToIndex,
-  addContractsToTalentIndex,
-  removeContractsByTalentFromIndex,
-  removeContractsByProjectFromTalentIndex,
-} from "@/engine/utils";
-
 // Import all handler modules
 import * as financeHandlers from "./financeHandlers";
 import * as projectHandlers from "./projectHandlers";
@@ -43,6 +36,7 @@ const handlerRegistry: {
 
   // Project handlers
   PROJECT_UPDATED: projectHandlers.handleProjectUpdated,
+  PROJECTS_BATCH_UPDATED: projectHandlers.handleProjectsBatchUpdated,
   PROJECT_REMOVED: projectHandlers.handleProjectRemoved,
 
   PROJECT_CREATED: projectHandlers.handleProjectCreated,
@@ -50,6 +44,7 @@ const handlerRegistry: {
 
   // Talent handlers
   TALENT_UPDATED: talentHandlers.handleTalentUpdated,
+  TALENTS_BATCH_UPDATED: talentHandlers.handleTalentsBatchUpdated,
   TALENT_ADDED: talentHandlers.handleTalentAdded,
   TALENT_REMOVED: talentHandlers.handleTalentRemoved,
   CASTING_CONSTRAINT_CHECKED: talentHandlers.handleCastingConstraintChecked,
@@ -100,6 +95,7 @@ const handlerRegistry: {
   // Studio handlers
   PRESTIGE_CHANGED: studioHandlers.handlePrestigeChanged,
   NEWS_ADDED: studioHandlers.handleNewsAdded,
+  NARRATIVE_EVENT: studioHandlers.handleNarrativeEvent,
   STUDIO_UPDATED: studioHandlers.handleStudioUpdated,
   ACHIEVEMENT_UNLOCKED: studioHandlers.handleAchievementUnlocked,
 
@@ -134,6 +130,7 @@ const handlerRegistry: {
   // Contract handlers
 
   CONTRACT_ADDED: contractHandlers.handleContractAdded,
+  CONTRACT_REMOVED: contractHandlers.handleContractRemoved,
 };
 
 /**
@@ -160,222 +157,6 @@ export function applySingleImpact(state: GameState, impact: StateImpact): GameSt
     };
   }
 
-  // Handle "bag" impacts (impacts with undefined type but other impact fields)
-  if (!impact.type) {
-    let newState = state;
-    if (impact.cashChange !== undefined) {
-      newState = applySingleImpact(newState, {
-        type: "FUNDS_CHANGED",
-        payload: { amount: impact.cashChange },
-      });
-    }
-    if (impact.prestigeChange !== undefined) {
-      newState = applySingleImpact(newState, {
-        type: "PRESTIGE_CHANGED",
-        payload: { amount: impact.prestigeChange },
-      });
-    }
-    if (impact.projectUpdates) {
-      impact.projectUpdates.forEach((u) => {
-        newState = applySingleImpact(newState, { type: "PROJECT_UPDATED", payload: u });
-      });
-    }
-    if (impact.rivalUpdates) {
-      impact.rivalUpdates.forEach((u) => {
-        newState = applySingleImpact(newState, { type: "RIVAL_UPDATED", payload: u });
-      });
-    }
-    if (impact.newsEvents) {
-      impact.newsEvents.forEach((e) => {
-        newState = applySingleImpact(newState, {
-          type: "NEWS_ADDED",
-          payload: {
-            id: e.id,
-            headline: e.headline,
-            description: e.description,
-            type: e.type,
-            category: e.category,
-            impact: e.impact,
-            publication: e.publication,
-            talentId: e.talentId,
-            projectId: e.projectId,
-            rivalId: e.rivalId,
-            buyerId: e.buyerId,
-            week: e.week,
-          },
-        });
-      });
-    }
-    if (impact.cultClassicProjectIds) {
-      impact.cultClassicProjectIds.forEach((id) => {
-        const projects = { ...newState.entities.projects };
-        const project = projects[id];
-        if (project) {
-          projects[id] = { ...project, isCultClassic: true };
-        }
-        newState = { ...newState, entities: { ...newState.entities, projects } };
-      });
-    }
-    if (impact.razzieWinnerTalents) {
-      impact.razzieWinnerTalents.forEach((id) => {
-        const talents = { ...newState.entities.talents };
-        const talent = talents[id];
-        if (talent) {
-          talents[id] = { ...talent, razzieWinner: true };
-        }
-        newState = { ...newState, entities: { ...newState.entities, talents } };
-      });
-    }
-    if (impact.newContracts && impact.newContracts.length > 0) {
-      const contracts = { ...newState.entities.contracts };
-      impact.newContracts.forEach((c) => {
-        contracts[c.id] = c;
-      });
-      const contractsByProjectId = addContractsToIndex(
-        newState.entities.contractsByProjectId,
-        impact.newContracts
-      );
-      const contractsByTalentId = addContractsToTalentIndex(
-        newState.entities.contractsByTalentId,
-        impact.newContracts
-      );
-      newState = {
-        ...newState,
-        entities: {
-          ...newState.entities,
-          contracts,
-          contractsByProjectId,
-          contractsByTalentId,
-        },
-      };
-    }
-    if (impact.newProjects && impact.newProjects.length > 0) {
-      const projects = { ...newState.entities.projects };
-      impact.newProjects.forEach((p) => {
-        projects[p.id] = p;
-      });
-      newState = {
-        ...newState,
-        entities: {
-          ...newState.entities,
-          projects,
-        },
-      };
-    }
-    if (impact.newTalents && impact.newTalents.length > 0) {
-      const talents = { ...newState.entities.talents };
-      impact.newTalents.forEach((t) => {
-        talents[t.id] = t;
-      });
-      newState = {
-        ...newState,
-        entities: {
-          ...newState.entities,
-          talents,
-        },
-      };
-    }
-    if (impact.removeContracts && impact.removeContracts.length > 0) {
-      const contracts = { ...newState.entities.contracts };
-      let contractsByProjectId = newState.entities.contractsByProjectId;
-      let contractsByTalentId = newState.entities.contractsByTalentId;
-      for (const entry of impact.removeContracts) {
-        const [pid, tid] = entry.split(":");
-        if (pid && tid) {
-          const result = removeContractsByTalentFromIndex(
-            contractsByProjectId,
-            contracts,
-            pid,
-            tid
-          );
-          contractsByProjectId = result.index;
-          const talentResult = removeContractsByProjectFromTalentIndex(
-            contractsByTalentId,
-            contracts,
-            pid,
-            tid
-          );
-          contractsByTalentId = talentResult.index;
-          for (const cId of result.removedIds) {
-            delete contracts[cId];
-          }
-        }
-      }
-      newState = {
-        ...newState,
-        entities: {
-          ...newState.entities,
-          contracts,
-          contractsByProjectId,
-          contractsByTalentId,
-        },
-      };
-    }
-    if (impact.scandalUpdates && impact.scandalUpdates.length > 0) {
-      newState = applySingleImpact(newState, {
-        type: "SCANDAL_UPDATED",
-        payload: {
-          scandalUpdates: impact.scandalUpdates,
-        },
-      });
-    }
-    if (impact.talentUpdates) {
-      impact.talentUpdates.forEach((u) => {
-        newState = applySingleImpact(newState, { type: "TALENT_UPDATED", payload: u });
-      });
-    }
-    if (impact.buyerUpdates) {
-      impact.buyerUpdates.forEach((u) => {
-        newState = applySingleImpact(newState, { type: "BUYER_UPDATED", payload: u });
-      });
-    }
-    if (impact.newRumors) {
-      newState = applySingleImpact(newState, {
-        type: "INDUSTRY_RUMORS_UPDATED",
-        payload: { rumors: impact.newRumors },
-      });
-    }
-    if (impact.newFestivalSubmissions) {
-      newState = {
-        ...newState,
-        industry: {
-          ...newState.industry,
-          festivalSubmissions: impact.newFestivalSubmissions,
-        },
-      };
-    }
-    if (impact.newScandals && impact.newScandals.length > 0) {
-      newState = {
-        ...newState,
-        industry: {
-          ...newState.industry,
-          scandals: [...(newState.industry.scandals || []), ...impact.newScandals],
-        },
-      };
-    }
-    if (impact.newOpportunities) {
-      newState = {
-        ...newState,
-        market: {
-          ...newState.market,
-          opportunities: impact.newOpportunities,
-        },
-      };
-    }
-    if (impact.newTrends) {
-      newState = applySingleImpact(newState, {
-        type: "TRENDS_UPDATED",
-        payload: { trends: impact.newTrends },
-      });
-    }
-    if (impact.newMarketEvents) {
-      newState = applySingleImpact(newState, {
-        type: "MARKET_EVENT_UPDATED",
-        payload: { events: impact.newMarketEvents },
-      });
-    }
-    return newState;
-  }
 
   // Look up handler and apply. TypeScript cannot correlate a dynamic union
   // key with the mapped handler signature (each slot wants its own impact

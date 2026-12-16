@@ -88,7 +88,7 @@ describe("tickBiographyGenerator", () => {
     });
     const impacts = tickBiographyGenerator(state, rng());
     expect(impacts.length).toBe(1);
-    expect(impacts[0].type).toBe("TALENT_UPDATED");
+    expect(impacts[0].type).toBe("TALENTS_BATCH_UPDATED");
   });
 
   it("does not update bio when bio is custom and no triggers", () => {
@@ -129,7 +129,7 @@ describe("tickBiographyGenerator", () => {
     });
     const impacts = tickBiographyGenerator(state, rng());
     expect(impacts.length).toBe(1);
-    expect(impacts[0].type).toBe("TALENT_UPDATED");
+    expect(impacts[0].type).toBe("TALENTS_BATCH_UPDATED");
   });
 
   it("updates bio for talent with recent relationship", () => {
@@ -167,7 +167,9 @@ describe("tickBiographyGenerator", () => {
       },
     });
     const impacts = tickBiographyGenerator(state, rng());
-    const updatedIds = impacts.map((i) => (i as any).payload?.talentId);
+    const updatedIds = impacts.flatMap((i) =>
+      ((i as any).payload?.updates ?? []).map((u: any) => u.talentId)
+    );
     expect(updatedIds).toContain("t1");
     expect(updatedIds).toContain("t2");
   });
@@ -247,7 +249,7 @@ describe("tickBiographyGenerator", () => {
     });
     const impacts = tickBiographyGenerator(state, rng());
     expect(impacts.length).toBe(1);
-    expect((impacts[0] as any).payload?.talentId).toBe("t1");
+    expect((impacts[0] as any).payload?.updates[0].talentId).toBe("t1");
   });
 
   it("does not update bio for old clique", () => {
@@ -323,7 +325,7 @@ describe("tickBiographyGenerator", () => {
     });
     const impacts = tickBiographyGenerator(state, rng());
     expect(impacts.length).toBe(1);
-    expect((impacts[0] as any).payload?.talentId).toBe("t1");
+    expect((impacts[0] as any).payload?.updates[0].talentId).toBe("t1");
   });
 
   it("does not update bio for resolved scandal", () => {
@@ -377,10 +379,10 @@ describe("tickBiographyGenerator", () => {
     const impacts = tickBiographyGenerator(state, rng());
     expect(impacts.length).toBe(1);
     const impact = impacts[0] as any;
-    expect(impact.type).toBe("TALENT_UPDATED");
-    expect(impact.payload.talentId).toBe("t1");
-    expect(typeof impact.payload.update.bio).toBe("string");
-    expect(impact.payload.update.bio.length).toBeGreaterThan(0);
+    expect(impact.type).toBe("TALENTS_BATCH_UPDATED");
+    expect(impact.payload.updates[0].talentId).toBe("t1");
+    expect(typeof impact.payload.updates[0].update.bio).toBe("string");
+    expect(impact.payload.updates[0].update.bio.length).toBeGreaterThan(0);
   });
 
   it("handles missing relationships gracefully", () => {
@@ -487,10 +489,14 @@ describe("tickBiographyGenerator", () => {
       },
     });
     const impacts = tickBiographyGenerator(state, rng());
-    const updatedIds = impacts.map((i) => (i as any).payload?.talentId);
+    // Both updates ride a single batched impact — the amplification fix.
+    expect(impacts.length).toBe(1);
+    expect(impacts[0].type).toBe("TALENTS_BATCH_UPDATED");
+    const updatedIds = ((impacts[0] as any).payload?.updates ?? []).map(
+      (u: any) => u.talentId
+    );
     expect(updatedIds).toContain("t1");
     expect(updatedIds).toContain("t2");
     expect(updatedIds).not.toContain("t3");
-    expect(impacts.length).toBe(2);
   });
 });

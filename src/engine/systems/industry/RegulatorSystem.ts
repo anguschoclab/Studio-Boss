@@ -101,12 +101,10 @@ export class RegulatorSystem {
         description: "",
         type: "STUDIO_EVENT",
       };
-      impacts.push({
-        type: "HEADLINE_POSTED",
-        payload: { headline },
-        // Collected by WeekCoordinator.buildSummary into WeekSummary.newsEvents
-        newsEvents: [headline],
-      });
+      impacts.push(
+        { type: "HEADLINE_POSTED", payload: { headline } },
+        { type: "NEWS_ADDED", payload: headline }
+      );
     }
 
     return impacts;

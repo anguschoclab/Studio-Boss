@@ -164,10 +164,13 @@ export type ImpactType =
   | "FUNDS_DEDUCTED"
   | "PROJECT_CREATED"
   | "PROJECT_UPDATED"
+  | "PROJECTS_BATCH_UPDATED"
   | "PROJECT_REMOVED"
   | "PILOT_GRADUATED"
   | "NEWS_ADDED"
+  | "NARRATIVE_EVENT"
   | "TALENT_UPDATED"
+  | "TALENTS_BATCH_UPDATED"
   | "TALENT_ADDED"
   | "TALENT_REMOVED"
   | "CASTING_CONSTRAINT_CHECKED"
@@ -227,6 +230,7 @@ export type ImpactType =
   | "CASTING_PREMIUM_DEMAND"
   | "CASTING_ALTERNATIVE_SUGGESTED"
   | "CONTRACT_ADDED"
+  | "CONTRACT_REMOVED"
   | "HEADLINE_POSTED"
   | "INDUSTRY_RUMORS_UPDATED"
   | "IP_UPDATED";
@@ -260,28 +264,6 @@ export interface ScandalUpdate {
 
 export interface BaseImpact {
   payload?: unknown;
-  cashChange?: number;
-  prestigeChange?: number;
-  projectUpdates?: ProjectUpdate[];
-  talentUpdates?: TalentUpdate[];
-  rivalUpdates?: RivalUpdate[];
-  buyerUpdates?: BuyerUpdate[];
-  newsEvents?: import("./engine.types").NewsEvent[];
-  newOpportunities?: import("./project.types").Opportunity[];
-  newTrends?: import("./project.types").GenreTrend[];
-  newMarketEvents?: import("./engine.types").MarketEvent[];
-  newRumors?: import("./engine.types").Rumor[];
-  newScandals?: import("./talent.types").Scandal[];
-  scandalUpdates?: ScandalUpdate[];
-  removeContracts?: string[];
-  newContracts?: import("./talent.types").Contract[];
-  newProjects?: import("./project.types").Project[];
-  newTalents?: import("./talent.types").Talent[];
-  uiNotifications?: string[];
-  newAwards?: import("./project.types").Award[];
-  cultClassicProjectIds?: string[];
-  razzieWinnerTalents?: string[];
-  newFestivalSubmissions?: import("./project.types").FestivalSubmission[];
 }
 
 export interface CampaignData {
@@ -505,6 +487,34 @@ export interface FestivalSubmissionsUpdatedImpact extends BaseImpact {
 }
 
 // Generic impact interfaces for typed impacts whose payloads are handled by their respective handler modules
+export interface NarrativeEventImpact extends BaseImpact {
+  type: "NARRATIVE_EVENT";
+  /** Summary-only channel: collected by WeekCoordinator.buildSummary into
+   * WeekSummary.narrativeEvents. Reducer application is a deliberate no-op —
+   * the same contract NEWS_ADDED already follows. */
+  payload: import("./engine.types").NarrativeEvent;
+}
+export interface ContractRemovedImpact extends BaseImpact {
+  type: "CONTRACT_REMOVED";
+  payload: {
+    /** Removal keyed by the project/talent pair — deletes the contract entity
+     * and keeps both contract indexes synchronized. */
+    projectId: string;
+    talentId: string;
+  };
+}
+export interface TalentsBatchUpdatedImpact extends BaseImpact {
+  type: "TALENTS_BATCH_UPDATED";
+  payload: {
+    /** Many entity updates applied with ONE talents-map clone — the typed
+     * replacement for per-entity fan-out amplification. */
+    updates: TalentUpdate[];
+  };
+}
+export interface ProjectsBatchUpdatedImpact extends BaseImpact {
+  type: "PROJECTS_BATCH_UPDATED";
+  payload: { updates: ProjectUpdate[] };
+}
 export interface TalentAddedImpact extends BaseImpact {
   type: "TALENT_ADDED";
   payload: { talents: import("./talent.types").Talent[] };
@@ -694,6 +704,10 @@ export type StateImpact =
   | PilotGraduatedImpact
   | VaultUpdatedImpact
   | OpportunitiesUpdatedImpact
+  | NarrativeEventImpact
+  | ContractRemovedImpact
+  | TalentsBatchUpdatedImpact
+  | ProjectsBatchUpdatedImpact
   | SimMemoryUpdatedImpact
   | EventLogAppendedImpact
   | AwardsRecordedImpact
@@ -738,5 +752,4 @@ export type StateImpact =
   | ContractAddedImpact
   | HeadlinePostedImpact
   | IndustryRumorsUpdatedImpact
-  | IpUpdatedImpact
-  | (BaseImpact & { type?: undefined }); // The "Bag" impact
+  | IpUpdatedImpact;

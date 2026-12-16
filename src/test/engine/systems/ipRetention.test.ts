@@ -84,6 +84,20 @@ describe("advanceIPRights", () => {
     budget: 1_000_000,
   } as unknown as Project;
 
+  // advanceIPRights now returns typed impact arrays: one PROJECTS_BATCH_UPDATED
+  // plus NARRATIVE_EVENT impacts for reversions.
+  function batchUpdatesOf(impacts: import("@/engine/types/state.types").StateImpact[]) {
+    const hit = impacts.find((i) => i.type === "PROJECTS_BATCH_UPDATED");
+    return hit
+      ? (hit.payload as { updates: { projectId: string; update: Partial<Project> }[] }).updates
+      : [];
+  }
+  function narrativesOf(impacts: import("@/engine/types/state.types").StateImpact[]) {
+    return impacts
+      .filter((i) => i.type === "NARRATIVE_EVENT")
+      .map((i) => i.payload as { title: string });
+  }
+
   it("accepts a Record<string, Project> and reverts expired rights", () => {
     const projects: Record<string, Project> = {
       p1: {
@@ -92,10 +106,11 @@ describe("advanceIPRights", () => {
         ipRights: { reversionWeek: 5, rightsOwner: "studio" },
       } as unknown as Project,
     };
-    const impact = advanceIPRights(projects, 5);
-    expect(impact.uiNotifications![0]).toContain("lost the exclusive IP rights");
-    expect(impact.projectUpdates![0].projectId).toBe("p1");
-    expect(impact.projectUpdates![0].update.ipRights!.rightsOwner).toBe("external");
+    const impacts = advanceIPRights(projects, 5);
+    expect(narrativesOf(impacts)[0].title).toContain("lost the exclusive IP rights");
+    const updates = batchUpdatesOf(impacts);
+    expect(updates[0].projectId).toBe("p1");
+    expect(updates[0].update.ipRights!.rightsOwner).toBe("external");
   });
 
   it("refreshes catalogValue for studio-owned rights not yet reverted", () => {
@@ -106,17 +121,17 @@ describe("advanceIPRights", () => {
         ipRights: { reversionWeek: 100, rightsOwner: "studio", catalogValue: 0 },
       } as unknown as Project,
     };
-    const impact = advanceIPRights(projects, 5);
-    expect(impact.projectUpdates![0].update.ipRights!.catalogValue).toBe(1_600_000);
+    const impacts = advanceIPRights(projects, 5);
+    expect(batchUpdatesOf(impacts)[0].update.ipRights!.catalogValue).toBe(1_600_000);
   });
 
   it("ignores projects without ipRights", () => {
     const projects: Record<string, Project> = {
       p1: { ...base, id: "p1" } as unknown as Project,
     };
-    const impact = advanceIPRights(projects, 5);
-    expect(impact.projectUpdates).toEqual([]);
-    expect(impact.uiNotifications).toEqual([]);
+    const impacts = advanceIPRights(projects, 5);
+    expect(batchUpdatesOf(impacts)).toEqual([]);
+    expect(narrativesOf(impacts)).toEqual([]);
   });
 });
 

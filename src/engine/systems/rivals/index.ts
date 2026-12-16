@@ -182,10 +182,19 @@ export function advanceRivals(state: GameState): StateImpact[] {
     }
   }
 
-  // uiNotifications are collected by WeekCoordinator.buildSummary into
-  // WeekSummary.narrativeEvents — emit as a bag impact so they still land there.
-  if (uiNotifications.length > 0) {
-    impacts.push({ uiNotifications });
+  // Narrative events land in WeekSummary.narrativeEvents via the typed
+  // channel — same title/description/severity the legacy stringly bridge
+  // produced (non-CRISIS strings were typed general/low).
+  for (const notification of uiNotifications) {
+    impacts.push({
+      type: "NARRATIVE_EVENT",
+      payload: {
+        type: "general",
+        title: notification,
+        description: notification,
+        severity: "low",
+      },
+    });
   }
 
   return impacts;

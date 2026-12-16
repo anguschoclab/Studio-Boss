@@ -39,7 +39,7 @@ export class InterestRateSimulator {
   /**
    * Weekly Tick: Fluctuates the base rate and derives other rates.
    */
-  static advance(state: GameState): StateImpact {
+  static advance(state: GameState): StateImpact[] {
     const market = state.finance.marketState || this.initialize();
     const currentRate = market.baseRate;
 
@@ -56,17 +56,20 @@ export class InterestRateSimulator {
       rateHistory: [...market.rateHistory, { week: state.week, rate: newRate }].slice(-52), // Keep 1 year of history
     };
 
-    const impact: StateImpact = {
-      type: "MARKET_EVENT_UPDATED",
-      payload: { marketState: updatedMarket },
-    };
+    const impacts: StateImpact[] = [
+      {
+        type: "MARKET_EVENT_UPDATED",
+        payload: { marketState: updatedMarket },
+      },
+    ];
 
     // NewsEvent generation for significant shifts
     if (rand() < 0.05) {
       // 5% chance of a "Market Analysis" headline
       const trend = newRate > currentRate ? "rising" : "falling";
-      impact.newsEvents = [
-        {
+      impacts.push({
+        type: "NEWS_ADDED",
+        payload: {
           id: generateId("HL"),
           week: state.week,
           category: "market",
@@ -74,9 +77,9 @@ export class InterestRateSimulator {
           description: "",
           type: "STUDIO_EVENT",
         },
-      ];
+      });
     }
 
-    return impact;
+    return impacts;
   }
 }

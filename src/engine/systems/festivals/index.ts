@@ -52,7 +52,7 @@ export function submitToFestival(
   state: GameState,
   projectId: string,
   festivalBody: AwardBody
-): StateImpact | null {
+): StateImpact[] | null {
   const fest = FESTIVAL_BY_BODY.get(festivalBody);
   const project = state.entities.projects[projectId];
 
@@ -69,11 +69,15 @@ export function submitToFestival(
     week: state.week,
   };
 
-  return {
-    cashChange: -fest.cost,
-    newFestivalSubmissions: [...(state.industry.festivalSubmissions || []), submission],
-    newsEvents: [
-      {
+  return [
+    { type: "FUNDS_CHANGED", payload: { amount: -fest.cost } },
+    {
+      type: "FESTIVAL_SUBMISSIONS_UPDATED",
+      payload: { submissions: [...(state.industry.festivalSubmissions || []), submission] },
+    },
+    {
+      type: "NEWS_ADDED",
+      payload: {
         id: generateId("HL"),
         week: state.week,
         category: "awards" as const,
@@ -81,20 +85,16 @@ export function submitToFestival(
         description: "",
         type: "STUDIO_EVENT",
       },
-    ],
-  };
+    },
+  ];
 }
 
-export function resolveFestivals(state: GameState): StateImpact {
+export function resolveFestivals(state: GameState): StateImpact[] {
   if (!state.industry.festivalSubmissions || state.industry.festivalSubmissions.length === 0)
-    return {};
+    return [];
 
-  const impact: StateImpact = {
-    newFestivalSubmissions: [],
-    projectUpdates: [],
-    prestigeChange: 0,
-    newsEvents: [],
-  };
+  const impacts: StateImpact[] = [];
+  let prestigeGain = 0;
 
   const updatedSubmissions: FestivalSubmission[] = [];
 
@@ -121,19 +121,25 @@ export function resolveFestivals(state: GameState): StateImpact {
       const isAccepted = baseChance > fest.prestigeNeeded + randRange(-20, 20);
 
       if (isAccepted) {
-        impact.projectUpdates!.push({
-          projectId: sub.projectId,
-          update: { buzz: Math.min(100, project.buzz + fest.buzzReward) },
+        impacts.push({
+          type: "PROJECT_UPDATED",
+          payload: {
+            projectId: sub.projectId,
+            update: { buzz: Math.min(100, project.buzz + fest.buzzReward) },
+          },
         });
-        impact.prestigeChange! += 2;
+        prestigeGain += 2;
 
-        impact.newsEvents!.push({
-          id: generateId("HL"),
-          week: state.week,
-          category: "awards" as const,
-          headline: `Massive buzz out of ${fest.name} as "${project.title}" premieres to standing ovation!`,
-          description: "",
-          type: "STUDIO_EVENT",
+        impacts.push({
+          type: "NEWS_ADDED",
+          payload: {
+            id: generateId("HL"),
+            week: state.week,
+            category: "awards" as const,
+            headline: `Massive buzz out of ${fest.name} as "${project.title}" premieres to standing ovation!`,
+            description: "",
+            type: "STUDIO_EVENT",
+          },
         });
 
         updatedSubmissions.push({ ...sub, status: "selected" as const, buzzGain: fest.buzzReward });
@@ -145,8 +151,16 @@ export function resolveFestivals(state: GameState): StateImpact {
     }
   }
 
-  impact.newFestivalSubmissions = updatedSubmissions.filter(
-    (s) => s.status !== "rejected" || state.week - s.week < 12
-  );
-  return impact;
+  if (prestigeGain !== 0) {
+    impacts.push({ type: "PRESTIGE_CHANGED", payload: { amount: prestigeGain } });
+  }
+  impacts.push({
+    type: "FESTIVAL_SUBMISSIONS_UPDATED",
+    payload: {
+      submissions: updatedSubmissions.filter(
+        (s) => s.status !== "rejected" || state.week - s.week < 12
+      ),
+    },
+  });
+  return impacts;
 }

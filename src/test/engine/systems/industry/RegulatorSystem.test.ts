@@ -70,20 +70,19 @@ describe("RegulatorSystem.getMarketShare", () => {
 });
 
 describe("RegulatorSystem.tick — regulatory headlines", () => {
-  it("emits a HEADLINE_POSTED impact carrying newsEvents when player share > 30", () => {
+  it("emits HEADLINE_POSTED plus typed NEWS_ADDED when player share > 30", () => {
     const state = makeState({ playerPrestige: 100 });
     const rng = { next: () => 0.0, range: () => 0, uuid: () => "x" };
     const impacts = RegulatorSystem.tick(state, rng as never);
 
-    expect(impacts.length).toBe(1);
+    expect(impacts.length).toBe(2);
     expect(impacts[0].type).toBe("HEADLINE_POSTED");
-    // News must flow through the unified model: impact.newsEvents is collected
-    // by WeekCoordinator.buildSummary into WeekSummary.newsEvents. Emitting the
-    // headline only in the payload means it is silently dropped.
-    expect(Array.isArray(impacts[0].newsEvents)).toBe(true);
-    expect(impacts[0].newsEvents!.length).toBe(1);
-    expect(impacts[0].newsEvents![0].headline).toContain("REGULATORY WATCH");
-    expect(impacts[0].newsEvents![0].type).toBe("STUDIO_EVENT");
+    // News flows through the typed NEWS_ADDED impact — collected by
+    // WeekCoordinator.buildSummary into WeekSummary.newsEvents.
+    expect(impacts[1].type).toBe("NEWS_ADDED");
+    const news = impacts[1].payload as { headline: string; type: string };
+    expect(news.headline).toContain("REGULATORY WATCH");
+    expect(news.type).toBe("STUDIO_EVENT");
   });
 
   it("emits nothing when player share is low", () => {

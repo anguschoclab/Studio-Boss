@@ -41,19 +41,26 @@ export function checkRightsExpiry(project: Project, currentWeek: number): string
 export function advanceIPRights(
   projects: Record<string, Project>,
   currentWeek: number
-): StateImpact {
-  const impact: StateImpact = {
-    projectUpdates: [],
-    uiNotifications: [],
-  };
+): StateImpact[] {
+  const impacts: StateImpact[] = [];
+  const projectUpdates: { projectId: string; update: Partial<Project> }[] = [];
 
   for (const id in projects) {
     if (!Object.prototype.hasOwnProperty.call(projects, id)) continue;
     const p = projects[id];
     if (p.ipRights && p.ipRights.reversionWeek !== undefined) {
       if (currentWeek >= p.ipRights.reversionWeek) {
-        impact.uiNotifications!.push(`You lost the exclusive IP rights to ${p.title}.`);
-        impact.projectUpdates!.push({
+        impacts.push({
+          type: "NARRATIVE_EVENT",
+          payload: {
+            type: "general",
+            title: `You lost the exclusive IP rights to ${p.title}.`,
+            description: `You lost the exclusive IP rights to ${p.title}.`,
+            severity: "low",
+            projectId: p.id,
+          },
+        });
+        projectUpdates.push({
           projectId: p.id,
           update: {
             ipRights: {
@@ -67,7 +74,7 @@ export function advanceIPRights(
     }
 
     if (p.ipRights && p.ipRights.rightsOwner === "studio") {
-      impact.projectUpdates!.push({
+      projectUpdates.push({
         projectId: p.id,
         update: {
           ipRights: {
@@ -79,7 +86,13 @@ export function advanceIPRights(
     }
   }
 
-  return impact;
+  // The catalog-value refresh touches every studio-owned IP weekly — batched
+  // into one impact instead of per-project fan-out.
+  if (projectUpdates.length > 0) {
+    impacts.push({ type: "PROJECTS_BATCH_UPDATED", payload: { updates: projectUpdates } });
+  }
+
+  return impacts;
 }
 
 // ⚡ Bolt Optimization: Accept Record instead of array to avoid Object.values allocation

@@ -209,10 +209,6 @@ export function generateWeeklyFinancialReport(
       const value = amount || 0;
       if (value > 0) otherRevenue += value;
       else otherExpenses += Math.abs(value);
-    } else if (impact.cashChange) {
-      const change = impact.cashChange as number;
-      if (change > 0) otherRevenue += change;
-      else otherExpenses += Math.abs(change);
     }
   });
 

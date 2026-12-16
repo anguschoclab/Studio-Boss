@@ -58,11 +58,8 @@ for (let i = 0; i < MANDATE_TYPES.length; i++) {
   );
 }
 
-export function updateBuyers(buyers: Buyer[], currentWeek: number): StateImpact {
-  const impact: StateImpact = {
-    buyerUpdates: [],
-    newsEvents: [],
-  };
+export function updateBuyers(buyers: Buyer[], currentWeek: number): StateImpact[] {
+  const impacts: StateImpact[] = [];
 
   buyers.forEach((buyer) => {
     if (
@@ -75,31 +72,37 @@ export function updateBuyers(buyers: Buyer[], currentWeek: number): StateImpact 
       const newMandateType = pick(availableTypes);
       const duration = Math.floor(randRange(12, 36));
 
-      impact.buyerUpdates!.push({
-        buyerId: buyer.id,
-        update: {
-          currentMandate: {
-            type: newMandateType,
-            activeUntilWeek: currentWeek + duration,
+      impacts.push({
+        type: "BUYER_UPDATED",
+        payload: {
+          buyerId: buyer.id,
+          update: {
+            currentMandate: {
+              type: newMandateType,
+              activeUntilWeek: currentWeek + duration,
+            },
           },
         },
       });
 
       const headlineTemplate = MANDATE_HEADLINES[newMandateType];
       if (headlineTemplate && rand() < 0.6) {
-        impact.newsEvents!.push({
-          id: generateId("HL"),
-          week: currentWeek,
-          category: "market",
-          headline: headlineTemplate.replace("{name}", buyer.name),
-          description: "",
-          type: "STUDIO_EVENT",
+        impacts.push({
+          type: "NEWS_ADDED",
+          payload: {
+            id: generateId("HL"),
+            week: currentWeek,
+            category: "market",
+            headline: headlineTemplate.replace("{name}", buyer.name),
+            description: "",
+            type: "STUDIO_EVENT",
+          },
         });
       }
     }
   });
 
-  return impact;
+  return impacts;
 }
 
 export function calculateFitScore(

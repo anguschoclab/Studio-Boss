@@ -1,5 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { advanceRumors } from "../../../engine/systems/rumors";
+
+import type { StateImpact } from "../../../engine/types/state.types";
+import type { NewsEvent } from "../../../engine/types/engine.types";
+
+/** advanceRumors now returns a typed impact array: the rumors update plus
+ * separate NEWS_ADDED impacts. Helpers keep the assertions readable. */
+function rumorsImpactOf(impacts: StateImpact[]): StateImpact {
+  const hit = impacts.find((i) => i.type === "INDUSTRY_RUMORS_UPDATED");
+  if (!hit) throw new Error("no INDUSTRY_RUMORS_UPDATED impact emitted");
+  return hit;
+}
+function newsOf(impacts: StateImpact[]): NewsEvent[] {
+  return impacts.filter((i) => i.type === "NEWS_ADDED").map((i) => i.payload as NewsEvent);
+}
 import { Rumor } from "../../../engine/types";
 import { RandomGenerator } from "../../../engine/utils/rng";
 import { createMockGameState, createMockTalent, createMockRival } from "@/test/factories";
@@ -31,7 +45,7 @@ describe("canonical advanceRumors (seeded)", () => {
   });
 
   it("emits the typed INDUSTRY_RUMORS_UPDATED impact", () => {
-    const impact = advanceRumors(stateWith([]), 10, new RandomGenerator(42));
+    const impact = rumorsImpactOf(advanceRumors(stateWith([]), 10, new RandomGenerator(42)));
     expect(impact.type).toBe("INDUSTRY_RUMORS_UPDATED");
     expect(impact.payload as { rumors: unknown[] }).toEqual({ rumors: [] });
   });
@@ -39,13 +53,13 @@ describe("canonical advanceRumors (seeded)", () => {
   it("applies cleanly through the impact reducer", () => {
     const state = stateWith([makeRumor()]);
     const impact = advanceRumors(state, 10, new RandomGenerator(42));
-    const next = applyImpacts(state, [impact]);
-    expect(next.industry.rumors).toEqual((impact.payload as { rumors: unknown[] }).rumors);
+    const next = applyImpacts(state, impact);
+    expect(next.industry.rumors).toEqual((rumorsImpactOf(impact).payload as { rumors: unknown[] }).rumors);
   });
 
   it("resolves truthful rumors into CONFIRMED headlines with a trade publication", () => {
     const impact = advanceRumors(stateWith([makeRumor()]), 10, new RandomGenerator(42));
-    const confirmed = impact.newsEvents?.find((e) => e.headline.startsWith("CONFIRMED:"));
+    const confirmed = newsOf(impact).find((e) => e.headline.startsWith("CONFIRMED:"));
     expect(confirmed).toBeDefined();
     expect(confirmed?.headline).toBe("CONFIRMED: Test rumor");
     expect(confirmed?.publication).toBe("Variety");
@@ -57,7 +71,7 @@ describe("canonical advanceRumors (seeded)", () => {
       10,
       new RandomGenerator(42)
     );
-    const debunked = impact.newsEvents?.find((e) => e.headline.startsWith("DEBUNKED:"));
+    const debunked = newsOf(impact).find((e) => e.headline.startsWith("DEBUNKED:"));
     expect(debunked).toBeDefined();
     expect(debunked?.headline).toBe(
       "DEBUNKED: Previous rumors regarding test false rumor turn out to be false."
@@ -69,7 +83,7 @@ describe("canonical advanceRumors (seeded)", () => {
     const stale = makeRumor({ id: "stale", week: 1, resolved: true });
     const fresh = makeRumor({ id: "fresh", week: 8, resolved: true });
     const impact = advanceRumors(stateWith([stale, fresh], 10), 10, new RandomGenerator(42));
-    const ids = ((impact.payload as { rumors: Rumor[] })?.rumors || []).map((r) => r.id);
+    const ids = ((rumorsImpactOf(impact).payload as { rumors: Rumor[] })?.rumors || []).map((r) => r.id);
     expect(ids).not.toContain("stale");
     expect(ids).toContain("fresh");
   });
@@ -87,7 +101,7 @@ describe("canonical advanceRumors (seeded)", () => {
         },
       });
       const impact = advanceRumors(state, 10, new RandomGenerator(seed));
-      const rumors = (impact.payload as { rumors: Rumor[] })?.rumors || [];
+      const rumors = (rumorsImpactOf(impact).payload as { rumors: Rumor[] })?.rumors || [];
       generated = rumors.find((r: Rumor) => !r.resolved);
     }
     expect(generated).toBeDefined();
@@ -104,7 +118,7 @@ describe("canonical advanceRumors (seeded)", () => {
     // Even with a generation-friendly seed, no fourth rumor appears.
     for (let seed = 1; seed < 200; seed++) {
       const impact = advanceRumors(stateWith(active), 10, new RandomGenerator(seed));
-      const unresolved = ((impact.payload as { rumors: Rumor[] })?.rumors || []).filter((r) => !r.resolved);
+      const unresolved = ((rumorsImpactOf(impact).payload as { rumors: Rumor[] })?.rumors || []).filter((r) => !r.resolved);
       expect(unresolved.length).toBeLessThanOrEqual(3);
     }
   });

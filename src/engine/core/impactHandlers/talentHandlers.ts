@@ -1,5 +1,6 @@
 import { GameState } from "@/engine/types";
 import type {
+  TalentsBatchUpdatedImpact,
   TalentUpdateImpact,
   TalentAddedImpact,
   TalentRemovedImpact,
@@ -109,4 +110,36 @@ export function handleMedicalLeaveTriggered(
     };
   }
   return { ...state, entities: { ...state.entities, talents } };
+}
+
+export function handleTalentsBatchUpdated(
+  state: GameState,
+  impact: TalentsBatchUpdatedImpact
+): GameState {
+  if (!state.entities?.talents) return state;
+  const { updates } = impact.payload;
+  if (!updates || updates.length === 0) return state;
+  // ONE clone for the whole batch — the performance point of the type.
+  const talents = { ...state.entities.talents };
+  let changed = false;
+  for (const { talentId, update } of updates) {
+    const talent = talents[talentId];
+    if (!talent) continue;
+    const merged = { ...talent, ...update };
+    for (const k in update) {
+      if (!Object.prototype.hasOwnProperty.call(update, k)) continue;
+      const key = k as keyof typeof update;
+      if (update[key] === undefined) delete merged[key];
+    }
+    talents[talentId] = merged;
+    changed = true;
+  }
+  if (!changed) return state;
+  return {
+    ...state,
+    entities: {
+      ...state.entities,
+      talents,
+    },
+  };
 }

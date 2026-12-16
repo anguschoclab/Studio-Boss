@@ -8,6 +8,35 @@ import {
 import { Project, GameState, FestivalSubmission, AwardBody } from "../../../engine/types";
 import * as utils from "../../../engine/utils";
 
+import type { StateImpact } from "../../../engine/types/state.types";
+
+/** Typed-impact extraction helpers — the engine now returns impact arrays. */
+function ofType(impacts: StateImpact[] | null, type: string): StateImpact[] {
+  return (impacts ?? []).filter((i) => i.type === type);
+}
+function submissionsOf(impacts: StateImpact[] | null): FestivalSubmission[] {
+  const hit = ofType(impacts, "FESTIVAL_SUBMISSIONS_UPDATED")[0];
+  return hit ? (hit.payload as { submissions: FestivalSubmission[] }).submissions : [];
+}
+function fundsAmount(impacts: StateImpact[] | null): number | undefined {
+  const hit = ofType(impacts, "FUNDS_CHANGED")[0];
+  return hit ? (hit.payload as { amount: number }).amount : undefined;
+}
+function prestigeAmount(impacts: StateImpact[] | null): number | undefined {
+  const hit = ofType(impacts, "PRESTIGE_CHANGED")[0];
+  return hit ? (hit.payload as { amount: number }).amount : undefined;
+}
+function newsOf(impacts: StateImpact[] | null): { headline: string }[] {
+  return ofType(impacts, "NEWS_ADDED").map(
+    (i) => i.payload as { headline: string }
+  );
+}
+function projectUpdatesOf(impacts: StateImpact[] | null): { projectId: string }[] {
+  return ofType(impacts, "PROJECT_UPDATED").map(
+    (i) => i.payload as { projectId: string }
+  );
+}
+
 const mockProject: Project = {
   id: "proj-1",
   title: "Arthouse Darling",
@@ -142,10 +171,10 @@ describe("Festivals System", () => {
     const impact = submitToFestival(mockState, mockProject.id, festival.body);
 
     expect(impact).not.toBeNull();
-    expect(impact!.cashChange).toBe(-festival.cost);
-    expect(impact!.newFestivalSubmissions?.length).toBe(1);
-    expect(impact!.newFestivalSubmissions![0].projectId).toBe(mockProject.id);
-    expect(impact!.newFestivalSubmissions![0].status).toBe("submitted");
+    expect(fundsAmount(impact)).toBe(-festival.cost);
+    expect(submissionsOf(impact).length).toBe(1);
+    expect(submissionsOf(impact)[0].projectId).toBe(mockProject.id);
+    expect(submissionsOf(impact)[0].status).toBe("submitted");
   });
 
   it("declines submission if cash is too low", () => {
@@ -198,17 +227,17 @@ describe("Festivals System", () => {
     mockState.industry.festivalSubmissions = [existing];
     const impact = submitToFestival(mockState, mockProject.id, festival.body);
     expect(impact).not.toBeNull();
-    expect(impact!.newFestivalSubmissions?.length).toBe(2);
-    expect(impact!.newFestivalSubmissions![0]).toEqual(existing);
-    expect(impact!.newFestivalSubmissions![1].projectId).toBe(mockProject.id);
+    expect(submissionsOf(impact).length).toBe(2);
+    expect(submissionsOf(impact)[0]).toEqual(existing);
+    expect(submissionsOf(impact)[1].projectId).toBe(mockProject.id);
   });
 
   it("headline text contains the festival name", () => {
     const festival = FESTIVALS[0];
     const impact = submitToFestival(mockState, mockProject.id, festival.body);
     expect(impact).not.toBeNull();
-    expect(impact!.newsEvents?.[0].headline).toContain(festival.name);
-    expect(impact!.newsEvents?.[0].headline).toContain(mockProject.title);
+    expect(newsOf(impact)[0].headline).toContain(festival.name);
+    expect(newsOf(impact)[0].headline).toContain(mockProject.title);
   });
 
   // --- resolveFestivals tests ---
@@ -232,21 +261,21 @@ describe("Festivals System", () => {
 
     const impact = resolveFestivals(mockState);
 
-    expect(impact.newFestivalSubmissions?.some((s) => s.status === "selected")).toBe(true);
-    expect(impact.prestigeChange).toBeGreaterThan(0);
-    expect(impact.projectUpdates?.some((u) => u.projectId === mockProject.id)).toBe(true);
+    expect(submissionsOf(impact).some((s) => s.status === "selected")).toBe(true);
+    expect(prestigeAmount(impact)).toBeGreaterThan(0);
+    expect(projectUpdatesOf(impact).some((u) => u.projectId === mockProject.id)).toBe(true);
   });
 
   it("returns empty object when festivalSubmissions is empty", () => {
     mockState.industry.festivalSubmissions = [];
     const impact = resolveFestivals(mockState);
-    expect(impact).toEqual({});
+    expect(impact).toEqual([]);
   });
 
   it("returns empty object when festivalSubmissions is undefined", () => {
     mockState.industry.festivalSubmissions = undefined as unknown as FestivalSubmission[];
     const impact = resolveFestivals(mockState);
-    expect(impact).toEqual({});
+    expect(impact).toEqual([]);
   });
 
   it("passes through non-submitted status submissions unchanged", () => {
@@ -269,7 +298,7 @@ describe("Festivals System", () => {
     mockState.industry.festivalSubmissions = [selectedSub, rejectedSub];
     mockState.week = 3;
     const impact = resolveFestivals(mockState);
-    const results = impact.newFestivalSubmissions ?? [];
+    const results = submissionsOf(impact);
     expect(results.some((s) => s.id === "sub-sel" && s.status === "selected")).toBe(true);
   });
 
@@ -285,9 +314,9 @@ describe("Festivals System", () => {
     mockState.industry.festivalSubmissions = [submission];
     mockState.week = 36;
     const impact = resolveFestivals(mockState);
-    const results = impact.newFestivalSubmissions ?? [];
+    const results = submissionsOf(impact);
     expect(results.some((s) => s.id === "sub-unknown" && s.status === "submitted")).toBe(true);
-    expect(impact.prestigeChange).toBe(0);
+    expect(prestigeAmount(impact) ?? 0).toBe(0);
   });
 
   it("skips submission when project not found in state", () => {
@@ -302,9 +331,9 @@ describe("Festivals System", () => {
     mockState.industry.festivalSubmissions = [submission];
     mockState.week = 3;
     const impact = resolveFestivals(mockState);
-    const results = impact.newFestivalSubmissions ?? [];
+    const results = submissionsOf(impact);
     expect(results.some((s) => s.id === "sub-noproj" && s.status === "submitted")).toBe(true);
-    expect(impact.prestigeChange).toBe(0);
+    expect(prestigeAmount(impact) ?? 0).toBe(0);
   });
 
   it("does not resolve when current week is not a festival week", () => {
@@ -319,10 +348,10 @@ describe("Festivals System", () => {
     mockState.industry.festivalSubmissions = [submission];
     mockState.week = 10; // Not a Sundance week (3 or 4)
     const impact = resolveFestivals(mockState);
-    const results = impact.newFestivalSubmissions ?? [];
+    const results = submissionsOf(impact);
     expect(results.some((s) => s.id === "sub-wait" && s.status === "submitted")).toBe(true);
-    expect(impact.prestigeChange).toBe(0);
-    expect(impact.projectUpdates?.length ?? 0).toBe(0);
+    expect(prestigeAmount(impact) ?? 0).toBe(0);
+    expect(projectUpdatesOf(impact).length).toBe(0);
   });
 
   it("rejects submission when baseChance is not high enough", () => {
@@ -339,9 +368,9 @@ describe("Festivals System", () => {
     // Venice prestigeNeeded=70, baseChance=100+25=125, force randRange to return 60 → 70+60=130 > 125
     vi.spyOn(utils, "randRange").mockReturnValue(60);
     const impact = resolveFestivals(mockState);
-    const results = impact.newFestivalSubmissions ?? [];
+    const results = submissionsOf(impact);
     expect(results.some((s) => s.id === "sub-reject" && s.status === "rejected")).toBe(true);
-    expect(impact.prestigeChange).toBe(0);
+    expect(prestigeAmount(impact) ?? 0).toBe(0);
   });
 
   it("filters out rejected submissions older than 12 weeks", () => {
@@ -360,7 +389,7 @@ describe("Festivals System", () => {
     const impact = resolveFestivals(mockState);
     // week=3, sub.week=1, 3-1=2 < 12 → rejected sub should be retained
     expect(
-      impact.newFestivalSubmissions?.some((s) => s.id === "sub-old-rej" && s.status === "rejected")
+      submissionsOf(impact).some((s) => s.id === "sub-old-rej" && s.status === "rejected")
     ).toBe(true);
   });
 
@@ -377,7 +406,7 @@ describe("Festivals System", () => {
     mockState.week = 14; // 14 - 1 = 13 >= 12
     const impact = resolveFestivals(mockState);
     // rejectedSub has status 'rejected' so it passes through unchanged, then filtered out
-    expect(impact.newFestivalSubmissions?.some((s) => s.id === "sub-stale")).toBe(false);
+    expect(submissionsOf(impact).some((s) => s.id === "sub-stale")).toBe(false);
   });
 
   it("caps buzz at 100 on acceptance", () => {
@@ -395,7 +424,9 @@ describe("Festivals System", () => {
     mockState.week = 3;
     vi.spyOn(utils, "randRange").mockReturnValue(0);
     const impact = resolveFestivals(mockState);
-    const update = impact.projectUpdates?.find((u) => u.projectId === mockProject.id);
+    const update = ofType(impact, "PROJECT_UPDATED")
+      .map((i) => i.payload as { projectId: string; update: { buzz?: number } })
+      .find((u) => u.projectId === mockProject.id);
     expect(update).toBeDefined();
     expect(update!.update.buzz).toBe(100);
   });
@@ -421,8 +452,8 @@ describe("Festivals System", () => {
     mockState.week = 3;
     vi.spyOn(utils, "randRange").mockReturnValue(0);
     const impact = resolveFestivals(mockState);
-    const selected = impact.newFestivalSubmissions?.filter((s) => s.status === "selected") ?? [];
+    const selected = submissionsOf(impact).filter((s) => s.status === "selected");
     expect(selected.length).toBe(2);
-    expect(impact.prestigeChange).toBe(4); // 2 per acceptance
+    expect(prestigeAmount(impact)).toBe(4); // 2 per acceptance
   });
 });

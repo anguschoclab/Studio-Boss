@@ -90,7 +90,7 @@ describe("RIVAL_UPDATED deltas", () => {
   });
 });
 
-describe("bag-impact handler: newContracts", () => {
+describe("typed handler: CONTRACT_ADDED", () => {
   it("adds contracts to entities.contracts and contractsByProjectId", () => {
     const state = makeMockState();
     const contract: Contract = {
@@ -102,16 +102,17 @@ describe("bag-impact handler: newContracts", () => {
       backendPercent: 0,
     } as Contract;
 
-    const impact = { newContracts: [contract] } as StateImpact;
+    const impact = { type: "CONTRACT_ADDED", payload: { contract } } as StateImpact;
     const result = applySingleImpact(state, impact);
 
     expect(result.entities.contracts["c1"]).toBeDefined();
     expect(result.entities.contracts["c1"].id).toBe("c1");
     expect(result.entities.contractsByProjectId["p1"]).toContain("c1");
+    expect(result.entities.contractsByTalentId["t1"]).toContain("c1");
   });
 });
 
-describe("bag-impact handler: newProjects", () => {
+describe("typed handler: PROJECT_CREATED", () => {
   it("adds projects to entities.projects", () => {
     const state = makeMockState();
     const project: Project = {
@@ -121,7 +122,7 @@ describe("bag-impact handler: newProjects", () => {
       budget: 5000000,
     } as Project;
 
-    const impact = { newProjects: [project] } as StateImpact;
+    const impact = { type: "PROJECT_CREATED", payload: { project } } as StateImpact;
     const result = applySingleImpact(state, impact);
 
     expect(result.entities.projects["p1"]).toBeDefined();
@@ -129,9 +130,8 @@ describe("bag-impact handler: newProjects", () => {
   });
 });
 
-describe("bag-impact handler: removeContracts", () => {
-  it('removes contracts matching "projectId:talentId" format', () => {
-    const state = makeMockState();
+describe("typed handler: CONTRACT_REMOVED", () => {
+  const seedContract = (state: ReturnType<typeof makeMockState>) => {
     const contract: Contract = {
       id: "c1",
       projectId: "p1",
@@ -140,57 +140,71 @@ describe("bag-impact handler: removeContracts", () => {
       role: "actor",
       backendPercent: 0,
     } as Contract;
-
     state.entities.contracts["c1"] = contract;
     state.entities.contractsByProjectId = { p1: ["c1"] };
+    state.entities.contractsByTalentId = { t1: ["c1"] };
+    return contract;
+  };
 
-    const impact = { removeContracts: ["p1:t1"] } as StateImpact;
+  it("removes the contract and keeps both indexes synchronized", () => {
+    const state = makeMockState();
+    seedContract(state);
+
+    const impact = {
+      type: "CONTRACT_REMOVED",
+      payload: { projectId: "p1", talentId: "t1" },
+    } as StateImpact;
     const result = applySingleImpact(state, impact);
 
     expect(result.entities.contracts["c1"]).toBeUndefined();
     expect(result.entities.contractsByProjectId["p1"]).toBeUndefined();
+    expect(result.entities.contractsByTalentId["t1"]).toBeUndefined();
   });
 
-  it("leaves state unchanged for non-matching entries", () => {
+  it("leaves state unchanged for a non-matching talent", () => {
     const state = makeMockState();
-    const contract: Contract = {
-      id: "c1",
-      projectId: "p1",
-      talentId: "t1",
-      fee: 100000,
-      role: "actor",
-      backendPercent: 0,
-    } as Contract;
+    seedContract(state);
 
-    state.entities.contracts["c1"] = contract;
-    state.entities.contractsByProjectId = { p1: ["c1"] };
-
-    const impact = { removeContracts: ["p1:t99"] } as StateImpact;
+    const impact = {
+      type: "CONTRACT_REMOVED",
+      payload: { projectId: "p1", talentId: "t99" },
+    } as StateImpact;
     const result = applySingleImpact(state, impact);
 
     expect(result.entities.contracts["c1"]).toBeDefined();
     expect(result.entities.contractsByProjectId["p1"]).toContain("c1");
+    expect(result.entities.contractsByTalentId["t1"]).toContain("c1");
   });
 
-  it("leaves state unchanged for malformed entries (no colon)", () => {
+  it("does not remove the replacement contract in a swap sequence", () => {
+    // Regression pin for the casting-replacement flow: CONTRACT_REMOVED keyed
+    // by the OLD talent must not touch the replacement contract keyed by the
+    // new talent on the same project.
     const state = makeMockState();
-    const contract: Contract = {
-      id: "c1",
+    seedContract(state);
+
+    const replacement: Contract = {
+      id: "c2",
       projectId: "p1",
-      talentId: "t1",
-      fee: 100000,
+      talentId: "t2",
+      fee: 90000,
       role: "actor",
       backendPercent: 0,
     } as Contract;
 
-    state.entities.contracts["c1"] = contract;
-    state.entities.contractsByProjectId = { p1: ["c1"] };
+    const result = applySingleImpact(
+      applySingleImpact(state, {
+        type: "CONTRACT_REMOVED",
+        payload: { projectId: "p1", talentId: "t1" },
+      } as StateImpact),
+      { type: "CONTRACT_ADDED", payload: { contract: replacement } } as StateImpact
+    );
 
-    const impact = { removeContracts: ["malformed"] } as StateImpact;
-    const result = applySingleImpact(state, impact);
-
-    expect(result.entities.contracts["c1"]).toBeDefined();
-    expect(result.entities.contractsByProjectId["p1"]).toContain("c1");
+    expect(result.entities.contracts["c1"]).toBeUndefined();
+    expect(result.entities.contracts["c2"]).toBeDefined();
+    expect(result.entities.contractsByProjectId["p1"]).toEqual(["c2"]);
+    expect(result.entities.contractsByTalentId["t2"]).toContain("c2");
   });
 });
+
 
