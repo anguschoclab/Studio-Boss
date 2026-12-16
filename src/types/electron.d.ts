@@ -1,11 +1,14 @@
 export interface ElectronAPI {
-  // File system operations
-  saveGame: (slot: number, state: unknown) => Promise<boolean>;
-  loadGame: (slot: number) => Promise<unknown | null>;
+  /** Versioned API contract — renderer probes before backend selection. */
+  apiVersion: number;
+  // File system operations — transport-only contract: pre-validated
+  // serialized envelope JSON strings cross the bridge, never raw state.
+  saveGame: (slot: number, envelopeJson: string) => Promise<boolean>;
+  loadGame: (slot: number) => Promise<string | null>;
   listSaves: () => Promise<number[]>;
   deleteSave: (slot: number) => Promise<boolean>;
   exportSave: (slot: number) => Promise<boolean>;
-  importSave: () => Promise<unknown | null>;
+  importSave: () => Promise<string | null>;
 
   // electron-store operations
   store: {

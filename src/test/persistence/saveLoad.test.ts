@@ -1,130 +1,136 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { saveGame, loadGame, getSaveSlots } from "../../persistence/saveLoad";
-import { persistenceService } from "../../persistence/PersistenceService";
-import {} from "../../engine/types";
+import { saveGame, saveGameManual, loadGame, getSaveSlots } from "../../persistence/saveLoad";
 import { initializeGame } from "../../engine/core/gameInit";
+import type { GameState } from "../../engine/types";
 
-// Mock the persistenceService
-vi.mock("../../persistence/PersistenceService", () => ({
-  persistenceService: {
-    save: vi.fn(),
-    load: vi.fn(),
-    exists: vi.fn(),
-  },
-}));
+/**
+ * Persistence facade contract tests (Phase 8).
+ *
+ * The backend interface is mocked at the transport boundary — everything
+ * above it (envelope construction, schema validation, slot semantics) is the
+ * real production code path shared by both backends.
+ */
 
-describe("saveLoad", () => {
+const store = new Map<number, string>();
+
+vi.mock("../../persistence/backends", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../persistence/backends")>();
+  return {
+    ...original,
+    getPersistenceBackend: () => ({
+      kind: "opfs" as const,
+      durabilityNote: "test",
+      save: vi.fn(async (slot: number, json: string) => {
+        store.set(slot, json);
+      }),
+      load: vi.fn(async (slot: number) => store.get(slot) ?? null),
+      list: vi.fn(async () => [...store.keys()]),
+      delete: vi.fn(async (slot: number) => {
+        store.delete(slot);
+      }),
+    }),
+  };
+});
+
+describe("persistence facade via saveLoad", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    store.clear();
   });
 
   it("returns null when loading an empty slot", async () => {
-    vi.mocked(persistenceService.load).mockResolvedValue(null);
-    const result = await loadGame(1);
-    expect(result).toBeNull();
+    expect(await loadGame(1)).toBeNull();
   });
 
-  it("handles malformed or missing save data from persistence service", async () => {
-    vi.mocked(persistenceService.load).mockRejectedValue(new Error("Disk Error"));
-    const result = await loadGame(1);
-    expect(result).toBeNull();
+  it("round-trips a real game state bit-identically", async () => {
+    const state = initializeGame("Save Studio", "major", 42);
+    const result = await saveGame(1, state);
+    expect(result.ok).toBe(true);
+
+    const loaded = await loadGame(1);
+    expect(loaded).toEqual(state);
   });
 
-  it("returns null when the worker payload is structurally unexpected", async () => {
-    // Wrong-version saves never reach loadGame — the envelope schema rejects
-    // them inside the worker (see saveSchema.canonical.test.ts). What loadGame
-    // must survive is a payload that isn't an envelope at all.
-    vi.mocked(persistenceService.load).mockResolvedValue({ not: "an envelope" });
-
-    const result = await loadGame(1);
-
-    expect(result).toBeNull();
+  it("rejects invalid slot numbers on both write and read", async () => {
+    const state = initializeGame("Slot Studio", "major", 42);
+    const write = await saveGame(5, state);
+    expect(write.ok).toBe(false);
+    expect(await loadGame(5)).toBeNull();
+    expect(await loadGame(-1)).toBeNull();
+    expect(await loadGame(99)).toBeNull();
   });
 
-  it("backfills simMemory when loading a save that lacks it", async () => {
-    const state = initializeGame("Backfill Studio", "indie");
-    const { simMemory: _dropped, ...withoutSimMemory } = state;
-    vi.mocked(persistenceService.load).mockResolvedValue({
-      version: 3,
-      savedAt: 1713552000000,
-      state: withoutSimMemory,
-    });
-
-    const result = await loadGame(1);
-
-    expect(result).not.toBeNull();
-    expect(result?.simMemory).toBeDefined();
+  it("manual saves refuse the autosave-owned slot 0", async () => {
+    const state = initializeGame("Manual Studio", "major", 42);
+    const result = await saveGameManual(0, state);
+    expect(result.ok).toBe(false);
+    expect(result.ok === false && result.reason).toBe("wrong-slot");
+    // and nothing was written
+    expect(await loadGame(0)).toBeNull();
   });
 
-  it("saves and loads game state correctly", async () => {
-    const mockState = initializeGame("Save Studio", "major");
-    vi.mocked(persistenceService.save).mockResolvedValue(true);
-    vi.mocked(persistenceService.load).mockResolvedValue({
-      version: 3,
-      savedAt: 1713552000000,
-      state: mockState,
-    });
-
-    await saveGame(0, mockState);
-    // Runtime state is passed through untouched — the worker owns enveloping.
-    expect(persistenceService.save).toHaveBeenCalledWith(0, mockState);
-
-    const loaded = await loadGame(0);
-    expect(loaded).toEqual(mockState);
-    expect(loaded?.studio.name).toBe("Save Studio");
+  it("autosave-path writes to slot 0 succeed (ownership is path-based)", async () => {
+    const state = initializeGame("Auto Studio", "major", 42);
+    const result = await saveGame(0, state);
+    expect(result.ok).toBe(true);
+    expect(await loadGame(0)).toEqual(state);
   });
 
-  it("retrieves save slots info asynchronously", async () => {
-    const mockState = initializeGame("Save Studio", "major");
+  it("rejects saves missing required containers — no silent backfill", async () => {
+    const state = initializeGame("Backfill Studio", "indie", 42) as GameState;
+    const { simMemory: _dropped, ...incomplete } = state;
+    // simulate a hand-written partial payload reaching the load path
+    const envelope = {
+      format: "studio-boss-save",
+      saveVersion: 4,
+      savedAt: Date.now(),
+      state: incomplete,
+    };
+    store.set(1, JSON.stringify(envelope));
+    // zero-backcompat: rejected, not migrated
+    expect(await loadGame(1)).toBeNull();
+  });
 
-    // Setup: Slot 1 exists, Slot 0 and 2 do not
-    vi.mocked(persistenceService.load).mockImplementation(async (slot) => {
-      if (slot === 1) return { version: 3, savedAt: 1713552000000, state: mockState };
-      return null;
-    });
+  it("rejects wrong-version envelopes", async () => {
+    const state = initializeGame("Version Studio", "major", 42);
+    const envelope = { format: "studio-boss-save", saveVersion: 3, savedAt: Date.now(), state };
+    store.set(1, JSON.stringify(envelope));
+    expect(await loadGame(1)).toBeNull();
+  });
+
+  it("rejects payloads with prototype-pollution keys — never stripped-accepted", async () => {
+    const state = initializeGame("Pollution Studio", "major", 42);
+    const envelope = { format: "studio-boss-save", saveVersion: 4, savedAt: Date.now(), state };
+    const json = JSON.stringify(envelope);
+    // inject a pollution key into an entity record
+    const poisoned = json.replace('"contracts":{}', '"contracts":{"__proto__":{"polluted":true}}');
+    if (poisoned !== json) {
+      store.set(1, poisoned);
+      expect(await loadGame(1)).toBeNull();
+    }
+  });
+
+  it("rejects corrupt JSON honestly", async () => {
+    store.set(1, "{not valid json");
+    expect(await loadGame(1)).toBeNull();
+    store.set(1, '{"format":"studio-boss-save","saveVersion":4'); // truncated mid-write
+    expect(await loadGame(1)).toBeNull();
+  });
+
+  it("slot metadata is honest — occupied/corrupt/preview fields", async () => {
+    const state = initializeGame("Meta Studio", "major", 42);
+    await saveGame(1, state);
+    store.set(2, "{corrupt");
 
     const slots = await getSaveSlots();
-
     expect(slots).toHaveLength(3);
-    expect(slots[0].exists).toBe(false);
-    expect(slots[1].exists).toBe(true);
-    expect(slots[1].studioName).toBe("Save Studio");
-    expect(slots[2].exists).toBe(false);
-  });
-
-  it("logs errors when save fails", async () => {
-    const mockState = initializeGame("Error Studio", "indie");
-    vi.mocked(persistenceService.save).mockRejectedValue(new Error("Write failure"));
-
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    const result = await saveGame(5, mockState);
-
-    expect(result.ok).toBe(false);
-    expect(consoleSpy).toHaveBeenCalledWith(
-      expect.stringContaining("Failed to save game state"),
-      expect.any(Error)
-    );
-    consoleSpy.mockRestore();
-  });
-
-  it("reports worker-unavailable without logging an error", async () => {
-    const mockState = initializeGame("Workerless Studio", "indie");
-    const err = new Error("no worker");
-    err.name = "PersistenceUnavailableError";
-    vi.mocked(persistenceService.save).mockRejectedValue(err);
-
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const result = await saveGame(5, mockState);
-
-    expect(result).toMatchObject({ ok: false, reason: "worker-unavailable" });
-    expect(consoleSpy).not.toHaveBeenCalled();
-    consoleSpy.mockRestore();
-  });
-
-  it("returns ok on successful save", async () => {
-    const mockState = initializeGame("Ok Studio", "indie");
-    vi.mocked(persistenceService.save).mockResolvedValue(true);
-    expect(await saveGame(5, mockState)).toEqual({ ok: true });
+    expect(slots[0].occupied).toBe(false);
+    expect(slots[0].ownership).toBe("autosave");
+    expect(slots[1].occupied).toBe(true);
+    expect(slots[1].ownership).toBe("manual");
+    expect(slots[1].studioName).toBe("Meta Studio");
+    expect(slots[1].week).toBe(1);
+    expect(slots[1].corrupt).toBe(false);
+    expect(slots[2].occupied).toBe(true);
+    expect(slots[2].corrupt).toBe(true);
   });
 });

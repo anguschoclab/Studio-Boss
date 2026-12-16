@@ -1,89 +1,54 @@
-import { GameState, SaveSlotMeta } from "@/engine/types";
-import { persistenceService } from "./PersistenceService";
-import { migrateSave } from "@/engine/migrations";
+import type { GameState } from "@/engine/types";
+import {
+  saveGameToSlot,
+  loadGameFromSlot,
+  listSaveSlots,
+  type SaveResult as FacadeSaveResult,
+  type SaveSlotInfo as FacadeSaveSlotInfo,
+} from "./persistenceFacade";
+import { AUTOSAVE_SLOT, MANUAL_SLOTS } from "./backends";
 
 /**
- * High-level orchestration for Game State Persistence.
- * This bridges the UI/Store to the background Save Worker.
+ * Save/load entry points (Phase 8) — thin delegation over the persistence
+ * facade, which is the single semantic-validation gate for both backends
+ * (Electron IPC + OPFS worker). Slot ownership is enforced here:
+ * slot 0 is autosave-only; manual saves go to slots 1-2.
  */
 
 export type SaveResult =
-  { ok: true } | { ok: false; reason: "worker-unavailable" | "error"; error?: unknown };
+  | { ok: true }
+  | { ok: false; reason: "unavailable" | "invalid-state" | "backend-error" | "wrong-slot"; error?: unknown };
+
+export interface SaveSlotInfo extends FacadeSaveSlotInfo {
+  /** Ownership label for honest UI display. */
+  ownership: "autosave" | "manual";
+}
 
 export async function saveGame(slot: number, state: GameState): Promise<SaveResult> {
-  try {
-    // 1. Offload to background worker (OPFS) — the worker wraps the runtime
-    // state in the persistence envelope (version + timestamp).
-    await persistenceService.save(slot, state);
-    return { ok: true };
-  } catch (e) {
-    if (e instanceof Error && e.name === "PersistenceUnavailableError") {
-      return { ok: false, reason: "worker-unavailable", error: e };
-    }
-    console.error("[SaveLoad] Failed to save game state", e);
-    return { ok: false, reason: "error", error: e };
+  return (await saveGameToSlot(slot, state)) as SaveResult;
+}
+
+/** Manual save path — refuses the autosave-owned slot rather than silently
+ * overwriting it (Phase 8 item 4). */
+export async function saveGameManual(slot: number, state: GameState): Promise<SaveResult> {
+  if (!(MANUAL_SLOTS as readonly number[]).includes(slot)) {
+    return {
+      ok: false,
+      reason: "wrong-slot",
+      error: new Error(`slot ${slot} is reserved for autosave — choose slot 1 or 2`),
+    };
   }
-}
-
-interface SaveEnvelope {
-  version: number;
-  savedAt: number;
-  state: GameState;
-}
-
-async function loadEnvelope(slot: number): Promise<SaveEnvelope | null> {
-  const envelope = (await persistenceService.load(slot)) as SaveEnvelope | null;
-  if (!envelope || typeof envelope !== "object" || !envelope.state) return null;
-  return envelope;
+  return (await saveGameToSlot(slot, state)) as SaveResult;
 }
 
 export async function loadGame(slot: number): Promise<GameState | null> {
-  try {
-    const envelope = await loadEnvelope(slot);
-    if (!envelope) return null;
-
-    return migrateSave(envelope.state);
-  } catch (e) {
-    console.error("[SaveLoad] Failed to load game state", e);
-    return null;
-  }
+  return loadGameFromSlot(slot);
 }
 
-export interface SaveSlotInfo extends SaveSlotMeta {
-  exists: boolean;
-}
-
-/**
- * Returns a preview of all available save slots.
- */
 export async function getSaveSlots(): Promise<SaveSlotInfo[]> {
-  const slots: SaveSlotInfo[] = [];
-
-  for (let i = 0; i < 3; i++) {
-    const envelope = await loadEnvelope(i).catch(() => null);
-    if (envelope) {
-      const state = envelope.state;
-      slots.push({
-        slot: i,
-        exists: true,
-        studioName: state.studio.name || "Active Game",
-        archetype: state.studio.archetype || "major",
-        week: state.week || 1,
-        cash: state.finance.cash || 0,
-        timestamp: envelope.savedAt || 0,
-      });
-    } else {
-      slots.push({
-        slot: i,
-        exists: false,
-        studioName: "",
-        archetype: "indie",
-        week: 0,
-        cash: 0,
-        timestamp: 0,
-      });
-    }
-  }
-
-  return slots;
+  const slots = await listSaveSlots();
+  return slots.map((s) => ({
+    ...s,
+    ownership: s.slot === AUTOSAVE_SLOT ? ("autosave" as const) : ("manual" as const),
+  }));
 }

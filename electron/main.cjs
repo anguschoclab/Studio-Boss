@@ -17,7 +17,50 @@ const path = require("path");
 const fs = require("fs").promises;
 const { pathToFileURL } = require("url");
 const { resolveSafePath } = require("./pathSecurity.cjs");
-const { safeJsonParse, validateSaveData } = require("./saveValidator.cjs");
+// Phase 8: Electron main performs TRANSPORT validation only — bounded size,
+// strict slot/path handling, JSON parsing, prototype-pollution rejection.
+// Semantic validation (schema/version gate) lives exclusively in the
+// renderer's canonical saveSchema module for both backends; the duplicated
+// weak zod shape validation here was removed rather than allowed to drift.
+const TRANSPORT_FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const MAX_SAVE_BYTES = 10 * 1024 * 1024;
+
+function scanForbiddenKeys(value, depth = 0) {
+  if (depth > 40 || value === null || typeof value !== "object") return null;
+  for (const key of Object.keys(value)) {
+    if (TRANSPORT_FORBIDDEN_KEYS.has(key)) return key;
+    const found = scanForbiddenKeys(value[key], depth + 1);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Transport-level validation of raw save JSON. Returns {ok} or {error}. */
+function transportValidateSaveJson(jsonString) {
+  if (typeof jsonString !== "string" || jsonString.length === 0) {
+    return { error: "empty or non-string payload" };
+  }
+  if (jsonString.length > MAX_SAVE_BYTES) {
+    return { error: `payload exceeds ${MAX_SAVE_BYTES} bytes` };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(jsonString);
+  } catch {
+    return { error: "invalid JSON" };
+  }
+  const forbidden = scanForbiddenKeys(parsed);
+  if (forbidden) {
+    return { error: `forbidden key '${forbidden}'` };
+  }
+  return { ok: true, parsed };
+}
+
+function isValidSlot(slot) {
+  // Three slots with explicit product semantics (Phase 8 item 4):
+  // 0 = autosave, 1-2 = manual. The pre-redesign 0-99 range is closed.
+  return slot === 0 || slot === 1 || slot === 2;
+}
 const { installNavigationGuards } = require("./navigationGuards.cjs");
 
 const DIST = path.join(__dirname, "../dist");
@@ -274,29 +317,30 @@ async function createTray() {
 // IPC Handlers
 
 // File system operations
-ipcMain.handle("save-game", async (event, slot, state) => {
+ipcMain.handle("save-game", async (event, slot, envelopeJson) => {
   try {
-    // Validate slot number
-    if (!Number.isInteger(slot) || slot < 0 || slot > 99) {
+    if (!isValidSlot(slot)) {
       console.error("Invalid slot number:", slot);
+      return false;
+    }
+
+    // The renderer sends a pre-validated, pre-serialized envelope — main is
+    // transport only. Semantic validation lives in the renderer schema module.
+    const check = transportValidateSaveJson(envelopeJson);
+    if (!check.ok) {
+      console.error("Save transport validation failed:", check.error);
       return false;
     }
 
     const saveDir = await getSaveDir();
     const savePath = path.join(saveDir, `slot_${slot}.sb`);
+    const tmpPath = `${savePath}.tmp`;
 
-    // The persistence envelope owns format versioning and timestamps; runtime
-    // state carries neither. Mirrors the OPFS worker format.
-    const envelope = { version: 3, savedAt: Date.now(), state };
-
-    // Add file size limit (10MB max)
-    const jsonString = JSON.stringify(envelope, null, 2);
-    if (jsonString.length > 10 * 1024 * 1024) {
-      console.error("Save file too large:", jsonString.length);
-      return false;
-    }
-
-    await fs.writeFile(savePath, jsonString);
+    // Atomic write: temp file + rename. A crash mid-write leaves either the
+    // old save or the new one, never a truncated hybrid — rename is atomic
+    // on all supported platforms within the same directory.
+    await fs.writeFile(tmpPath, envelopeJson);
+    await fs.rename(tmpPath, savePath);
     return true;
   } catch (error) {
     console.error("Save error:", error);
@@ -306,8 +350,7 @@ ipcMain.handle("save-game", async (event, slot, state) => {
 
 ipcMain.handle("load-game", async (event, slot) => {
   try {
-    // Validate slot number
-    if (!Number.isInteger(slot) || slot < 0 || slot > 99) {
+    if (!isValidSlot(slot)) {
       console.error("Invalid slot number:", slot);
       return null;
     }
@@ -316,18 +359,14 @@ ipcMain.handle("load-game", async (event, slot) => {
     const savePath = path.join(saveDir, `slot_${slot}.sb`);
     try {
       const data = await fs.readFile(savePath, "utf-8");
-      try {
-        const parsed = safeJsonParse(data);
-        const result = validateSaveData(parsed);
-        if (!result.success) {
-          console.error("Save validation failed:", result.error);
-          return null;
-        }
-        return result.data;
-      } catch (parseError) {
-        console.error("JSON parse error:", parseError);
+      // Transport check only — the renderer applies the canonical schema.
+      // Returning the raw string keeps main free of semantic judgment.
+      const check = transportValidateSaveJson(data);
+      if (!check.ok) {
+        console.error("Load transport validation failed:", check.error);
         return null;
       }
+      return data;
     } catch (e) {
       return null;
     }
@@ -357,8 +396,7 @@ ipcMain.handle("list-saves", async () => {
 
 ipcMain.handle("delete-save", async (event, slot) => {
   try {
-    // Validate slot number
-    if (!Number.isInteger(slot) || slot < 0 || slot > 99) {
+    if (!isValidSlot(slot)) {
       console.error("Invalid slot number:", slot);
       return false;
     }
@@ -379,8 +417,7 @@ ipcMain.handle("delete-save", async (event, slot) => {
 
 ipcMain.handle("export-save", async (event, slot) => {
   try {
-    // Validate slot number
-    if (!Number.isInteger(slot) || slot < 0 || slot > 99) {
+    if (!isValidSlot(slot)) {
       console.error("Invalid slot number:", slot);
       return false;
     }
@@ -424,18 +461,12 @@ ipcMain.handle("import-save", async () => {
     }
 
     const data = await fs.readFile(filePaths[0], "utf-8");
-    try {
-      const parsed = safeJsonParse(data);
-      const result = validateSaveData(parsed);
-      if (!result.success) {
-        console.error("Save validation failed:", result.error);
-        return null;
-      }
-      return result.data;
-    } catch (parseError) {
-      console.error("JSON parse error:", parseError);
+    const check = transportValidateSaveJson(data);
+    if (!check.ok) {
+      console.error("Import transport validation failed:", check.error);
       return null;
     }
+    return data;
   } catch (error) {
     console.error("Import save error:", error);
     return null;

@@ -172,7 +172,7 @@ export function buildImportGraph(root: string): ImportGraphResult {
 
   const roots = {
     web: ["src/main.tsx"],
-    saveWorker: ["src/persistence/saveWorker.ts"],
+    saveWorker: ["src/persistence/backends/saveWorker.ts"],
     simulationScript: ["scripts/run-simulation.ts"],
     electron: ["electron/main.cjs", "electron/preload.cjs"],
   };

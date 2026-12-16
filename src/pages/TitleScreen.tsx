@@ -20,7 +20,7 @@ const TitleScreen = () => {
       const result = await getSaveSlots();
       if (!isMounted) return;
       setSlots(result);
-      setHasSaves(result.some((s) => s.exists));
+      setHasSaves(result.some((s) => s.occupied));
     };
     fetchSlots();
 
@@ -132,24 +132,24 @@ const TitleScreen = () => {
             {slots.map((slot) => (
               <button
                 key={slot.slot}
-                disabled={!slot.exists}
+                disabled={!slot.occupied}
                 onClick={() => handleLoad(slot.slot)}
                 className="group relative flex flex-col gap-6 p-8 bg-white/[0.01] border border-white/5 hover:border-primary/40 hover:bg-primary/[0.02] transition-all duration-700 disabled:opacity-20 disabled:cursor-not-allowed text-left rounded-none overflow-hidden"
               >
-                {slot.exists && (
+                {slot.occupied && (
                   <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-100 transition-opacity">
                     <Zap className="w-12 h-12 text-primary" strokeWidth={1} />
                   </div>
                 )}
 
-                {slot.exists ? (
+                {slot.occupied ? (
                   <div className="space-y-6 relative z-10">
                     <div className="space-y-2">
                       <span className="text-[9px] font-black text-primary/40 uppercase tracking-[0.3em] italic">
-                        SLOT {String(slot.slot + 1).padStart(2, "0")}
+                        {slot.ownership === "autosave" ? "AUTOSAVE" : `SLOT ${String(slot.slot).padStart(2, "0")}`}
                       </span>
                       <h3 className="text-xl font-display font-black text-foreground uppercase tracking-tight italic group-hover:text-primary transition-colors">
-                        {slot.studioName}
+                        {slot.corrupt ? "Unreadable save" : slot.studioName}
                       </h3>
                     </div>
 
@@ -159,8 +159,8 @@ const TitleScreen = () => {
                           TIMELINE
                         </p>
                         <p className="text-[10px] font-black text-foreground/60 uppercase tracking-widest italic">
-                          W{getWeekDisplay(slot.week).displayWeek} • Y
-                          {getWeekDisplay(slot.week).year}
+                          W{getWeekDisplay(slot.week ?? 1).displayWeek} • Y
+                          {getWeekDisplay(slot.week ?? 1).year}
                         </p>
                       </div>
                       <div className="space-y-1 text-right">
@@ -168,7 +168,7 @@ const TitleScreen = () => {
                           REVENUE
                         </p>
                         <p className="text-sm font-display font-black text-primary italic leading-none">
-                          {formatMoney(slot.cash)}
+                          {slot.corrupt ? "CORRUPT" : formatMoney(slot.cash ?? 0)}
                         </p>
                       </div>
                     </div>

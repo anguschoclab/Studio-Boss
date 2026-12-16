@@ -1,8 +1,6 @@
 import type { GameState } from "../types";
 import type { SimMemory } from "../types/state.types";
 
-export const CURRENT_SAVE_VERSION = 3;
-
 export function defaultSimMemory(): SimMemory {
   return {
     antitrust: { lastActionWeek: -9999 },

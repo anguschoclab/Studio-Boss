@@ -3,7 +3,7 @@ import { GameState, WeekSummary, ArchetypeKey } from "@/engine/types";
 import { initializeGame } from "@/engine/core/gameInit";
 import { advanceWeek, resetAdvanceWeekCache } from "@/engine/core/weekAdvance";
 import { applyImpacts } from "@/engine/core/impactReducer";
-import { saveGame, loadGame, getSaveSlots, SaveSlotInfo } from "@/persistence/saveLoad";
+import { saveGame, saveGameManual, loadGame, getSaveSlots, SaveSlotInfo } from "@/persistence/saveLoad";
 import { mapImpactsToModalEntries, rehydrateDecisionEntries } from "@/store/decisionEventAdapter";
 import { toast } from "sonner";
 import { useUIStore, registerDecisionResolutionListener } from "./uiStore";
@@ -54,6 +54,9 @@ export interface GameStore
   clearGame: () => void;
   /** Developer utility to automatically initialize a game for testing. */
   devAutoInit: (archetype?: ArchetypeKey) => void;
+  /** True while autosave writes are failing — honest persistent degraded
+   * indicator; cleared by the next successful write (Phase 8 item 8). */
+  autosaveDegraded: boolean;
 }
 
 // The Tech Supervisor: Background autosave — coalesced to the latest queued state.
@@ -65,6 +68,11 @@ let autosaveEpoch = 0;
 let pendingAutosave: { state: GameState; epoch: number } | null = null;
 let isSaving = false;
 let saveRun: Promise<void> = Promise.resolve();
+// Honest autosave-failure surfacing (Phase 8 item 8): failures are reported
+// to the player ONCE per game session — not silently swallowed, and not one
+// toast per week. The flag lives on the store so UI can render a persistent
+// degraded indicator; a successful write clears it.
+let autosaveFailureReported = false;
 const processSaveQueue = () => {
   if (isSaving) return;
   isSaving = true;
@@ -75,9 +83,25 @@ const processSaveQueue = () => {
         pendingAutosave = null;
         if (epoch !== autosaveEpoch) continue; // superseded — drop stale save
         try {
-          await saveGame(0, stateToSave);
+          const result = await saveGame(0, stateToSave);
+          if (!result.ok) {
+            console.error("[GameStore] Background autosave failed:", result.error ?? result.reason);
+            useGameStore.setState({ autosaveDegraded: true });
+            if (!autosaveFailureReported) {
+              autosaveFailureReported = true;
+              toast.error(
+                result.reason === "unavailable"
+                  ? "Autosave unavailable in this environment — progress is not being persisted. Use export if you need a backup."
+                  : "Autosave is failing — your progress may not be persisted.",
+                { duration: 8000 }
+              );
+            }
+          } else if (useGameStore.getState().autosaveDegraded) {
+            useGameStore.setState({ autosaveDegraded: false });
+          }
         } catch (err) {
           console.error("[GameStore] Background autosave failed:", err);
+          useGameStore.setState({ autosaveDegraded: true });
         }
       }
     } finally {
@@ -88,6 +112,7 @@ const processSaveQueue = () => {
 const invalidateAutosaves = () => {
   autosaveEpoch++;
   pendingAutosave = null;
+  autosaveFailureReported = false;
 };
 const queueAutosave = (stateToSave: GameState) => {
   pendingAutosave = { state: stateToSave, epoch: autosaveEpoch };
@@ -96,6 +121,7 @@ const queueAutosave = (stateToSave: GameState) => {
 
 export const useGameStore = create<GameStore>((set, get, ...args) => ({
   gameState: null,
+  autosaveDegraded: false,
 
   ...createProjectSlice(set, get, ...args),
   ...createFinanceSlice(set, get, ...args),
@@ -161,12 +187,14 @@ export const useGameStore = create<GameStore>((set, get, ...args) => ({
   saveToSlot: async (slot) => {
     const state = get().gameState;
     if (!state) return;
-    const result = await saveGame(slot, state);
+    const result = await saveGameManual(slot, state);
     if (!result.ok) {
       toast.error(
-        result.reason === "worker-unavailable"
-          ? "Save unavailable: persistence is not supported in this environment."
-          : "Save failed — your progress may not be persisted."
+        result.reason === "wrong-slot"
+          ? "That slot is reserved for autosave — choose slot 1 or 2."
+          : result.reason === "unavailable"
+            ? "Save unavailable: persistence is not supported in this environment."
+            : "Save failed — your progress may not be persisted."
       );
     }
   },
