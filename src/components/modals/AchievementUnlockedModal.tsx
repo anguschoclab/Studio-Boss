@@ -68,27 +68,27 @@ export const AchievementUnlockedModal: React.FC<{ payload?: AchievementUnlockedP
 
           {/* Label */}
           <div className="space-y-4">
-            <p className="text-[10px] font-black uppercase tracking-[0.8em] text-secondary/60 italic">
+            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-secondary/60">
               ACHIEVEMENT UNLOCKED
             </p>
-            <h2 className="text-5xl font-display font-black tracking-tighter uppercase italic leading-none text-foreground drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+            <h2 className="text-5xl font-display font-black tracking-tighter uppercase leading-none text-foreground">
               {achievement?.name ?? "MILESTONE REACHED"}
             </h2>
-            <p className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 leading-relaxed max-w-xs mx-auto">
+            <p className="text-sm font-black uppercase tracking-[0.15em] text-muted-foreground/50 leading-relaxed max-w-xs mx-auto">
               {achievement?.description ?? ""}
             </p>
           </div>
 
           {/* Week badge */}
           {achievement?.week && (
-            <div className="inline-flex items-center gap-4 px-8 py-3 border border-secondary/20 bg-secondary/5 text-[10px] font-black tracking-[0.4em] uppercase italic text-secondary/70">
+            <div className="inline-flex items-center gap-4 px-8 py-3 border border-secondary/20 bg-secondary/5 text-[10px] font-black tracking-[0.15em] uppercase text-secondary/70">
               WEEK {achievement.week} — PERMANENTLY RECORDED
             </div>
           )}
 
           <Button
             onClick={resolveCurrentModal}
-            className="w-full h-16 rounded-none bg-secondary text-black font-display font-black uppercase tracking-[0.4em] text-[11px] hover:bg-secondary/80 transition-all duration-700 shadow-[0_0_40px_rgba(var(--secondary),0.3)]"
+            className="w-full h-16 rounded-none bg-secondary text-black font-display font-black uppercase tracking-[0.15em] text-[11px] hover:bg-secondary/80 transition-all duration-700 shadow-[0_0_40px_rgba(var(--secondary),0.3)]"
           >
             ACKNOWLEDGE
           </Button>

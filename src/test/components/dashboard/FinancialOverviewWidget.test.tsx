@@ -107,16 +107,12 @@ describe("FinancialOverviewWidget Component", () => {
 
     render(<FinancialOverviewWidget />);
 
-    // Should display the valuation title
-    expect(screen.getByText((content) => content.includes("Studio Valuation"))).toBeDefined();
+    // Honest label: the chart plots cash balance, so the title says cash —
+    // pinning the honesty contract (was mislabeled "Studio Valuation").
+    expect(screen.getByText((content) => content.includes("Studio Cash"))).toBeDefined();
 
-    // Should display the trend description
-    expect(
-      screen.getByText(
-        (content) =>
-          content.includes("12-WEEK FISCAL VECTOR ANALYSIS") || content.includes("FISCAL VECTOR")
-      )
-    ).toBeDefined();
+    // Should display the honest description of what the chart shows
+    expect(screen.getByText((content) => content.includes("Weekly cash balance"))).toBeDefined();
 
     // Should render the chart container
     expect(screen.getByTestId("chart-container")).toBeDefined();

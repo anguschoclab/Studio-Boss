@@ -65,7 +65,7 @@ export const PackageDealOfferedModal = () => {
 
         <div className="space-y-5 py-4">
           {/* Reason / Narrative */}
-          <p className="text-sm text-muted-foreground italic border-l-2 border-yellow-400/40 pl-3">
+          <p className="text-sm text-muted-foreground border-l-2 border-yellow-400/40 pl-3">
             "{data.reason}"
           </p>
 

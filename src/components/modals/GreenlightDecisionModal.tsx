@@ -97,10 +97,10 @@ export const GreenlightDecisionModal = () => {
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-primary/40 to-primary" />
         <div className="p-10 space-y-8">
           <DialogHeader>
-            <DialogTitle className="font-display text-3xl font-black tracking-tighter uppercase italic text-foreground">
+            <DialogTitle className="font-display text-3xl font-black tracking-tighter uppercase text-foreground">
               Greenlight Committee
             </DialogTitle>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">
+            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
               {project.title} • {project.genre}
             </p>
           </DialogHeader>
@@ -108,38 +108,36 @@ export const GreenlightDecisionModal = () => {
           {/* Score */}
           <div className="flex items-center justify-between border border-white/10 bg-white/[0.02] p-5">
             <div>
-              <p className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">
+              <p className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
                 Recommendation
               </p>
-              <p className="text-xl font-display font-black italic text-primary">
+              <p className="text-xl font-display font-black text-primary">
                 {report.recommendation}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">
+              <p className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
                 Score
               </p>
-              <p className="text-4xl font-display font-black italic text-foreground">
-                {report.score}
-              </p>
+              <p className="text-4xl font-display font-black text-foreground">{report.score}</p>
             </div>
           </div>
 
           {/* Role + Schedule */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2 border border-white/10 p-4">
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50">
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/50">
                 <UserCheck className="h-3.5 w-3.5" /> Role Completeness
               </div>
-              <p className={cn("text-2xl font-display font-black italic", roleColor)}>
+              <p className={cn("text-2xl font-display font-black ", roleColor)}>
                 {report.roleCompleteness}%
               </p>
             </div>
             <div className="space-y-2 border border-white/10 p-4">
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50">
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/50">
                 <ShieldAlert className="h-3.5 w-3.5" /> Schedule Certainty
               </div>
-              <p className={cn("text-2xl font-display font-black italic", schedColor)}>
+              <p className={cn("text-2xl font-display font-black ", schedColor)}>
                 {report.scheduleCertainty}%
               </p>
             </div>

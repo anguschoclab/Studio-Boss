@@ -1,7 +1,7 @@
 import React from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Newspaper, Terminal, ArrowRight } from "lucide-react";
+import { Newspaper, ArrowRight } from "lucide-react";
 import { NewsEvent } from "@/engine/types";
 import { cn } from "@/lib/utils";
 
@@ -12,46 +12,48 @@ interface NewsStoryModalProps {
 }
 
 /**
- * Generate procedural article content from a headline
+ * Generate procedural article content from a headline.
+ * Body copy is sentence case — uppercase is reserved for headlines and
+ * micro-labels per the design bible; long-form uppercase prose is illegible.
  */
 function generateArticleContent(headline: NewsEvent): string[] {
   const paragraphs: string[] = [];
-  const text = headline.headline.toUpperCase();
+  const text = headline.headline;
 
   // Generate contextual paragraphs based on category
   if (headline.category === "market") {
     paragraphs.push(
-      `INDUSTRY ANALYSTS ARE CLOSELY WATCHING DEVELOPMENTS AS ${text}`,
-      `SOURCES CLOSE TO THE SITUATION SUGGEST THIS TREND COULD RESHAPE THE ENTERTAINMENT LANDSCAPE FOR THE COMING QUARTER. MULTIPLE EXECUTIVES SPEAKING ON CONDITION OF ANONYMITY CONFIRMED THE SIGNIFICANCE OF THESE NUMBERS.`,
-      `"THIS IS EXACTLY THE KIND OF MARKET SHIFT WE'VE BEEN ANTICIPATING," SAID ONE SENIOR ANALYST AT A MAJOR INVESTMENT BANK. "THE IMPLICATIONS FOR STUDIO VALUATIONS AND CONTENT SPENDING CANNOT BE UNDERSTATED."`,
-      `WALL STREET RESPONDED CAUTIOUSLY, WITH ENTERTAINMENT SECTOR STOCKS SHOWING MIXED SIGNALS IN EARLY TRADING. SEVERAL INSTITUTIONAL INVESTORS ARE REPORTEDLY REASSESSING THEIR POSITIONS IN LIGHT OF THESE DEVELOPMENTS.`
+      `Industry analysts are closely watching developments as ${text}.`,
+      `Sources close to the situation suggest this trend could reshape the entertainment landscape for the coming quarter. Multiple executives speaking on condition of anonymity confirmed the significance of these numbers.`,
+      `"This is exactly the kind of market shift we've been anticipating," said one senior analyst at a major investment bank. "The implications for studio valuations and content spending cannot be understated."`,
+      `Wall Street responded cautiously, with entertainment sector stocks showing mixed signals in early trading. Several institutional investors are reportedly reassessing their positions in light of these developments.`
     );
   } else if (headline.category === "talent") {
     paragraphs.push(
-      `IN A DEVELOPMENT THAT HAS SENT RIPPLES THROUGH THE INDUSTRY, ${text}`,
-      `INSIDERS DESCRIBE THE SITUATION AS A DEFINING MOMENT FOR THE TALENT INVOLVED, WITH REPRESENTATION AT MAJOR AGENCIES SCRAMBLING TO POSITION THEIR CLIENTS FAVORABLY.`,
-      `THE MOVE IS EXPECTED TO HAVE CASCADING EFFECTS ON UPCOMING PRODUCTIONS AND COULD SIGNIFICANTLY IMPACT THE CURRENT AWARDS SEASON TRAJECTORY.`,
-      `INDUSTRY OBSERVERS NOTE THIS FOLLOWS A BROADER PATTERN OF TALENT LEVERAGING THEIR MARKET POSITION IN AN INCREASINGLY COMPETITIVE LANDSCAPE.`
+      `In a development that has sent ripples through the industry, ${text}.`,
+      `Insiders describe the situation as a defining moment for the talent involved, with representation at major agencies scrambling to position their clients favorably.`,
+      `The move is expected to have cascading effects on upcoming productions and could significantly impact the current awards season trajectory.`,
+      `Industry observers note this follows a broader pattern of talent leveraging their market position in an increasingly competitive landscape.`
     );
   } else if (headline.category === "rival") {
     paragraphs.push(
-      `THE COMPETITIVE LANDSCAPE SHIFTED DRAMATICALLY AS ${text}`,
-      `THIS AGGRESSIVE MOVE HAS CAUGHT RIVALS OFF GUARD, FORCING SEVERAL STUDIOS TO RECONSIDER THEIR UPCOMING SLATE STRATEGY. BOARD MEMBERS AT COMPETING STUDIOS ARE REPORTEDLY CONVENING EMERGENCY SESSIONS.`,
-      `"WE'RE SEEING A CHESS MATCH PLAY OUT IN REAL TIME," NOTED ONE ENTERTAINMENT LAWYER. "THE STRATEGIC IMPLICATIONS OF THIS DECISION WILL BE FELT ACROSS THE INDUSTRY FOR YEARS TO COME."`,
-      `MARKET SHARE PROJECTIONS FOR THE COMING FISCAL YEAR ARE BEING REVISED ACROSS THE BOARD IN RESPONSE.`
+      `The competitive landscape shifted dramatically as ${text}.`,
+      `This aggressive move has caught rivals off guard, forcing several studios to reconsider their upcoming slate strategy. Board members at competing studios are reportedly convening emergency sessions.`,
+      `"We're seeing a chess match play out in real time," noted one entertainment lawyer. "The strategic implications of this decision will be felt across the industry for years to come."`,
+      `Market share projections for the coming fiscal year are being revised across the board in response.`
     );
   } else if (headline.category === "awards") {
     paragraphs.push(
-      `AWARDS SEASON HAS TAKEN AN UNEXPECTED TURN AS ${text}`,
-      `CAMPAIGN STRATEGISTS FOR COMPETING FILMS AND SERIES ARE RECALIBRATING THEIR APPROACHES, WITH SEVERAL HIGH-PROFILE FOR YOUR CONSIDERATION EVENTS BEING HASTILY REORGANIZED.`,
-      `VOTING MEMBERS CONTACTED FOR COMMENT EXPRESSED SURPRISE AT THE DEVELOPMENT, WITH MANY ACKNOWLEDGING IT COULD FUNDAMENTALLY ALTER THE RACE.`,
-      `HISTORICAL PRECEDENT SUGGESTS THIS TYPE OF LATE-BREAKING DEVELOPMENT TENDS TO FAVOR THE BOLDEST CAMPAIGNS.`
+      `Awards season has taken an unexpected turn as ${text}.`,
+      `Campaign strategists for competing films and series are recalibrating their approaches, with several high-profile For Your Consideration events being hastily reorganized.`,
+      `Voting members contacted for comment expressed surprise at the development, with many acknowledging it could fundamentally alter the race.`,
+      `Historical precedent suggests this type of late-breaking development tends to favor the boldest campaigns.`
     );
   } else {
     paragraphs.push(
-      `IN BREAKING ENTERTAINMENT NEWS, ${text}`,
-      `THE DEVELOPMENT COMES AT A CRUCIAL TIME FOR THE INDUSTRY, WITH MULTIPLE STAKEHOLDERS WEIGHING THE POTENTIAL IMPACT ON THEIR OPERATIONS.`,
-      `FURTHER DETAILS ARE EXPECTED TO EMERGE IN THE COMING DAYS AS THE SITUATION CONTINUES TO DEVELOP.`
+      `In breaking entertainment news, ${text}.`,
+      `The development comes at a crucial time for the industry, with multiple stakeholders weighing the potential impact on their operations.`,
+      `Further details are expected to emerge in the coming days as the situation continues to develop.`
     );
   }
 
@@ -87,30 +89,27 @@ export const NewsStoryModal: React.FC<NewsStoryModalProps> = ({ headline, open, 
             <div className="flex items-center gap-4">
               <div
                 className={cn(
-                  "px-4 py-1 text-[9px] font-black uppercase tracking-[0.4em] border rounded-none italic shadow-2xl",
+                  "px-4 py-1 text-[9px] font-black uppercase tracking-[0.15em] border rounded-none shadow-2xl",
                   style.color
                 )}
               >
                 {style.label}
               </div>
               <div className="h-4 w-px bg-white/10" />
-              <span className="text-[10px] font-black font-mono text-muted-foreground/40 italic tracking-widest uppercase">
+              <span className="text-[10px] font-black font-mono text-muted-foreground/40 tracking-widest uppercase">
                 WEEK {headline.week}
               </span>
             </div>
-            <Newspaper className="h-5 w-5 text-primary/20" />
+            <Newspaper className="h-5 w-5 text-primary/20" aria-hidden="true" />
           </div>
 
-          <h2 className="font-display font-black text-3xl leading-[1.1] tracking-tighter text-foreground uppercase italic drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+          <h2 className="font-display font-black text-3xl leading-[1.1] tracking-tighter text-foreground uppercase">
             {headline.headline.toUpperCase()}
           </h2>
 
-          <div className="flex items-center gap-3">
-            <div className="w-2 h-2 bg-primary rotate-45 shadow-[0_0_10px_rgba(var(--primary),0.5)]" />
-            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-primary italic">
-              THE TRADES // INDUSTRY REPORT
-            </p>
-          </div>
+          <p className="text-[11px] font-black uppercase tracking-[0.15em] text-primary">
+            The Trades · Industry Report
+          </p>
         </div>
 
         {/* Article Body */}
@@ -120,30 +119,23 @@ export const NewsStoryModal: React.FC<NewsStoryModalProps> = ({ headline, open, 
               <p
                 key={i}
                 className={cn(
-                  "text-[13px] leading-relaxed text-muted-foreground/60 font-medium italic tracking-tight uppercase",
-                  i === 0 && "text-foreground font-black border-l-2 border-primary pl-6 py-2"
+                  "text-[13px] leading-relaxed text-muted-foreground/70 font-medium tracking-tight",
+                  i === 0 && "text-foreground font-semibold border-l-2 border-primary pl-6 py-2"
                 )}
               >
                 {p}
               </p>
             ))}
-
-            <div className="pt-8 border-t border-white/5 flex items-center gap-4">
-              <Terminal className="h-4 w-4 text-primary/20" />
-              <p className="text-[10px] text-muted-foreground/20 italic uppercase tracking-[0.3em] font-black">
-                END OF REPORT
-              </p>
-            </div>
           </div>
         </ScrollArea>
 
         <div className="p-8 border-t border-white/5 flex justify-end bg-black/40">
           <button
-            aria-label="Dismiss intel and close window"
+            aria-label="Close article"
             onClick={onClose}
-            className="h-12 px-8 bg-white/5 border border-white/10 text-muted-foreground hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-all duration-700 font-black uppercase tracking-[0.4em] italic text-[10px] rounded-none group flex items-center gap-4"
+            className="h-12 px-8 bg-white/5 border border-white/10 text-muted-foreground hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-all duration-700 font-black uppercase tracking-[0.15em] text-[10px] rounded-none group flex items-center gap-4"
           >
-            DISMISS INTEL
+            Close
             <ArrowRight
               aria-hidden="true"
               className="h-4 w-4 group-hover:translate-x-2 transition-transform duration-700"

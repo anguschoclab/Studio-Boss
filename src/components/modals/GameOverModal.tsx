@@ -69,7 +69,7 @@ export const GameOverModal = () => {
         </div>
 
         {/* ---------------------------------------------------------------- */}
-        {/* Header                                                             */}
+        {/* Header */}
         {/* ---------------------------------------------------------------- */}
         <div className="space-y-6 relative">
           <div className="flex justify-center mb-10">
@@ -78,15 +78,15 @@ export const GameOverModal = () => {
             </div>
           </div>
 
-          <h1 className="font-display font-black text-8xl uppercase tracking-tighter text-rose-500 italic leading-none drop-shadow-[0_0_40px_rgba(244,63,94,0.6)]">
+          <h1 className="font-display font-black text-8xl uppercase tracking-tighter text-rose-500 leading-none">
             SYSTEM TERMINATED
           </h1>
 
           <div className="max-w-2xl mx-auto space-y-4">
-            <p className="text-[11px] font-black uppercase tracking-[0.5em] text-rose-500/60 italic">
+            <p className="text-[11px] font-black uppercase tracking-[0.15em] text-rose-500/60">
               CRITICAL FISCAL FAILURE
             </p>
-            <p className="text-sm font-medium text-muted-foreground/40 italic leading-relaxed uppercase tracking-tight">
+            <p className="text-sm font-medium text-muted-foreground/40 leading-relaxed uppercase tracking-tight">
               THE CREDITORS HAVE SEIZED ALL ASSETS. PRODUCTION SLATE DISSOLVED. THE HOLLYWOOD DREAM
               HAS REACHED TERMINAL STATUS.
             </p>
@@ -94,20 +94,20 @@ export const GameOverModal = () => {
         </div>
 
         {/* ---------------------------------------------------------------- */}
-        {/* Legacy Score                                                       */}
+        {/* Legacy Score */}
         {/* ---------------------------------------------------------------- */}
         <div className="rounded-none border border-primary/20 bg-primary/5 p-12 relative overflow-hidden shadow-2xl group">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent opacity-50" />
           <div className="relative z-10">
-            <p className="text-[11px] font-black uppercase tracking-[0.6em] text-primary italic mb-6">
+            <p className="text-[11px] font-black uppercase tracking-[0.15em] text-primary mb-6">
               HISTORICAL LEGACY SCORE
             </p>
-            <p className="font-display font-black text-9xl text-primary italic drop-shadow-[0_0_50px_rgba(var(--primary),0.5)] transition-all duration-1000 group-hover:scale-105">
+            <p className="font-display font-black text-9xl text-primary transition-all duration-1000 group-hover:scale-105">
               {stats.legacyScore.toLocaleString()}
             </p>
             <div className="mt-8 flex items-center justify-center gap-6">
               <div className="h-px bg-primary/20 w-12" />
-              <p className="text-[10px] font-black text-primary/40 uppercase tracking-[0.3em] italic">
+              <p className="text-[10px] font-black text-primary/40 uppercase tracking-[0.15em]">
                 PRESTIGE [{stats.prestige}] × 100 + CYCLES SURVIVED [{stats.weeksSurvived}] × 10
               </p>
               <div className="h-px bg-primary/20 w-12" />
@@ -116,7 +116,7 @@ export const GameOverModal = () => {
         </div>
 
         {/* ---------------------------------------------------------------- */}
-        {/* Key Stats Grid                                                     */}
+        {/* Key Stats Grid */}
         {/* ---------------------------------------------------------------- */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {[
@@ -153,10 +153,10 @@ export const GameOverModal = () => {
               )}
             >
               <span className="opacity-40">{stat.icon}</span>
-              <p className="text-[9px] font-black uppercase tracking-[0.3em] italic opacity-40 text-center">
+              <p className="text-[9px] font-black uppercase tracking-[0.15em] opacity-40 text-center">
                 {stat.label}
               </p>
-              <p className="text-xl font-display font-black italic tracking-tighter truncate w-full text-center">
+              <p className="text-xl font-display font-black tracking-tighter truncate w-full text-center">
                 {stat.value}
               </p>
             </div>
@@ -164,12 +164,12 @@ export const GameOverModal = () => {
         </div>
 
         {/* ---------------------------------------------------------------- */}
-        {/* Stats Breakdown (toggled)                                         */}
+        {/* Stats Breakdown (toggled) */}
         {/* ---------------------------------------------------------------- */}
         {showBreakdown && (
           <div className="rounded-none border border-white/10 bg-black/40 p-12 text-left space-y-10 animate-in slide-in-from-bottom-10 duration-700">
             <div>
-              <p className="mb-8 text-[11px] font-black uppercase tracking-[0.5em] text-primary italic border-b border-primary/20 pb-4">
+              <p className="mb-8 text-[11px] font-black uppercase tracking-[0.15em] text-primary border-b border-primary/20 pb-4">
                 FULL METRIC BREAKDOWN
               </p>
               <div className="space-y-6">
@@ -204,15 +204,12 @@ export const GameOverModal = () => {
                   },
                 ].map((item) => (
                   <div key={item.label} className="flex justify-between items-center group">
-                    <span className="text-[10px] font-black text-muted-foreground/30 uppercase tracking-[0.4em] italic group-hover:text-muted-foreground transition-colors">
+                    <span className="text-[10px] font-black text-muted-foreground/30 uppercase tracking-[0.15em] group-hover:text-muted-foreground transition-colors">
                       {item.label}
                     </span>
                     <div className="h-px bg-white/5 flex-1 mx-8" />
                     <span
-                      className={cn(
-                        "text-xl font-display font-black italic tracking-tighter",
-                        item.color
-                      )}
+                      className={cn("text-xl font-display font-black tracking-tighter", item.color)}
                     >
                       {item.value}
                     </span>
@@ -223,22 +220,22 @@ export const GameOverModal = () => {
 
             {/* Score formula breakdown */}
             <div className="mt-12 p-8 rounded-none border border-white/5 bg-white/[0.01]">
-              <p className="mb-6 text-[9px] font-black uppercase tracking-[0.4em] text-muted-foreground/40 italic flex items-center gap-3">
+              <p className="mb-6 text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40 flex items-center gap-3">
                 <Terminal className="h-3 w-3" />
                 LEGACY CALCULATION ALGORITHM
               </p>
               <div className="flex flex-wrap items-center gap-6">
-                <div className="px-4 py-2 border border-primary/20 bg-primary/5 text-primary text-sm font-black italic tracking-widest">
+                <div className="px-4 py-2 border border-primary/20 bg-primary/5 text-primary text-sm font-black tracking-widest">
                   {stats.prestige} PRESTIGE
                 </div>
                 <span className="text-muted-foreground/20 font-black">× 100</span>
                 <span className="text-muted-foreground/20 font-black">+</span>
-                <div className="px-4 py-2 border border-secondary/20 bg-secondary/5 text-secondary text-sm font-black italic tracking-widest">
+                <div className="px-4 py-2 border border-secondary/20 bg-secondary/5 text-secondary text-sm font-black tracking-widest">
                   {stats.weeksSurvived} WEEKS
                 </div>
                 <span className="text-muted-foreground/20 font-black">× 10</span>
                 <span className="text-muted-foreground/20 font-black">=</span>
-                <div className="px-6 py-3 bg-primary text-black text-lg font-black italic tracking-[0.2em]">
+                <div className="px-6 py-3 bg-primary text-black text-lg font-black tracking-[0.15em]">
                   {stats.legacyScore.toLocaleString()}
                 </div>
               </div>
@@ -247,12 +244,12 @@ export const GameOverModal = () => {
         )}
 
         {/* ---------------------------------------------------------------- */}
-        {/* Action Buttons                                                     */}
+        {/* Action Buttons */}
         {/* ---------------------------------------------------------------- */}
         <div className="flex justify-center gap-8 pt-10">
           <button
             onClick={() => setShowBreakdown((v) => !v)}
-            className="h-16 px-12 bg-white/5 border border-white/10 text-muted-foreground hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-all duration-700 font-black uppercase tracking-[0.5em] italic text-xs rounded-none group flex items-center gap-4"
+            className="h-16 px-12 bg-white/5 border border-white/10 text-muted-foreground hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-all duration-700 font-black uppercase tracking-[0.15em] text-xs rounded-none group flex items-center gap-4"
           >
             {showBreakdown ? "CLOSE METRICS" : "REVIEW METRICS"}
             <ArrowRight
@@ -265,7 +262,7 @@ export const GameOverModal = () => {
 
           <button
             onClick={clearGame}
-            className="h-16 px-16 bg-rose-600 text-black font-display font-black uppercase tracking-[0.6em] italic text-xs hover:bg-rose-500 hover:shadow-[0_0_80px_rgba(244,63,94,0.5)] hover:scale-[1.05] active:scale-95 transition-all duration-700 group relative overflow-hidden"
+            className="h-16 px-16 bg-rose-600 text-black font-display font-black uppercase tracking-[0.15em] text-xs hover:bg-rose-500 hover:shadow-[0_0_80px_rgba(244,63,94,0.5)] hover:scale-[1.05] active:scale-95 transition-all duration-700 group relative overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
             INITIATE NEW TIMELINE

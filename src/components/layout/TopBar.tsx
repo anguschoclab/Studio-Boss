@@ -39,25 +39,25 @@ export const TopBar = () => {
       >
         <div className="flex items-center gap-6 cursor-default group">
           <div className="flex flex-col">
-            <span className="text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.4em] leading-none mb-2 italic group-hover:text-primary transition-colors">
+            <span className="text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.15em] leading-none mb-2 group-hover:text-primary transition-colors">
               FISCAL PERIOD
             </span>
             <div className="flex items-center gap-3">
-              <span className="font-display font-black text-xl tracking-tighter uppercase italic text-foreground">
+              <span className="font-display font-black text-xl tracking-tighter uppercase text-foreground">
                 W{displayWeek}
               </span>
               <div className="w-1.5 h-1.5 bg-white/10 rotate-45" />
-              <span className="font-display font-black text-xl tracking-tighter uppercase italic text-muted-foreground/40">
+              <span className="font-display font-black text-xl tracking-tighter uppercase text-muted-foreground/40">
                 Y{year}
               </span>
             </div>
           </div>
           <div className="h-10 w-px bg-white/5" />
           <div className="flex flex-col">
-            <span className="text-[9px] text-muted-foreground/20 font-black uppercase tracking-[0.4em] leading-none mb-2 italic">
+            <span className="text-[9px] text-muted-foreground/20 font-black uppercase tracking-[0.15em] leading-none mb-2">
               QUARTER
             </span>
-            <span className="font-display font-black text-sm text-primary/60 italic">
+            <span className="font-display font-black text-sm text-primary/60">
               Q{Math.floor((displayWeek - 1) / 13) + 1}
             </span>
           </div>
@@ -74,14 +74,14 @@ export const TopBar = () => {
         {/* Cash Status */}
         <TooltipWrapper tooltip="Total liquid capital available for acquisitions and project funding.">
           <div className="flex flex-col items-end cursor-default group">
-            <span className="text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.4em] leading-none mb-2 italic group-hover:text-primary transition-colors">
+            <span className="text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.15em] leading-none mb-2 group-hover:text-primary transition-colors">
               LIQUID CAPITAL
             </span>
             <div className="flex items-center gap-3">
               {cashDelta !== 0 && (
                 <span
                   className={cn(
-                    "text-[10px] font-display font-black italic",
+                    "text-[10px] font-display font-black ",
                     cashDelta > 0 ? "text-emerald-500" : "text-rose-500"
                   )}
                 >
@@ -91,10 +91,8 @@ export const TopBar = () => {
               )}
               <span
                 className={cn(
-                  "font-display font-black text-2xl tracking-tighter italic",
-                  cash < 0
-                    ? "text-rose-500"
-                    : "text-primary drop-shadow-[0_0_15px_rgba(var(--primary),0.3)]"
+                  "font-display font-black text-2xl tracking-tighter ",
+                  cash < 0 ? "text-rose-500" : "text-primary"
                 )}
               >
                 {formatMoney(cash).toUpperCase()}
@@ -106,7 +104,7 @@ export const TopBar = () => {
         {/* Reputation/Prestige */}
         <TooltipWrapper tooltip="Studio reputation level. High prestige unlocks elite talent and better distribution terms.">
           <div className="flex flex-col items-end cursor-default group">
-            <span className="text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.4em] leading-none mb-2 italic group-hover:text-secondary transition-colors">
+            <span className="text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.15em] leading-none mb-2 group-hover:text-secondary transition-colors">
               PRESTIGE
             </span>
             <div className="flex items-center gap-3">
@@ -115,7 +113,7 @@ export const TopBar = () => {
                 className="h-4 w-4 text-secondary/40 group-hover:text-secondary transition-colors"
                 fill="currentColor"
               />
-              <span className="font-display font-black text-2xl text-secondary tracking-tighter italic">
+              <span className="font-display font-black text-2xl text-secondary tracking-tighter">
                 {studio.prestige}
               </span>
             </div>
@@ -125,7 +123,7 @@ export const TopBar = () => {
         {/* Project Pipeline Count */}
         <TooltipWrapper tooltip="Total number of properties currently in active development or production phases.">
           <div className="flex flex-col items-end cursor-default group">
-            <span className="text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.4em] leading-none mb-2 italic group-hover:text-foreground transition-colors">
+            <span className="text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.15em] leading-none mb-2 group-hover:text-foreground transition-colors">
               ACTIVE SLATE
             </span>
             <div className="flex items-center gap-3">
@@ -133,7 +131,7 @@ export const TopBar = () => {
                 aria-hidden="true"
                 className="h-4 w-4 text-muted-foreground/20 group-hover:text-foreground transition-colors"
               />
-              <span className="font-display font-black text-2xl text-foreground tracking-tighter italic">
+              <span className="font-display font-black text-2xl text-foreground tracking-tighter">
                 {activeProjectsList.length}
               </span>
             </div>
@@ -157,7 +155,7 @@ export const TopBar = () => {
         <button
           type="button"
           onClick={handleAdvanceWeek}
-          className="h-12 px-10 rounded-none bg-primary text-black font-display font-black uppercase tracking-[0.3em] text-[10px] italic flex items-center gap-4 transition-all duration-700 shadow-[0_0_50px_rgba(var(--primary),0.2)] hover:shadow-[0_0_80px_rgba(var(--primary),0.4)] hover:scale-[1.02] active:scale-95 group overflow-hidden relative focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none focus-visible:transition-none"
+          className="h-12 px-10 rounded-none bg-primary text-black font-display font-black uppercase tracking-[0.15em] text-[10px] flex items-center gap-4 transition-all duration-700 shadow-[0_0_50px_rgba(var(--primary),0.2)] hover:shadow-[0_0_80px_rgba(var(--primary),0.4)] hover:scale-[1.02] active:scale-95 group overflow-hidden relative focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none focus-visible:transition-none"
         >
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
           <FastForward className="h-5 w-5" strokeWidth={3} aria-hidden="true" />

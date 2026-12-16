@@ -48,7 +48,7 @@ export const SeriesConfigFields = ({
       {/* Format type select */}
       {isUnscripted ? (
         <div className="space-y-2">
-          <Label className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 font-black italic">
+          <Label className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 font-black">
             Unscripted Format
           </Label>
           <Select
@@ -57,7 +57,7 @@ export const SeriesConfigFields = ({
           >
             <SelectTrigger
               aria-label="Unscripted Format"
-              className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black italic uppercase tracking-tight text-xs"
+              className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black uppercase tracking-tight text-xs"
             >
               <SelectValue />
             </SelectTrigger>
@@ -66,7 +66,7 @@ export const SeriesConfigFields = ({
                 <SelectItem
                   key={key}
                   value={key}
-                  className="rounded-none font-display font-black italic uppercase text-[10px] tracking-widest py-3"
+                  className="rounded-none font-display font-black uppercase text-[10px] tracking-widest py-3"
                 >
                   {value.name}
                 </SelectItem>
@@ -76,13 +76,13 @@ export const SeriesConfigFields = ({
         </div>
       ) : (
         <div className="space-y-2">
-          <Label className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 font-black italic">
+          <Label className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 font-black">
             TV Format
           </Label>
           <Select value={tvFormat} onValueChange={(v) => onTvFormatChange(v as TvFormatKey)}>
             <SelectTrigger
               aria-label="TV Format"
-              className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black italic uppercase tracking-tight text-xs"
+              className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black uppercase tracking-tight text-xs"
             >
               <SelectValue />
             </SelectTrigger>
@@ -91,7 +91,7 @@ export const SeriesConfigFields = ({
                 <SelectItem
                   key={key}
                   value={key}
-                  className="rounded-none font-display font-black italic uppercase text-[10px] tracking-widest py-3"
+                  className="rounded-none font-display font-black uppercase text-[10px] tracking-widest py-3"
                 >
                   {value.name}
                 </SelectItem>
@@ -104,10 +104,10 @@ export const SeriesConfigFields = ({
       {/* Episodes slider */}
       <div className="space-y-3">
         <div className="flex justify-between items-center">
-          <Label className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 font-black italic">
+          <Label className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 font-black">
             Episodes
           </Label>
-          <span className="text-xs font-display font-black italic text-primary">{episodes}</span>
+          <span className="text-xs font-display font-black text-primary">{episodes}</span>
         </div>
         <input
           type="range"
@@ -125,7 +125,7 @@ export const SeriesConfigFields = ({
 
       {/* Release model select */}
       <div className="space-y-2">
-        <Label className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 font-black italic">
+        <Label className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 font-black">
           Release Model
         </Label>
         <Select
@@ -134,26 +134,26 @@ export const SeriesConfigFields = ({
         >
           <SelectTrigger
             aria-label="Release Model"
-            className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black italic uppercase tracking-tight text-xs"
+            className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black uppercase tracking-tight text-xs"
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="rounded-none border-white/10 bg-black/95 backdrop-blur-xl">
             <SelectItem
               value="weekly"
-              className="rounded-none font-display font-black italic uppercase text-[10px] tracking-widest py-3"
+              className="rounded-none font-display font-black uppercase text-[10px] tracking-widest py-3"
             >
               Weekly (Episodic)
             </SelectItem>
             <SelectItem
               value="binge"
-              className="rounded-none font-display font-black italic uppercase text-[10px] tracking-widest py-3"
+              className="rounded-none font-display font-black uppercase text-[10px] tracking-widest py-3"
             >
               Binge (All at once)
             </SelectItem>
             <SelectItem
               value="hybrid"
-              className="rounded-none font-display font-black italic uppercase text-[10px] tracking-widest py-3"
+              className="rounded-none font-display font-black uppercase text-[10px] tracking-widest py-3"
             >
               Hybrid (Split Season)
             </SelectItem>
@@ -161,7 +161,7 @@ export const SeriesConfigFields = ({
         </Select>
       </div>
 
-      <div className="flex items-center gap-3 pt-2 text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.3em] italic">
+      <div className="flex items-center gap-3 pt-2 text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.15em]">
         <Tv className="h-3 w-3 text-primary/40" strokeWidth={3} />
         {isUnscripted
           ? "Lower cost, faster production"

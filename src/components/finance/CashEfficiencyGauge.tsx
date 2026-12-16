@@ -33,7 +33,7 @@ export const CashEfficiencyGauge: React.FC<CashEfficiencyGaugeProps> = ({ score 
               <Cell
                 key={`cell-${index}`}
                 fill={COLORS[index % COLORS.length]}
-                className={index === 0 ? "drop-shadow-[0_0_15px_rgba(var(--primary),0.3)]" : ""}
+                className={index === 0 ? "" : ""}
               />
             ))}
             <Label
@@ -44,7 +44,7 @@ export const CashEfficiencyGauge: React.FC<CashEfficiencyGaugeProps> = ({ score 
                     <text
                       x={cx}
                       y={cy - 10}
-                      className="fill-foreground font-display font-black text-4xl italic"
+                      className="fill-foreground font-display font-black text-4xl"
                       textAnchor="middle"
                       dominantBaseline="middle"
                     >
@@ -53,7 +53,7 @@ export const CashEfficiencyGauge: React.FC<CashEfficiencyGaugeProps> = ({ score 
                     <text
                       x={cx}
                       y={cy + 25}
-                      className="fill-muted-foreground/20 font-black text-[8px] uppercase tracking-[0.3em] italic"
+                      className="fill-muted-foreground/20 font-black text-[8px] uppercase tracking-[0.15em]"
                       textAnchor="middle"
                       dominantBaseline="middle"
                     >

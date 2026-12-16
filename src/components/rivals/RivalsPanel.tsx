@@ -28,7 +28,7 @@ export const RivalsPanel = () => {
           size="sm"
           onClick={() => setActiveSubTab("intel")}
           className={cn(
-            "text-[10px] uppercase tracking-[0.3em] font-black h-10 px-8 rounded-none transition-all duration-500",
+            "text-[10px] uppercase tracking-[0.15em] font-black h-10 px-8 rounded-none transition-all duration-500",
             activeSubTab === "intel"
               ? "bg-white/5 text-primary border-b-2 border-primary"
               : "text-muted-foreground/40 hover:text-white"
@@ -41,7 +41,7 @@ export const RivalsPanel = () => {
           size="sm"
           onClick={() => setActiveSubTab("market")}
           className={cn(
-            "text-[10px] uppercase tracking-[0.3em] font-black h-10 px-8 rounded-none transition-all duration-500",
+            "text-[10px] uppercase tracking-[0.15em] font-black h-10 px-8 rounded-none transition-all duration-500",
             activeSubTab === "market"
               ? "bg-white/5 text-primary border-b-2 border-primary"
               : "text-muted-foreground/40 hover:text-white"
@@ -54,7 +54,7 @@ export const RivalsPanel = () => {
           size="sm"
           onClick={() => setActiveSubTab("agencies")}
           className={cn(
-            "text-[10px] uppercase tracking-[0.3em] font-black h-10 px-8 rounded-none transition-all duration-500",
+            "text-[10px] uppercase tracking-[0.15em] font-black h-10 px-8 rounded-none transition-all duration-500",
             activeSubTab === "agencies"
               ? "bg-white/5 text-primary border-b-2 border-primary"
               : "text-muted-foreground/40 hover:text-white"
@@ -72,8 +72,8 @@ export const RivalsPanel = () => {
             <div className="flex items-center justify-between pb-6 border-b border-white/5">
               <div className="flex items-center gap-3">
                 <Target className="w-5 h-5 text-destructive" />
-                <h3 className="font-display text-base font-black uppercase tracking-tighter italic text-foreground/90">
-                  Competitive Surveillance Matrix
+                <h3 className="font-display text-base font-black uppercase tracking-tighter text-foreground/90">
+                  Rival Intelligence
                 </h3>
               </div>
             </div>

@@ -106,12 +106,12 @@ export const TalentModal = () => {
 
             <div className="flex-1 pb-2">
               <div className="flex items-center gap-4 mb-2">
-                <h2 className="text-5xl font-black tracking-tighter text-white uppercase italic drop-shadow-2xl">
+                <h2 className="text-5xl font-black tracking-tighter text-white uppercase drop-shadow-2xl">
                   {talent.name}
                 </h2>
                 <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-none border border-white/10 shadow-xl">
                   <Star className="w-4 h-4 text-primary fill-primary" />
-                  <span className="text-xl font-black text-primary italic leading-none">
+                  <span className="text-xl font-black text-primary leading-none">
                     {talent.starMeter || 50}
                   </span>
                   <span className="text-[10px] uppercase font-black text-slate-500 tracking-widest ml-1">

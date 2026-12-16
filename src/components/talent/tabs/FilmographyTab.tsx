@@ -39,7 +39,7 @@ export const FilmographyTab = ({ talent }: FilmographyTabProps) => {
               <tr key={i} className="hover:bg-primary/5 transition-colors group">
                 <td className="px-8 py-5 text-slate-500 font-mono text-xs">{f.year}</td>
                 <td className="px-8 py-5">
-                  <p className="font-black text-white uppercase italic tracking-tight text-base group-hover:text-primary transition-colors">
+                  <p className="font-black text-white uppercase tracking-tight text-base group-hover:text-primary transition-colors">
                     {f.title}
                   </p>
                 </td>
@@ -58,7 +58,7 @@ export const FilmographyTab = ({ talent }: FilmographyTabProps) => {
                 </td>
                 <td className="px-8 py-5 text-right">
                   <div className="flex flex-col">
-                    <span className="font-black text-emerald-500 italic text-sm">
+                    <span className="font-black text-emerald-500 text-sm">
                       {f.type === "movie" ? formatMoney(f.gross) : "N/A"}
                     </span>
                     <span className="text-[9px] text-slate-500 font-black uppercase tracking-widest">

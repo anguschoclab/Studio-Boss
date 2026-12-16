@@ -39,16 +39,16 @@ export const BookmarksBoard = () => {
     <div className="space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-1000 h-full flex flex-col">
       {/* Executive Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 bg-white/[0.02] p-10 rounded-none border border-white/5 backdrop-blur-3xl relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-none blur-[120px] pointer-events-none -mr-48 -mt-48 opacity-40" />
+        {" "}
         <div className="flex items-center gap-8 relative z-10">
           <div className="w-20 h-20 rounded-none bg-primary/5 border border-primary/20 flex items-center justify-center shadow-[0_0_40px_rgba(var(--primary),0.15)]">
             <Bookmark className="h-10 w-10 text-primary" strokeWidth={1} />
           </div>
           <div className="space-y-2">
-            <h2 className="text-5xl font-display font-black tracking-tighter uppercase italic leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.05)]">
+            <h2 className="text-5xl font-display font-black tracking-tighter uppercase leading-none">
               WATCHLIST
             </h2>
-            <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.4em] flex items-center gap-4 italic">
+            <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.15em] flex items-center gap-4">
               BOOKMARKED ENTITIES
               <span className="w-1.5 h-1.5 bg-white/10" />
               <span className="text-foreground/40 font-display">
@@ -63,7 +63,7 @@ export const BookmarksBoard = () => {
         <EmptyState
           icon={Bookmark}
           title="WATCHLIST EMPTY"
-          message="NO ENTITIES ARE CURRENTLY UNDER SURVEILLANCE. BOOKMARK PROJECTS AND TALENT FROM THEIR RESPECTIVE HUBS."
+          message="No bookmarks yet. Bookmark projects and talent from their hubs to track them here."
           className="flex-1"
         />
       )}
@@ -73,10 +73,10 @@ export const BookmarksBoard = () => {
         <div className="space-y-8">
           <div className="flex items-center gap-6">
             <Layers className="h-6 w-6 text-primary" strokeWidth={2} />
-            <h3 className="text-2xl font-display font-black tracking-tighter uppercase italic text-foreground/80">
+            <h3 className="text-2xl font-display font-black tracking-tighter uppercase text-foreground/80">
               PROJECTS
             </h3>
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/20 italic">
+            <span className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/20">
               {bookmarkedProjects.length} TRACKED
             </span>
           </div>
@@ -93,10 +93,10 @@ export const BookmarksBoard = () => {
         <div className="space-y-8">
           <div className="flex items-center gap-6">
             <Users className="h-6 w-6 text-secondary" strokeWidth={2} />
-            <h3 className="text-2xl font-display font-black tracking-tighter uppercase italic text-foreground/80">
+            <h3 className="text-2xl font-display font-black tracking-tighter uppercase text-foreground/80">
               TALENT
             </h3>
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/20 italic">
+            <span className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/20">
               {bookmarkedTalent.length} TRACKED
             </span>
           </div>

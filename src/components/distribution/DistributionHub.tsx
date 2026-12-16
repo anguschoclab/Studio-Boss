@@ -14,10 +14,10 @@ export const DistributionHub: React.FC = () => {
           <Globe className="h-10 w-10 text-primary" strokeWidth={1} />
         </div>
         <div className="space-y-3">
-          <h2 className="text-7xl font-display font-black tracking-tighter uppercase italic leading-none drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+          <h2 className="text-4xl font-display font-black tracking-tighter uppercase leading-none">
             DISTRIBUTION
           </h2>
-          <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.5em] italic flex items-center gap-4">
+          <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.15em] flex items-center gap-4">
             DEALS
             <span className="w-1.5 h-1.5 bg-white/10" />
             STREAMING PLATFORMS
@@ -31,19 +31,19 @@ export const DistributionHub: React.FC = () => {
         <TabsList className="w-fit bg-white/[0.02] border border-white/5 mb-12 p-1 h-16 rounded-none">
           <TabsTrigger
             value="deals"
-            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.3em] text-[10px] data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none italic"
+            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.15em] text-[10px] data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none"
           >
             <Handshake className="h-4 w-4" /> DEALS DESK
           </TabsTrigger>
           <TabsTrigger
             value="streaming"
-            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.3em] text-[10px] data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none italic"
+            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.15em] text-[10px] data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none"
           >
             <Tv className="h-4 w-4" /> STREAMING
           </TabsTrigger>
           <TabsTrigger
             value="nielsen"
-            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.3em] text-[10px] data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none italic"
+            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.15em] text-[10px] data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none"
           >
             <BarChart3 className="h-4 w-4" /> NIELSEN RATINGS
           </TabsTrigger>

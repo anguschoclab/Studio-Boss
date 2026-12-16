@@ -120,7 +120,7 @@ export const TalentCard: React.FC<TalentCardProps> = ({ talent, className, onCli
           <div className="flex-1 min-w-0 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <h4 className="font-display font-black text-xl text-foreground/90 tracking-tighter uppercase italic leading-none group-hover:text-primary transition-all duration-700 truncate drop-shadow-[0_0_10px_rgba(255,255,255,0.05)]">
+                <h4 className="font-display font-black text-xl text-foreground/90 tracking-tighter uppercase leading-none group-hover:text-primary transition-all duration-700 truncate">
                   {talent.name}
                 </h4>
                 <button
@@ -150,11 +150,11 @@ export const TalentCard: React.FC<TalentCardProps> = ({ talent, className, onCli
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="bg-primary text-black font-black uppercase tracking-[0.2em] text-[8px] h-5 border-none px-2 flex items-center justify-center rounded-none italic shadow-[0_0_10px_rgba(var(--primary),0.2)]">
+                <div className="bg-primary text-black font-black uppercase tracking-[0.15em] text-[8px] h-5 border-none px-2 flex items-center justify-center rounded-none shadow-[0_0_10px_rgba(var(--primary),0.2)]">
                   {talent.roles[0]}
                 </div>
                 {talent.hasRazzie && (
-                  <div className="bg-red-500 text-white font-black uppercase tracking-[0.2em] text-[8px] h-5 border-none px-2 flex items-center justify-center rounded-none italic shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+                  <div className="bg-red-500 text-white font-black uppercase tracking-[0.15em] text-[8px] h-5 border-none px-2 flex items-center justify-center rounded-none shadow-[0_0_10px_rgba(239,68,68,0.2)]">
                     RAZZIE
                   </div>
                 )}
@@ -163,16 +163,16 @@ export const TalentCard: React.FC<TalentCardProps> = ({ talent, className, onCli
 
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <span className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.25em] italic">
+                <span className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.15em]">
                   {visualAge}Y {genderSymbol}
                 </span>
                 <span className="w-1 h-1 bg-white/10" />
-                <span className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.25em] truncate italic">
+                <span className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.15em] truncate">
                   {talent.demographics.country.toUpperCase()}
                 </span>
               </div>
               {agency && (
-                <p className="text-[9px] font-black text-secondary uppercase tracking-[0.2em] flex items-center gap-2 truncate italic group-hover:text-secondary/80 transition-all duration-700">
+                <p className="text-[9px] font-black text-secondary uppercase tracking-[0.15em] flex items-center gap-2 truncate group-hover:text-secondary/80 transition-all duration-700">
                   {agency.name.toUpperCase()}
                   {isPackager && <Package className="w-3 h-3 text-secondary animate-pulse" />}
                 </p>
@@ -184,34 +184,34 @@ export const TalentCard: React.FC<TalentCardProps> = ({ talent, className, onCli
         {/* Tactical Metrics Grid */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 pt-6 border-t border-white/5 relative z-10 mt-auto">
           <div className="space-y-2">
-            <div className="text-[8px] uppercase font-black tracking-[0.3em] text-muted-foreground/20 italic">
+            <div className="text-[8px] uppercase font-black tracking-[0.15em] text-muted-foreground/20">
               MARKET ASK
             </div>
-            <div className="font-display font-black text-sm text-emerald-400 tracking-tighter italic leading-none">
+            <div className="font-display font-black text-sm text-emerald-400 tracking-tighter leading-none">
               {formatMoney(talent.fee).toUpperCase()}
             </div>
           </div>
           <div className="space-y-2 text-right">
-            <div className="text-[8px] uppercase font-black tracking-[0.3em] text-muted-foreground/20 italic">
+            <div className="text-[8px] uppercase font-black tracking-[0.15em] text-muted-foreground/20">
               PRESTIGE
             </div>
-            <div className="font-display font-black text-sm text-primary tracking-tighter italic leading-none drop-shadow-[0_0_10px_rgba(var(--primary),0.3)]">
+            <div className="font-display font-black text-sm text-primary tracking-tighter leading-none">
               ★ {talent.prestige}
             </div>
           </div>
           <div className="space-y-2">
-            <div className="text-[8px] uppercase font-black tracking-[0.3em] text-muted-foreground/20 italic">
+            <div className="text-[8px] uppercase font-black tracking-[0.15em] text-muted-foreground/20">
               BO DRAW
             </div>
-            <div className="font-display font-black text-sm text-foreground/70 tracking-tighter italic leading-none">
+            <div className="font-display font-black text-sm text-foreground/70 tracking-tighter leading-none">
               {talent.draw}
             </div>
           </div>
           <div className="space-y-2 text-right">
-            <div className="text-[8px] uppercase font-black tracking-[0.3em] text-muted-foreground/20 italic">
+            <div className="text-[8px] uppercase font-black tracking-[0.15em] text-muted-foreground/20">
               VIBE
             </div>
-            <div className="font-display font-black text-sm text-foreground/70 tracking-tighter uppercase italic leading-none">
+            <div className="font-display font-black text-sm text-foreground/70 tracking-tighter uppercase leading-none">
               {talent.psychology?.mood > 70
                 ? "PEAK"
                 : talent.psychology?.mood > 40

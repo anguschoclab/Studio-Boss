@@ -20,7 +20,7 @@ export const ProjectOverviewTab = ({ project, scriptedProject }: ProjectOverview
       <div className="bg-black/40 p-5 rounded-none border border-white/5/50 space-y-4">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-primary" />
-          <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">
+          <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.15em]">
             Package Analysis
           </span>
         </div>
@@ -38,7 +38,7 @@ export const ProjectOverviewTab = ({ project, scriptedProject }: ProjectOverview
             />
           </div>
           {project.flavor && (
-            <div className="relative p-4 rounded-none bg-black/40 border-l-4 border-primary/40 italic text-sm text-slate-300">
+            <div className="relative p-4 rounded-none bg-black/40 border-l-4 border-primary/40 text-sm text-slate-300">
               "{project.flavor}"
             </div>
           )}
@@ -48,7 +48,7 @@ export const ProjectOverviewTab = ({ project, scriptedProject }: ProjectOverview
       <div className="bg-black/40 p-5 rounded-none border border-white/5/50 space-y-4">
         <div className="flex items-center gap-2">
           <DollarSign className="w-4 h-4 text-emerald-400" />
-          <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">
+          <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.15em]">
             P&L Forecast
           </span>
         </div>

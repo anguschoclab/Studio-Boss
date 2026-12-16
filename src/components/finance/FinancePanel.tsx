@@ -162,11 +162,11 @@ export const FinancePanel = () => {
             <Coins className="h-10 w-10 text-primary" strokeWidth={1} />
           </div>
           <div className="space-y-3">
-            <h2 className="text-7xl font-display font-black tracking-tighter uppercase italic leading-none drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+            <h2 className="text-4xl font-display font-black tracking-tighter uppercase leading-none">
               FISCAL INTELLIGENCE
             </h2>
-            <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.5em] italic">
-              TREASURY MANAGEMENT // PREDICTIVE FISCAL ANALYSIS
+            <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.15em]">
+              Treasury management and financial history
             </p>
           </div>
         </div>
@@ -175,7 +175,7 @@ export const FinancePanel = () => {
           <SheetTrigger asChild>
             <Button
               variant="outline"
-              className="font-display font-black uppercase tracking-[0.3em] text-[10px] h-14 px-10 gap-6 bg-white/[0.02] border-white/10 hover:bg-white hover:text-black transition-all duration-700 rounded-none shadow-[0_0_20px_rgba(255,255,255,0.05)]"
+              className="font-display font-black uppercase tracking-[0.15em] text-[10px] h-14 px-10 gap-6 bg-white/[0.02] border-white/10 hover:bg-white hover:text-black transition-all duration-700 rounded-none shadow-[0_0_20px_rgba(255,255,255,0.05)]"
             >
               <ReceiptText className="w-5 h-5" />
               GENERAL LEDGER
@@ -183,11 +183,11 @@ export const FinancePanel = () => {
           </SheetTrigger>
           <SheetContent className="w-[450px] sm:w-[600px] border-l border-white/5 bg-black/95 backdrop-blur-3xl p-16">
             <SheetHeader className="border-b border-white/5 pb-16">
-              <SheetTitle className="font-display text-5xl font-black uppercase italic tracking-tighter flex items-center gap-6 text-foreground leading-none">
+              <SheetTitle className="font-display text-5xl font-black uppercase tracking-tighter flex items-center gap-6 text-foreground leading-none">
                 <Coins className="w-12 h-12 text-primary" />
                 STUDIO LEDGER
               </SheetTitle>
-              <SheetDescription className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/20 italic mt-6">
+              <SheetDescription className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/20 mt-6">
                 HISTORICAL BENCHMARK DATA
               </SheetDescription>
             </SheetHeader>
@@ -202,32 +202,32 @@ export const FinancePanel = () => {
                   >
                     <div className="flex justify-between items-start mb-10">
                       <div className="space-y-3">
-                        <p className="text-[10px] text-muted-foreground/20 uppercase font-black tracking-[0.4em] leading-none italic">
+                        <p className="text-[10px] text-muted-foreground/20 uppercase font-black tracking-[0.15em] leading-none">
                           FISCAL YEAR
                         </p>
-                        <p className="text-6xl font-display font-black text-foreground italic leading-none drop-shadow-[0_0_10px_rgba(255,255,255,0.1)]">
+                        <p className="text-4xl font-display font-black text-foreground leading-none">
                           Y{s.year}
                         </p>
                       </div>
-                      <div className="flex items-center gap-3 px-4 py-2 border border-primary/20 bg-primary/5 text-[9px] font-black tracking-[0.3em] uppercase italic text-primary rounded-none shadow-[0_0_15px_rgba(var(--primary),0.1)]">
+                      <div className="flex items-center gap-3 px-4 py-2 border border-primary/20 bg-primary/5 text-[9px] font-black tracking-[0.15em] uppercase text-primary rounded-none shadow-[0_0_15px_rgba(var(--primary),0.1)]">
                         <ShieldCheck className="w-3 h-3" />
-                        VERIFIED SNAPSHOT
+                        YEAR-END SNAPSHOT
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-10">
                       <div className="space-y-4">
-                        <p className="text-[10px] text-muted-foreground/20 uppercase font-black tracking-[0.4em] flex items-center gap-4 italic">
+                        <p className="text-[10px] text-muted-foreground/20 uppercase font-black tracking-[0.15em] flex items-center gap-4">
                           <TrendingUp className="w-3.5 h-3.5 text-primary/40" /> TOTAL EQUITY
                         </p>
-                        <p className="text-2xl font-display font-black text-foreground tracking-tighter italic leading-none">
+                        <p className="text-2xl font-display font-black text-foreground tracking-tighter leading-none">
                           {formatMoney(s.funds).toUpperCase()}
                         </p>
                       </div>
                       <div className="space-y-4">
-                        <p className="text-[10px] text-muted-foreground/20 uppercase font-black tracking-[0.4em] flex items-center gap-4 italic">
+                        <p className="text-[10px] text-muted-foreground/20 uppercase font-black tracking-[0.15em] flex items-center gap-4">
                           <Package className="w-3.5 h-3.5 text-primary/40" /> IP VOLUME
                         </p>
-                        <p className="text-2xl font-display font-black tracking-tighter text-foreground italic leading-none">
+                        <p className="text-2xl font-display font-black tracking-tighter text-foreground leading-none">
                           {s.completedProjects} TITLES
                         </p>
                       </div>
@@ -238,10 +238,10 @@ export const FinancePanel = () => {
                 <div className="py-32 flex flex-col items-center text-center space-y-8 opacity-20">
                   <History className="w-16 h-16 text-muted-foreground" strokeWidth={1} />
                   <div className="space-y-3">
-                    <p className="text-xs font-black uppercase tracking-[0.5em] italic">
+                    <p className="text-xs font-black uppercase tracking-[0.15em]">
                       NO HISTORICAL DATA
                     </p>
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] max-w-[240px] leading-relaxed">
+                    <p className="text-[10px] font-black uppercase tracking-[0.15em] max-w-[240px] leading-relaxed">
                       BENCHMARKS ARE GENERATED AT THE CLOSE OF EACH FISCAL YEAR (WEEK 52).
                     </p>
                   </div>
@@ -256,21 +256,21 @@ export const FinancePanel = () => {
         <TabsList className="bg-white/[0.02] border border-white/5 p-1 h-16 rounded-none w-fit">
           <TabsTrigger
             value="current"
-            className="gap-6 font-display font-black uppercase tracking-[0.3em] text-[10px] h-14 px-12 data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none italic"
+            className="gap-6 font-display font-black uppercase tracking-[0.15em] text-[10px] h-14 px-12 data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none"
           >
             <LayoutDashboard className="w-4 h-4" />
             ACTIVE OPERATIONS
           </TabsTrigger>
           <TabsTrigger
             value="history"
-            className="gap-6 font-display font-black uppercase tracking-[0.3em] text-[10px] h-14 px-12 data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none italic"
+            className="gap-6 font-display font-black uppercase tracking-[0.15em] text-[10px] h-14 px-12 data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none"
           >
             <History className="w-4 h-4" />
             PERFORMANCE AUDIT
           </TabsTrigger>
           <TabsTrigger
             value="capital"
-            className="gap-6 font-display font-black uppercase tracking-[0.3em] text-[10px] h-14 px-12 data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none italic"
+            className="gap-6 font-display font-black uppercase tracking-[0.15em] text-[10px] h-14 px-12 data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none"
           >
             <Banknote className="w-4 h-4" />
             CAPITAL MARKETS
@@ -325,14 +325,14 @@ export const FinancePanel = () => {
               <div className="glass-card p-12 flex flex-col h-[500px] border border-white/5 rounded-none bg-black/40 shadow-2xl">
                 <div className="flex items-center justify-between mb-16 pb-8 border-b border-white/5">
                   <div className="space-y-2">
-                    <h3 className="text-3xl font-display font-black uppercase tracking-tighter italic leading-none text-foreground drop-shadow-[0_0_10px_rgba(255,255,255,0.05)]">
+                    <h3 className="text-3xl font-display font-black uppercase tracking-tighter leading-none text-foreground">
                       LIQUIDITY CURVE
                     </h3>
-                    <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.4em] italic">
-                      12-WEEK HISTORICAL VS 12-WEEK PROJECTED VECTOR
+                    <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.15em]">
+                      12-WEEK HISTORICAL VS 12-WEEK PROJECTED
                     </p>
                   </div>
-                  <div className="flex items-center gap-10 text-[9px] font-black tracking-[0.3em] uppercase text-muted-foreground/30 italic">
+                  <div className="flex items-center gap-10 text-[9px] font-black tracking-[0.15em] uppercase text-muted-foreground/30">
                     <div className="flex items-center gap-4">
                       <div className="w-3 h-3 rounded-none bg-primary shadow-[0_0_15px_rgba(var(--primary),0.5)]"></div>{" "}
                       HISTORY
@@ -395,7 +395,7 @@ export const FinancePanel = () => {
                           letterSpacing: "0.4em",
                           color: "rgba(255,255,255,0.3)",
                           marginBottom: "16px",
-                          fontStyle: "italic",
+                          fontStyle: "",
                         }}
                         formatter={(value, name) => [
                           formatMoney(value as number).toUpperCase(),
@@ -431,7 +431,7 @@ export const FinancePanel = () => {
             <div className="xl:col-span-1">
               <div className="glass-card flex flex-col h-full overflow-hidden border border-white/5 rounded-none bg-black/40 shadow-2xl">
                 <div className="p-10 border-b border-white/5 bg-white/[0.01]">
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/30 flex justify-between items-end italic">
+                  <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/30 flex justify-between items-end">
                     <span>DIRECT BURN RATES</span>
                     <span className="text-red-400 tracking-tighter text-2xl font-display font-black">
                       -{formatMoney(weeklyCosts).toUpperCase()}/WK
@@ -447,15 +447,15 @@ export const FinancePanel = () => {
                           className="p-10 hover:bg-white/[0.03] transition-all duration-700 group"
                         >
                           <div className="flex items-center justify-between mb-6">
-                            <span className="text-xl font-display font-black uppercase tracking-tight group-hover:text-primary transition-all duration-700 italic leading-none drop-shadow-[0_0_10px_rgba(255,255,255,0.05)]">
+                            <span className="text-xl font-display font-black uppercase tracking-tight group-hover:text-primary transition-all duration-700 leading-none">
                               {p.title}
                             </span>
-                            <span className="text-md font-display font-black text-red-400 tracking-tighter italic leading-none">
+                            <span className="text-md font-display font-black text-red-400 tracking-tighter leading-none">
                               -{formatMoney(p.weeklyCost).toUpperCase()}
                             </span>
                           </div>
                           <div className="flex items-center gap-8">
-                            <div className="text-[9px] font-black tracking-[0.3em] text-muted-foreground/20 uppercase italic h-6 px-4 border border-white/5 bg-white/[0.01] flex items-center justify-center rounded-none group-hover:text-muted-foreground/60 transition-all duration-700">
+                            <div className="text-[9px] font-black tracking-[0.15em] text-muted-foreground/20 uppercase h-6 px-4 border border-white/5 bg-white/[0.01] flex items-center justify-center rounded-none group-hover:text-muted-foreground/60 transition-all duration-700">
                               {p.state.replace("_", " ").toUpperCase()}
                             </div>
                             <div className="flex-1 h-[2px] bg-white/5 rounded-none overflow-hidden">
@@ -468,10 +468,10 @@ export const FinancePanel = () => {
                       <div className="py-32 flex flex-col items-center text-center space-y-8 opacity-20">
                         <TrendingUp className="w-16 h-16 text-muted-foreground" strokeWidth={1} />
                         <div className="space-y-3 px-12">
-                          <p className="text-xs font-black uppercase tracking-[0.5em] italic">
+                          <p className="text-xs font-black uppercase tracking-[0.15em]">
                             NO ACTIVE BURN
                           </p>
-                          <p className="text-[10px] font-black uppercase tracking-[0.2em] leading-relaxed">
+                          <p className="text-[10px] font-black uppercase tracking-[0.15em] leading-relaxed">
                             YOUR STUDIO CURRENTLY HAS NO ACTIVE PROJECTS INCURRING WEEKLY PRODUCTION
                             COSTS.
                           </p>
@@ -487,7 +487,7 @@ export const FinancePanel = () => {
           {/* Deep Economic Analytics */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
             <div className="glass-card p-12 bg-black/40 border border-white/5 rounded-none shadow-2xl">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/20 mb-12 pb-6 border-b border-white/5 italic flex items-center gap-4">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/20 mb-12 pb-6 border-b border-white/5 flex items-center gap-4">
                 <ArrowRightLeft className="w-4 h-4 text-primary/40" />
                 REVENUE MIX // 12W ANALYSIS
               </h3>
@@ -497,7 +497,7 @@ export const FinancePanel = () => {
             </div>
 
             <div className="glass-card p-12 bg-black/40 border border-white/5 rounded-none shadow-2xl">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/20 mb-12 pb-6 border-b border-white/5 italic flex items-center gap-4">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/20 mb-12 pb-6 border-b border-white/5 flex items-center gap-4">
                 <TrendingUp className="w-4 h-4 text-emerald-400/40" />
                 WEEKLY P&L WATERFALL
               </h3>
@@ -507,7 +507,7 @@ export const FinancePanel = () => {
             </div>
 
             <div className="glass-card p-12 bg-black/40 border border-white/5 rounded-none shadow-2xl">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/20 mb-12 pb-6 border-b border-white/5 italic flex items-center gap-4">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/20 mb-12 pb-6 border-b border-white/5 flex items-center gap-4">
                 <ShieldCheck className="w-4 h-4 text-secondary/40" />
                 FISCAL EFFICIENCY COEFFICIENT
               </h3>
@@ -520,7 +520,7 @@ export const FinancePanel = () => {
           {/* Project ROI Analytics */}
           <div className="glass-card overflow-hidden border border-white/5 rounded-none bg-black/40 shadow-2xl">
             <div className="p-10 border-b border-white/5 bg-white/[0.01]">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground italic flex items-center gap-4">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-foreground flex items-center gap-4">
                 <ShieldCheck className="w-4 h-4 text-primary/40" />
                 PROPERTY YIELD & ROI AUDIT
               </h3>
@@ -538,16 +538,16 @@ export const FinancePanel = () => {
                     >
                       <div className="flex items-start justify-between mb-10">
                         <div className="space-y-4">
-                          <h4 className="font-display font-black text-2xl tracking-tighter uppercase italic group-hover:text-primary transition-all duration-700 truncate max-w-[180px] leading-none drop-shadow-[0_0_10px_rgba(255,255,255,0.05)]">
+                          <h4 className="font-display font-black text-2xl tracking-tighter uppercase group-hover:text-primary transition-all duration-700 truncate max-w-[180px] leading-none">
                             {p.title}
                           </h4>
-                          <div className="text-[9px] font-black tracking-[0.3em] text-muted-foreground/20 uppercase border border-white/5 bg-white/[0.01] px-3 py-1.5 rounded-none h-fit w-fit italic group-hover:text-muted-foreground/60 transition-all duration-700">
+                          <div className="text-[9px] font-black tracking-[0.15em] text-muted-foreground/20 uppercase border border-white/5 bg-white/[0.01] px-3 py-1.5 rounded-none h-fit w-fit group-hover:text-muted-foreground/60 transition-all duration-700">
                             {(p.distributionStatus ?? "").toUpperCase()}
                           </div>
                         </div>
                         <div
                           className={cn(
-                            "text-[9px] font-black tracking-[0.4em] uppercase h-8 px-5 flex items-center border border-transparent rounded-none italic shadow-lg",
+                            "text-[9px] font-black tracking-[0.15em] uppercase h-8 px-5 flex items-center border border-transparent rounded-none shadow-lg",
                             isProfitable
                               ? "bg-emerald-400/10 text-emerald-400 border-emerald-400/20"
                               : "bg-red-400/10 text-red-400 border-red-400/20"
@@ -559,31 +559,29 @@ export const FinancePanel = () => {
 
                       <div className="space-y-8">
                         <div className="flex justify-between items-end">
-                          <span className="text-[10px] font-black text-muted-foreground/10 uppercase tracking-[0.3em] italic">
+                          <span className="text-[10px] font-black text-muted-foreground/10 uppercase tracking-[0.15em]">
                             GROSS YIELD
                           </span>
-                          <span className="text-xl font-display font-black text-emerald-400 tracking-tighter italic leading-none drop-shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+                          <span className="text-xl font-display font-black text-emerald-400 tracking-tighter leading-none">
                             {formatMoney(p.revenue).toUpperCase()}
                           </span>
                         </div>
                         <div className="flex justify-between items-end">
-                          <span className="text-[10px] font-black text-muted-foreground/10 uppercase tracking-[0.3em] italic">
+                          <span className="text-[10px] font-black text-muted-foreground/10 uppercase tracking-[0.15em]">
                             TOTAL SPEND
                           </span>
-                          <span className="text-xl font-display font-black text-red-400 tracking-tighter italic leading-none drop-shadow-[0_0_10px_rgba(244,63,94,0.2)]">
+                          <span className="text-xl font-display font-black text-red-400 tracking-tighter leading-none">
                             {formatMoney(p.budget + (p.marketingBudget || 0)).toUpperCase()}
                           </span>
                         </div>
                         <div className="pt-8 border-t border-white/5 flex justify-between items-center">
-                          <span className="text-[11px] font-black uppercase tracking-[0.4em] text-muted-foreground/40 italic">
+                          <span className="text-[11px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
                             YIELD RATIO
                           </span>
                           <span
                             className={cn(
-                              "text-4xl font-display font-black tracking-tighter italic leading-none",
-                              isProfitable
-                                ? "text-emerald-400 drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                                : "text-red-400 drop-shadow-[0_0_15px_rgba(244,63,94,0.3)]"
+                              "text-4xl font-display font-black tracking-tighter leading-none",
+                              isProfitable ? "text-emerald-400" : "text-red-400"
                             )}
                           >
                             {roi.toFixed(2)}x
@@ -598,10 +596,10 @@ export const FinancePanel = () => {
                   <div className="py-48 flex flex-col items-center text-center space-y-10 opacity-20">
                     <Coins className="w-20 h-20 text-muted-foreground" strokeWidth={1} />
                     <div className="space-y-4 px-12">
-                      <p className="text-sm font-black uppercase tracking-[0.6em] italic">
+                      <p className="text-sm font-black uppercase tracking-[0.15em]">
                         NO ACTIVE CATALOG
                       </p>
-                      <p className="text-xs font-black uppercase tracking-[0.3em] leading-relaxed max-w-[400px]">
+                      <p className="text-xs font-black uppercase tracking-[0.15em] leading-relaxed max-w-[400px]">
                         PROPERTIES WILL APPEAR HERE FOR ROI AUDITING ONCE THEY HAVE CONCLUDED THEIR
                         PRIMARY DISTRIBUTION WINDOWS.
                       </p>

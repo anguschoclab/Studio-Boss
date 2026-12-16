@@ -18,7 +18,7 @@ export const ProjectDetailHeader = ({ project, seriesProject }: ProjectDetailHea
       <div className="space-y-1">
         <div className="flex items-center gap-3">
           <Type className="w-6 h-6 text-primary" />
-          <DialogTitle className="font-serif text-3xl font-black tracking-tight text-white uppercase italic">
+          <DialogTitle className="font-serif text-3xl font-black tracking-tight text-white uppercase">
             {project.title}
           </DialogTitle>
         </div>
@@ -27,7 +27,7 @@ export const ProjectDetailHeader = ({ project, seriesProject }: ProjectDetailHea
             variant="outline"
             className="text-secondary border-secondary/30 uppercase font-black text-[10px] tracking-widest"
           >
-            {project.state}
+            {project.state.replace(/_/g, " ")}
           </Badge>
           <div className="h-1 w-1 rounded-none bg-slate-700" />
           <span className="text-[10px] uppercase font-bold text-muted-foreground">

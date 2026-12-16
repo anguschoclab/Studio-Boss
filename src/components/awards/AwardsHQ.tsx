@@ -49,9 +49,7 @@ export const AwardsHQ: React.FC = () => {
             <div className="p-2 rounded-none bg-amber-500/10 border border-amber-500/20">
               <Trophy className="w-6 h-6 text-amber-500" />
             </div>
-            <h1 className="text-4xl font-black italic uppercase tracking-tighter text-white">
-              Awards HQ
-            </h1>
+            <h1 className="text-4xl font-black uppercase tracking-tighter text-white">Awards HQ</h1>
           </div>
           <p className="text-sm text-slate-400 font-bold uppercase tracking-widest opacity-70">
             For Your Consideration • Season Cycle {Math.floor(gameState.week / 52) + 1}
@@ -126,7 +124,7 @@ export const AwardsHQ: React.FC = () => {
                 {stat.label}
               </span>
             </div>
-            <div className="text-2xl font-black text-white italic tracking-tighter">{stat.val}</div>
+            <div className="text-2xl font-black text-white tracking-tighter">{stat.val}</div>
           </div>
         ))}
       </div>
@@ -134,7 +132,7 @@ export const AwardsHQ: React.FC = () => {
       {/* Awards Probability Outlook */}
       {awardsProbability.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-xs font-black uppercase tracking-[0.3em] text-slate-500">
+          <h2 className="text-xs font-black uppercase tracking-[0.15em] text-slate-500">
             Awards Probability Outlook
           </h2>
           <div className="glass-card p-6 rounded-none">
@@ -145,7 +143,7 @@ export const AwardsHQ: React.FC = () => {
 
       {/* Projects Grid */}
       <div className="space-y-4">
-        <h2 className="text-xs font-black uppercase tracking-[0.3em] text-slate-500">
+        <h2 className="text-xs font-black uppercase tracking-[0.15em] text-slate-500">
           Eligible Contenders (Last 52 Weeks)
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -169,7 +167,7 @@ export const AwardsHQ: React.FC = () => {
                   <div className="flex justify-between items-start mb-6">
                     <div className="space-y-1">
                       <h3
-                        className="text-xl font-black italic uppercase tracking-tight text-white group-hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="text-xl font-black uppercase tracking-tight text-white group-hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         role="button"
                         aria-label={`View details for ${project.title}`}
                         tabIndex={0}
@@ -191,7 +189,7 @@ export const AwardsHQ: React.FC = () => {
                       <div className="text-right">
                         <div
                           className={cn(
-                            "text-3xl font-black italic tracking-tighter",
+                            "text-3xl font-black tracking-tighter",
                             (project.reception?.metaScore || 0) >= 75
                               ? "text-emerald-500"
                               : (project.reception?.metaScore || 0) >= 40
@@ -209,7 +207,7 @@ export const AwardsHQ: React.FC = () => {
                         <div className="text-[9px] font-black uppercase text-slate-600 tracking-widest">
                           Win Odds
                         </div>
-                        <div className="text-2xl font-black italic tracking-tighter text-amber-500 tabular-nums">
+                        <div className="text-2xl font-black tracking-tighter text-amber-500 tabular-nums">
                           {oddsById[project.id] ?? 0}%
                         </div>
                       </div>
@@ -225,7 +223,7 @@ export const AwardsHQ: React.FC = () => {
                             <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest">
                               Active Campaign
                             </p>
-                            <p className="text-xs font-bold text-white uppercase italic">
+                            <p className="text-xs font-bold text-white uppercase">
                               {campaign.targetCategories?.join(", ") || "FYC Outreach"}
                             </p>
                           </div>

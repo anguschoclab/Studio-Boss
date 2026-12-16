@@ -713,7 +713,7 @@ The Finance Panel has the highest data complexity in the game. These rules gover
 **Studio Header Rules:**
 
 - Studio name as the screen title (upright, not italic), with the archetype badge (`MAJOR` / `MID-TIER` / `INDIE`) drawn from real studio state.
-- **Market position must be derived, never hardcoded.** Show the studio's real standing: a descriptor (`Market Leader` / `Major Player` / `Established Studio` / `Challenger`) computed from rank, plus the literal `Rank #X of Y · Z% capital`. Capital share is the studio's share of total industry cash — the same metric the engine's antitrust system uses to gauge dominance. A static label like "MAJOR CHALLENGER" that ignores actual state is prohibited (see §16.5).
+- **Market position must be derived, never hardcoded.** Show the studio's real standing: a descriptor (`Market Leader` / `Major Player` / `Established Studio` / `Challenger`) computed from rank, plus the literal `Rank #X of Y · Z% capital`. Capital share is the studio's cash as a share of total industry cash. It is NOT the regulator's antitrust measure — that is a separate prestige-and-audience composite (`RegulatorSystem.getMarketShare`) surfaced on the M&A screen; the two metrics must never be conflated in labels or copy. A static label like "MAJOR CHALLENGER" that ignores actual state is prohibited (see §16.5).
 
 **KPI Row Rules:**
 

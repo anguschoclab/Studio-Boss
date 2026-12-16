@@ -24,9 +24,9 @@ export const KnownForTab = ({ talent }: KnownForTabProps) => {
               <Star className="w-20 h-20" />
             </div>
             <div className="w-12 h-12 rounded-none bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-6 group-hover:bg-primary group-hover:text-black transition-all duration-300">
-              <span className="font-black italic text-xl">#</span>
+              <span className="font-black text-xl">#</span>
             </div>
-            <h4 className="text-2xl font-black tracking-tighter text-white uppercase italic truncate mb-2">
+            <h4 className="text-2xl font-black tracking-tighter text-white uppercase truncate mb-2">
               {title}
             </h4>
             <Badge className="bg-slate-800 text-slate-400 border-slate-700 uppercase text-[10px] font-black">
@@ -36,7 +36,7 @@ export const KnownForTab = ({ talent }: KnownForTabProps) => {
         ))}
         {(!talent.knownFor || talent.knownFor.length === 0) && (
           <div className="col-span-3 py-20 text-center border-2 border-dashed border-white/5 rounded-none">
-            <p className="text-slate-500 font-black uppercase tracking-widest italic opacity-40">
+            <p className="text-slate-500 font-black uppercase tracking-widest opacity-40">
               No Significant Hits Recorded
             </p>
           </div>
@@ -51,7 +51,7 @@ export const KnownForTab = ({ talent }: KnownForTabProps) => {
           {talent.highestSalaryMovie ? (
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-black text-white italic">{talent.highestSalaryMovie.project}</p>
+                <p className="font-black text-white">{talent.highestSalaryMovie.project}</p>
                 <p className="text-[10px] text-slate-500 font-bold">
                   {talent.highestSalaryMovie.year}
                 </p>
@@ -61,7 +61,7 @@ export const KnownForTab = ({ talent }: KnownForTabProps) => {
               </p>
             </div>
           ) : (
-            <p className="text-xs italic text-slate-600">No data recorded</p>
+            <p className="text-xs text-slate-600">No data recorded</p>
           )}
         </div>
         <div className="bg-black/40 p-6 rounded-none border border-white/5">
@@ -71,7 +71,7 @@ export const KnownForTab = ({ talent }: KnownForTabProps) => {
           {talent.highestSalaryTv ? (
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-black text-white italic">{talent.highestSalaryTv.project}</p>
+                <p className="font-black text-white">{talent.highestSalaryTv.project}</p>
                 <p className="text-[10px] text-slate-500 font-bold">
                   {talent.highestSalaryTv.year}
                 </p>
@@ -81,7 +81,7 @@ export const KnownForTab = ({ talent }: KnownForTabProps) => {
               </p>
             </div>
           ) : (
-            <p className="text-xs italic text-slate-600">No data recorded</p>
+            <p className="text-xs text-slate-600">No data recorded</p>
           )}
         </div>
       </div>

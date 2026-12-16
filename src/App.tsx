@@ -16,16 +16,27 @@ import NotFound from "./pages/NotFound";
 const NewGame = lazy(() => import("./pages/NewGame"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 
-import { GlobalThemeProvider } from "./components/Theme/GlobalThemeProvider";
+/**
+ * Honest lazy-route loading state: a full-viewport restrained indicator so the
+ * layout does not jump when the chunk resolves. No fabricated progress
+ * theatre — just an honest "loading" in the design system's voice.
+ */
+const RouteLoadingFallback = () => (
+  <div className="flex min-h-screen items-center justify-center bg-background">
+    <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground">
+      Loading
+    </p>
+  </div>
+);
 
 const rootRoute = createRootRoute({
   component: () => (
-    <GlobalThemeProvider>
-      <Suspense fallback={null}>
+    <>
+      <Suspense fallback={<RouteLoadingFallback />}>
         <Outlet />
       </Suspense>
       <Sonner />
-    </GlobalThemeProvider>
+    </>
   ),
   notFoundComponent: () => <NotFound />,
 });
@@ -69,9 +80,9 @@ const App = () => {
   useKeyboardShortcuts();
 
   return (
-          <TooltipProvider delayDuration={300}>
-        <RouterProvider router={router} />
-      </TooltipProvider>
+    <TooltipProvider delayDuration={300}>
+      <RouterProvider router={router} />
+    </TooltipProvider>
   );
 };
 

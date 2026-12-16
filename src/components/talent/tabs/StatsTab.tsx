@@ -58,7 +58,7 @@ export const StatsTab = ({ talent, statData }: StatsTabProps) => {
                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">
                   Career Momentum
                 </p>
-                <h4 className="text-3xl font-black text-white italic">
+                <h4 className="text-3xl font-black text-white">
                   {talent.momentum || 0}
                   <span className="text-lg text-slate-500">/100</span>
                 </h4>

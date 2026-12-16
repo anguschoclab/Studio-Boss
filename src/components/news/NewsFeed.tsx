@@ -74,13 +74,13 @@ export const NewsFeed = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <History className="h-4 w-4 text-primary" strokeWidth={3} />
-            <h3 className="font-display text-xs font-black uppercase tracking-[0.4em] text-foreground italic leading-none">
+            <h3 className="font-display text-xs font-black uppercase tracking-[0.15em] text-foreground leading-none">
               INDUSTRY HISTORY
             </h3>
           </div>
           <Badge
             variant="outline"
-            className="text-[9px] font-black border-white/10 bg-white/5 text-muted-foreground/60 rounded-md italic"
+            className="text-[9px] font-black border-white/10 bg-white/5 text-muted-foreground/60 rounded-md"
           >
             {history.length} EVENTS
           </Badge>
@@ -92,7 +92,7 @@ export const NewsFeed = () => {
             type="button"
             aria-pressed={filter === "ALL"}
             onClick={() => setFilter("ALL")}
-            className={`rounded-md text-[9px] font-black uppercase tracking-[0.2em] transition-all duration-700 border italic focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none p-3 ${
+            className={`rounded-md text-[9px] font-black uppercase tracking-[0.15em] transition-all duration-700 border focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none p-3 ${
               filter === "ALL"
                 ? "bg-primary text-black border-primary shadow-[0_0_15px_rgba(var(--primary),0.2)]"
                 : "bg-white/[0.02] text-muted-foreground/40 border-white/5 hover:border-white/20"
@@ -106,7 +106,7 @@ export const NewsFeed = () => {
               type="button"
               aria-pressed={filter === type}
               onClick={() => setFilter(type)}
-              className={`rounded-md text-[9px] font-black uppercase tracking-[0.2em] transition-all duration-700 border flex items-center gap-2 italic whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none p-3 ${
+              className={`rounded-md text-[9px] font-black uppercase tracking-[0.15em] transition-all duration-700 border flex items-center gap-2 whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none p-3 ${
                 filter === type
                   ? "bg-primary text-black border-primary shadow-[0_0_15px_rgba(var(--primary),0.2)]"
                   : "bg-white/[0.02] text-muted-foreground/40 border-white/5 hover:border-white/20"
@@ -155,19 +155,19 @@ export const NewsFeed = () => {
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.2em] italic">
+                  <span className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.15em]">
                     WEEK {item.week}
                   </span>
                   {item.impact && (
-                    <span className="text-[9px] font-black text-primary tracking-[0.1em] italic">
+                    <span className="text-[9px] font-black text-primary tracking-[0.1em]">
                       {item.impact.toUpperCase()}
                     </span>
                   )}
                 </div>
-                <h4 className="text-xs font-black text-foreground group-hover:text-primary transition-all duration-700 leading-none uppercase italic tracking-tight">
+                <h4 className="text-xs font-black text-foreground group-hover:text-primary transition-all duration-700 leading-none uppercase tracking-tight">
                   {item.headline}
                 </h4>
-                <p className="text-[10px] text-muted-foreground/60 leading-relaxed font-black uppercase tracking-wider italic line-clamp-2 group-hover:line-clamp-none transition-all duration-700">
+                <p className="text-[10px] text-muted-foreground/60 leading-relaxed font-black uppercase tracking-wider line-clamp-2 group-hover:line-clamp-none transition-all duration-700">
                   {item.description}
                 </p>
               </div>

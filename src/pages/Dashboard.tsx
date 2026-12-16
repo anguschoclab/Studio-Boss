@@ -63,8 +63,10 @@ const Dashboard: React.FC = () => {
   const { activeTab, showSettings, setShowSettings } = useUIStore();
   const reduceMotion = useSettingsStore((s) => s.reduceMotion);
   const devAutoInit = useGameStore((s) => s.devAutoInit);
-  const searchParams = new URLSearchParams(window.location.search);
-  const isAutoStarting = searchParams.get("autoStart") === "true";
+  // autoStart is a dev/e2e-only test hook — statically eliminated from
+  // production builds (see TitleScreen for the primary gate).
+  const isAutoStarting =
+    import.meta.env.DEV && new URLSearchParams(window.location.search).get("autoStart") === "true";
 
   React.useEffect(() => {
     if (!gameState && isAutoStarting) {
@@ -90,8 +92,7 @@ const Dashboard: React.FC = () => {
       <div className="flex-1 flex flex-col h-screen overflow-hidden overflow-y-auto relative custom-scrollbar">
         <TopBar />
         <main className="flex-1 w-full bg-gradient-to-br from-background via-background to-primary/5 p-4 md:p-6 lg:p-8 relative">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-none blur-[150px] -z-10 pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-secondary/5 rounded-none blur-[120px] -z-10 pointer-events-none" />
+          {" "}
           <div className="container mx-auto max-w-[1600px] px-8 h-full flex flex-col">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div

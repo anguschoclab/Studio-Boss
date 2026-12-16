@@ -81,7 +81,7 @@ export const ProjectCampaignsTab = ({
             {activeCampaign ? (
               <div className="p-4 rounded-none bg-amber-500/10 border border-amber-500/30">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-xs font-black text-amber-500 uppercase italic">
+                  <span className="text-xs font-black text-amber-500 uppercase">
                     Active Outreach
                   </span>
                   <Badge className="bg-amber-500 text-black font-black">
@@ -109,7 +109,7 @@ export const ProjectCampaignsTab = ({
                     ))}
                   </div>
                 )}
-                <p className="text-[10px] text-slate-300 font-medium leading-relaxed italic border-l border-amber-500/30 pl-3">
+                <p className="text-[10px] text-slate-300 font-medium leading-relaxed border-l border-amber-500/30 pl-3">
                   "Direct studio outreach with Academy voters is amplifying {project.title}'s
                   prestige profile."
                 </p>

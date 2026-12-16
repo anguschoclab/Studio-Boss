@@ -27,13 +27,17 @@ const TitleScreen = () => {
     };
     fetchSlots();
 
-    // Handle Auto-Start redirect
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("autoStart") === "true") {
-      if (!useGameStore.getState().gameState) {
-        useGameStore.getState().devAutoInit();
+    // Auto-start is a deliberate e2e/dev test hook only — the whole branch is
+    // tree-shaken out of production builds (import.meta.env.DEV is statically
+    // false there), so the bypass cannot exist in a shipped artifact.
+    if (import.meta.env.DEV) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("autoStart") === "true") {
+        if (!useGameStore.getState().gameState) {
+          useGameStore.getState().devAutoInit();
+        }
+        navigate({ to: "/dashboard" });
       }
-      navigate({ to: "/dashboard" });
     }
     return () => {
       isMounted = false;
@@ -59,9 +63,7 @@ const TitleScreen = () => {
     const result = await exportSlotToFile(slot);
     if (!result.ok) {
       toast.error(
-        result.reason === "unavailable"
-          ? "Export requires the desktop app"
-          : "Export failed"
+        result.reason === "unavailable" ? "Export requires the desktop app" : "Export failed"
       );
     } else {
       toast.success("Save exported");
@@ -102,13 +104,13 @@ const TitleScreen = () => {
 
       <div className="relative z-10 text-center space-y-20 animate-in fade-in duration-1000">
         <div className="space-y-6">
-          <div className="inline-flex items-center gap-4 px-6 py-2 bg-primary/5 border border-primary/20 text-[10px] font-black uppercase tracking-[0.5em] italic text-primary mb-4 shadow-[0_0_20px_rgba(var(--primary),0.1)]">
+          <div className="inline-flex items-center gap-4 px-6 py-2 bg-primary/5 border border-primary/20 text-[10px] font-black uppercase tracking-[0.15em] text-primary mb-4 shadow-[0_0_20px_rgba(var(--primary),0.1)]">
             <Shield className="w-4 h-4" /> SECURE CONSOLE ACCESS
           </div>
-          <h1 className="text-9xl font-black tracking-tighter uppercase text-foreground leading-none drop-shadow-[0_0_50px_rgba(255,255,255,0.1)] italic select-none">
-            STUDIO <span className="text-primary italic">BOSS</span>
+          <h1 className="text-9xl font-black tracking-tighter uppercase text-foreground leading-none select-none">
+            STUDIO <span className="text-primary">BOSS</span>
           </h1>
-          <p className="text-muted-foreground/40 text-xs font-black uppercase tracking-[0.8em] italic leading-none pl-4">
+          <p className="text-muted-foreground/40 text-xs font-black uppercase tracking-[0.15em] leading-none pl-4">
             BUILD YOUR EMPIRE. CONTROL THE NARRATIVE.
           </p>
         </div>
@@ -117,7 +119,7 @@ const TitleScreen = () => {
           <Button
             onClick={() => navigate({ to: "/new-game" })}
             size="lg"
-            className="w-full h-20 text-xl font-black tracking-[0.3em] uppercase italic bg-primary text-black hover:bg-primary/90 rounded-none shadow-[0_0_30px_rgba(var(--primary),0.2)] group transition-all duration-700"
+            className="w-full h-20 text-xl font-black tracking-[0.15em] uppercase bg-primary text-black hover:bg-primary/90 rounded-none shadow-[0_0_30px_rgba(var(--primary),0.2)] group transition-all duration-700"
           >
             <Play className="mr-4 h-5 w-5 fill-current group-hover:scale-125 transition-transform" />
             INITIALIZE EMPIRE
@@ -128,26 +130,28 @@ const TitleScreen = () => {
               onClick={() => setShowLoad(true)}
               variant="outline"
               size="lg"
-              className="w-full h-16 text-xs font-black tracking-[0.4em] uppercase italic bg-white/[0.02] border-white/10 hover:border-white/20 hover:bg-white/[0.05] rounded-none transition-all duration-700"
+              className="w-full h-16 text-xs font-black tracking-[0.15em] uppercase bg-white/[0.02] border-white/10 hover:border-white/20 hover:bg-white/[0.05] rounded-none transition-all duration-700"
             >
               <Database className="mr-4 h-4 w-4 text-muted-foreground/40" />
               RESTORE ARCHIVES
             </Button>
           )}
 
-          <Button
-            onClick={() => {
-              const { devAutoInit } = useGameStore.getState();
-              devAutoInit();
-              navigate({ to: "/dashboard" });
-            }}
-            variant="ghost"
-            size="sm"
-            className="w-full h-12 text-[9px] font-black tracking-[0.5em] uppercase italic text-muted-foreground/20 hover:text-primary transition-all duration-700 opacity-50 hover:opacity-100"
-          >
-            <Terminal className="mr-4 h-3 w-3" />
-            BYPASS PROTOCOL (DEV)
-          </Button>
+          {import.meta.env.DEV && (
+            <Button
+              onClick={() => {
+                const { devAutoInit } = useGameStore.getState();
+                devAutoInit();
+                navigate({ to: "/dashboard" });
+              }}
+              variant="ghost"
+              size="sm"
+              className="w-full h-12 text-[9px] font-black tracking-[0.15em] uppercase text-muted-foreground/20 hover:text-primary transition-all duration-700 opacity-50 hover:opacity-100"
+            >
+              <Terminal className="mr-4 h-3 w-3" />
+              BYPASS PROTOCOL (DEV)
+            </Button>
+          )}
         </div>
 
         <div className="flex flex-col items-center gap-6">
@@ -156,7 +160,7 @@ const TitleScreen = () => {
             <Target className="w-6 h-6" />
             <div className="w-12 h-px bg-white" />
           </div>
-          <p className="text-muted-foreground/20 text-[9px] font-black tracking-[0.6em] uppercase italic">
+          <p className="text-muted-foreground/20 text-[9px] font-black tracking-[0.15em] uppercase">
             HOLLYWOOD STUDIO MANAGEMENT SIMULATION • V1.0 COMPLIANT
           </p>
         </div>
@@ -166,10 +170,10 @@ const TitleScreen = () => {
         <DialogContent className="max-w-4xl bg-black/95 backdrop-blur-3xl border border-white/5 rounded-none p-0 overflow-hidden shadow-2xl">
           <div className="p-10 border-b border-white/5 bg-white/[0.02]">
             <DialogHeader>
-              <DialogTitle className="text-4xl font-display font-black tracking-tighter uppercase italic leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+              <DialogTitle className="text-4xl font-display font-black tracking-tighter uppercase leading-none">
                 LOAD ARCHIVES
               </DialogTitle>
-              <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.4em] italic mt-4 flex items-center gap-4">
+              <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.15em] mt-4 flex items-center gap-4">
                 SELECT PERSISTENT DATA MODULE
                 <span className="w-1.5 h-1.5 bg-white/10" />
                 SYSTEM READY
@@ -192,7 +196,7 @@ const TitleScreen = () => {
                       e.stopPropagation();
                       void handleExport(slot.slot);
                     }}
-                    className="absolute bottom-3 right-3 z-20 text-[8px] font-black uppercase tracking-[0.2em] text-muted-foreground/30 hover:text-primary transition-colors"
+                    className="absolute bottom-3 right-3 z-20 text-[8px] font-black uppercase tracking-[0.15em] text-muted-foreground/30 hover:text-primary transition-colors"
                   >
                     EXPORT
                   </button>
@@ -206,29 +210,31 @@ const TitleScreen = () => {
                 {slot.occupied ? (
                   <div className="space-y-6 relative z-10">
                     <div className="space-y-2">
-                      <span className="text-[9px] font-black text-primary/40 uppercase tracking-[0.3em] italic">
-                        {slot.ownership === "autosave" ? "AUTOSAVE" : `SLOT ${String(slot.slot).padStart(2, "0")}`}
+                      <span className="text-[9px] font-black text-primary/40 uppercase tracking-[0.15em]">
+                        {slot.ownership === "autosave"
+                          ? "AUTOSAVE"
+                          : `SLOT ${String(slot.slot).padStart(2, "0")}`}
                       </span>
-                      <h3 className="text-xl font-display font-black text-foreground uppercase tracking-tight italic group-hover:text-primary transition-colors">
+                      <h3 className="text-xl font-display font-black text-foreground uppercase tracking-tight group-hover:text-primary transition-colors">
                         {slot.corrupt ? "Unreadable save" : slot.studioName}
                       </h3>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <p className="text-[8px] font-black text-muted-foreground/30 uppercase tracking-[0.2em] italic">
+                        <p className="text-[8px] font-black text-muted-foreground/30 uppercase tracking-[0.15em]">
                           TIMELINE
                         </p>
-                        <p className="text-[10px] font-black text-foreground/60 uppercase tracking-widest italic">
+                        <p className="text-[10px] font-black text-foreground/60 uppercase tracking-widest">
                           W{getWeekDisplay(slot.week ?? 1).displayWeek} • Y
                           {getWeekDisplay(slot.week ?? 1).year}
                         </p>
                       </div>
                       <div className="space-y-1 text-right">
-                        <p className="text-[8px] font-black text-muted-foreground/30 uppercase tracking-[0.2em] italic">
+                        <p className="text-[8px] font-black text-muted-foreground/30 uppercase tracking-[0.15em]">
                           REVENUE
                         </p>
-                        <p className="text-sm font-display font-black text-primary italic leading-none">
+                        <p className="text-sm font-display font-black text-primary leading-none">
                           {slot.corrupt ? "CORRUPT" : formatMoney(slot.cash ?? 0)}
                         </p>
                       </div>
@@ -237,7 +243,7 @@ const TitleScreen = () => {
                 ) : (
                   <div className="flex flex-col items-center justify-center h-32 gap-4 opacity-20 group-hover:opacity-40 transition-opacity">
                     <Database className="w-8 h-8" strokeWidth={1} />
-                    <p className="text-[10px] font-black uppercase tracking-[0.4em] italic">
+                    <p className="text-[10px] font-black uppercase tracking-[0.15em]">
                       VACANT MODULE {slot.slot + 1}
                     </p>
                   </div>
@@ -250,14 +256,14 @@ const TitleScreen = () => {
             <Button
               variant="ghost"
               onClick={handleImport}
-              className="text-[9px] font-black uppercase tracking-[0.4em] italic text-muted-foreground/40 hover:text-white transition-colors"
+              className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40 hover:text-white transition-colors"
             >
               IMPORT SAVE FILE
             </Button>
             <Button
               variant="ghost"
               onClick={() => setShowLoad(false)}
-              className="text-[9px] font-black uppercase tracking-[0.4em] italic text-muted-foreground/40 hover:text-white transition-colors"
+              className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40 hover:text-white transition-colors"
             >
               CANCEL ACCESS
             </Button>

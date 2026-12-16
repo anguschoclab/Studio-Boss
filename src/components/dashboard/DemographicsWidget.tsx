@@ -30,14 +30,11 @@ export const DemographicsWidget: React.FC = () => {
   return (
     <Card className="col-span-1 lg:col-span-1 border-white/5 bg-white/[0.01] backdrop-blur-3xl transition-all duration-700 overflow-hidden group rounded-none">
       <CardHeader className="pb-8 border-b border-white/5 p-8">
-        <CardTitle className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.3em] flex items-center gap-4 italic leading-none group">
-          <span className="w-2 h-2 rounded-none bg-primary shadow-[0_0_15px_rgba(var(--primary),0.6)] animate-pulse" />
-          <span className="group-hover:text-primary transition-colors">
-            Audience Vector Analysis
-          </span>
+        <CardTitle className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.15em] flex items-center gap-4 leading-none group">
+          <span className="group-hover:text-primary transition-colors">Audience Demographics</span>
         </CardTitle>
-        <CardDescription className="text-[9px] uppercase tracking-[0.4em] font-black text-muted-foreground/20 mt-4 italic">
-          GENRE DOMINANCE METRICS
+        <CardDescription className="text-[9px] uppercase tracking-[0.15em] font-black text-muted-foreground/20 mt-4">
+          Genre performance by audience segment
         </CardDescription>
       </CardHeader>
       <CardContent className="p-8">

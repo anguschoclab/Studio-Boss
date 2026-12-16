@@ -51,10 +51,10 @@ export const CastingConstraintModal = () => {
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-destructive via-destructive/40 to-destructive" />
         <div className="p-8 space-y-6">
           <DialogHeader>
-            <DialogTitle className="font-display text-2xl font-black tracking-tighter uppercase italic text-foreground flex items-center gap-2">
+            <DialogTitle className="font-display text-2xl font-black tracking-tighter uppercase text-foreground flex items-center gap-2">
               <ShieldAlert className="h-5 w-5 text-destructive" /> Casting Conflict
             </DialogTitle>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">
+            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
               {talent?.name ?? "Talent"} • {project?.title ?? projectId}
             </p>
           </DialogHeader>

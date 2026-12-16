@@ -41,12 +41,12 @@ export const CreateProjectModal = () => {
       >
         <DialogHeader className="relative z-10 border-b border-white/5 pb-6 mb-4">
           <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-          <DialogTitle className="flex items-center gap-3 font-display font-black uppercase italic tracking-tighter text-3xl text-foreground">
+          <DialogTitle className="flex items-center gap-3 font-display font-black uppercase tracking-tighter text-3xl text-foreground">
             <Sparkles className="w-8 h-8 text-primary animate-pulse" strokeWidth={2.5} />
             Greenlight Project
           </DialogTitle>
-          <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/40 italic">
-            Pipeline Protocol • Initialize Asset
+          <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
+            Add a new project to your pipeline
           </p>
         </DialogHeader>
 
@@ -85,7 +85,7 @@ export const CreateProjectModal = () => {
           />
 
           {/* Talent Attaching Notice */}
-          <div className="flex items-center gap-3 text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.3em] italic px-1">
+          <div className="flex items-center gap-3 text-[9px] text-muted-foreground/30 font-black uppercase tracking-[0.15em] px-1">
             <div className="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse" />
             Talent will be attached after greenlight
           </div>

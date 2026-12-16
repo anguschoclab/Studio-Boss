@@ -53,15 +53,13 @@ export const RivalCard: React.FC<RivalCardProps> = ({
   const enqueueModal = useUIStore((s) => s.enqueueModal);
   return (
     <div className="p-8 rounded-none glass-card border-white/5 bg-white/[0.01] space-y-8 hover:bg-white/[0.03] hover:border-destructive/30 transition-all duration-700 group relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-destructive/5 rounded-none blur-[60px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-
       <div className="flex items-start justify-between relative z-10">
         <TooltipWrapper tooltip="STUDIO ARCHETYPE ANALYSIS" side="top">
           <div className="flex flex-col">
-            <h4 className="font-display text-xl font-black text-foreground group-hover:text-destructive transition-colors tracking-tighter italic uppercase leading-none">
+            <h4 className="font-display text-xl font-black text-foreground group-hover:text-destructive transition-colors tracking-tighter uppercase leading-none">
               {rival.name}
             </h4>
-            <span className="text-[10px] font-black tracking-[0.3em] text-muted-foreground/40 uppercase mt-2">
+            <span className="text-[10px] font-black tracking-[0.15em] text-muted-foreground/40 uppercase mt-2">
               {ARCHETYPES[rival.archetype]?.name}
             </span>
           </div>
@@ -82,8 +80,8 @@ export const RivalCard: React.FC<RivalCardProps> = ({
             align="end"
             className="w-64 bg-black border-white/10 rounded-none backdrop-blur-3xl"
           >
-            <DropdownMenuLabel className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/40 p-4">
-              STRATEGIC VECTORS
+            <DropdownMenuLabel className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40 p-4">
+              ACTIONS
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-white/5" />
 
@@ -156,20 +154,20 @@ export const RivalCard: React.FC<RivalCardProps> = ({
         </DropdownMenu>
       </div>
 
-      <p className="text-[11px] font-medium text-muted-foreground/60 italic leading-relaxed border-l border-white/10 pl-6 relative z-10 group-hover:border-destructive/30 transition-colors py-1">
+      <p className="text-[11px] font-medium text-muted-foreground/60 leading-relaxed border-l border-white/10 pl-6 relative z-10 group-hover:border-destructive/30 transition-colors py-1">
         {rival.recentActivity}
       </p>
 
       {/* Intelligence strip — driven by rival.intel written each tick by RivalBrain. */}
       <div className="relative z-10 flex flex-wrap items-center gap-2">
-        <span className="text-[9px] font-black uppercase tracking-[0.2em] px-2 py-1 border border-white/10 bg-white/5 text-foreground/80">
+        <span className="text-[9px] font-black uppercase tracking-[0.15em] px-2 py-1 border border-white/10 bg-white/5 text-foreground/80">
           {MOTIVATION_LABEL[rival.intel?.motivation ?? rival.currentMotivation ?? "STABILITY"] ??
             "Stability"}
         </span>
         {rival.intel?.stance && (
           <span
             className={cn(
-              "text-[9px] font-black uppercase tracking-[0.2em] px-2 py-1 border",
+              "text-[9px] font-black uppercase tracking-[0.15em] px-2 py-1 border",
               STANCE_STYLE[rival.intel.stance]
             )}
           >
@@ -191,9 +189,9 @@ export const RivalCard: React.FC<RivalCardProps> = ({
       )}
 
       <div className="space-y-3 relative z-10">
-        <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/40">
+        <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
           <span>POWER LEVEL</span>
-          <span className="font-display font-black italic tracking-tighter text-foreground group-hover:text-destructive transition-colors">
+          <span className="font-display font-black tracking-tighter text-foreground group-hover:text-destructive transition-colors">
             {rival.strength}%
           </span>
         </div>
@@ -215,7 +213,7 @@ export const RivalCard: React.FC<RivalCardProps> = ({
 
         {rival.revenueHistory && rival.revenueHistory.length > 0 && (
           <div className="space-y-2 pt-4 border-t border-white/5 relative z-10">
-            <span className="text-[9px] font-black uppercase tracking-[0.25em] text-muted-foreground/40">
+            <span className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
               RECENT BOX OFFICE
             </span>
             <div className="space-y-1">
@@ -230,7 +228,7 @@ export const RivalCard: React.FC<RivalCardProps> = ({
                     <span className="text-muted-foreground/50 uppercase tracking-widest">
                       WK {h.week}
                     </span>
-                    <span className="font-display font-black italic tracking-tighter text-foreground/80">
+                    <span className="font-display font-black tracking-tighter text-foreground/80">
                       {formatMoney(h.boxOffice)}
                     </span>
                   </div>

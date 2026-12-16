@@ -43,7 +43,7 @@ export const ProjectCastingTab = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-12 xl:col-span-7 space-y-4">
           <div className="flex items-center justify-between px-2">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+            <h3 className="text-xs font-black uppercase tracking-[0.15em] text-muted-foreground flex items-center gap-2">
               <Users className="w-4 h-4 text-violet-400" /> Talent Roster
             </h3>
           </div>
@@ -91,7 +91,7 @@ export const ProjectCastingTab = ({
                             </Badge>
                           </div>
                         ) : (
-                          <span className="text-slate-600 italic text-sm mt-0.5 font-medium">
+                          <span className="text-slate-600 text-sm mt-0.5 font-medium">
                             Unsigned Representative
                           </span>
                         )}
@@ -146,7 +146,7 @@ export const ProjectCastingTab = ({
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-8 opacity-20">
                   <Brain className="w-12 h-12 mb-4" />
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] leading-relaxed">
+                  <p className="text-[10px] font-black uppercase tracking-[0.15em] leading-relaxed">
                     Hover over available talent
                     <br />
                     to analyze psychological fit

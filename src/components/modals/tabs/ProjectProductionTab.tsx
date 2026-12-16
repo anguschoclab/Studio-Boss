@@ -30,7 +30,7 @@ export const ProjectProductionTab = ({
         </div>
         <div className="space-y-4">
           <div className="glass-panel p-5 rounded-none border border-white/5 bg-black/40 space-y-4">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+            <h3 className="text-xs font-black uppercase tracking-[0.15em] text-muted-foreground flex items-center gap-2">
               <Activity className="w-4 h-4 text-primary" /> Phase Status
             </h3>
             <div className="space-y-2">
@@ -49,7 +49,7 @@ export const ProjectProductionTab = ({
                 />
               </div>
             </div>
-            <p className="text-[10px] font-bold text-muted-foreground/60 leading-relaxed italic">
+            <p className="text-[10px] font-bold text-muted-foreground/60 leading-relaxed">
               Script is currently in active development. AI drafting system tracks role splitting
               and Town Heat in real-time.
             </p>
@@ -62,7 +62,7 @@ export const ProjectProductionTab = ({
           <div className="w-16 h-16 rounded-none bg-primary/10 flex items-center justify-center border border-primary/20">
             <Clapperboard className="w-8 h-8 text-primary animate-bounce" />
           </div>
-          <h3 className="text-2xl font-black uppercase italic tracking-tighter">
+          <h3 className="text-2xl font-black uppercase tracking-tighter">
             Principal Photography Active
           </h3>
           <p className="text-sm text-muted-foreground max-w-md">
@@ -94,7 +94,7 @@ export const ProjectProductionTab = ({
             <div className="flex items-center gap-3">
               <ShieldAlert className="w-8 h-8 text-primary" />
               <div>
-                <h4 className="text-2xl font-black italic uppercase tracking-tighter">
+                <h4 className="text-2xl font-black uppercase tracking-tighter">
                   Executive Greenlight
                 </h4>
                 <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">
@@ -104,7 +104,7 @@ export const ProjectProductionTab = ({
             </div>
             <div
               className={cn(
-                "px-6 py-2 rounded-none text-xs font-black uppercase tracking-[0.2em] shadow-xl",
+                "px-6 py-2 rounded-none text-xs font-black uppercase tracking-[0.15em] shadow-xl",
                 greenlightReport.score >= 60
                   ? "bg-emerald-500 text-black shadow-emerald-500/20"
                   : "bg-rose-500 text-white shadow-rose-500/20"
@@ -143,7 +143,7 @@ export const ProjectProductionTab = ({
 
           <div className="pt-6 border-t border-white/5">
             <Button
-              className="w-full h-14 bg-primary text-black hover:bg-primary/90 font-black text-sm uppercase tracking-[0.2em] rounded-none shadow-2xl"
+              className="w-full h-14 bg-primary text-black hover:bg-primary/90 font-black text-sm uppercase tracking-[0.15em] rounded-none shadow-2xl"
               onClick={onExecuteGreenlight}
             >
               Execute Authorization & Release Budgets

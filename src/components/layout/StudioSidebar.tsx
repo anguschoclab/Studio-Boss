@@ -101,7 +101,11 @@ export const StudioSidebar = () => {
   if (!gameState) return null;
 
   const handleExit = () => {
-    if (window.confirm("TERMINATE SESSION AND EXIT TO MENU?")) {
+    if (
+      window.confirm(
+        "Exit to the title screen? Unsaved progress since the last autosave will be lost."
+      )
+    ) {
       clearGame();
       navigate({ to: "/" });
     }
@@ -118,22 +122,22 @@ export const StudioSidebar = () => {
       <div className="p-8 flex items-center justify-between overflow-hidden">
         {!isCollapsed && (
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary flex items-center justify-center font-display font-black text-black text-2xl italic shadow-[0_0_30px_rgba(var(--primary),0.4)]">
+            <div className="w-10 h-10 bg-primary flex items-center justify-center font-display font-black text-black text-2xl shadow-[0_0_30px_rgba(var(--primary),0.4)]">
               S
             </div>
             <div className="flex flex-col">
-              <span className="font-display font-black tracking-[0.2em] text-xl uppercase italic leading-none">
+              <span className="font-display font-black tracking-[0.15em] text-xl uppercase leading-none">
                 BOSS
               </span>
-              <span className="text-[8px] font-black tracking-[0.4em] text-primary mt-1 italic">
-                V1.0 PRO EDITION
+              <span className="text-[8px] font-black tracking-[0.15em] text-primary mt-1">
+                V1.0
               </span>
             </div>
           </div>
         )}
         {isCollapsed && (
           <div className="w-full flex justify-center">
-            <div className="w-12 h-12 rounded-none bg-primary flex items-center justify-center font-display font-black text-black text-2xl italic shadow-[0_0_30px_rgba(var(--primary),0.4)] mx-auto">
+            <div className="w-12 h-12 rounded-none bg-primary flex items-center justify-center font-display font-black text-black text-2xl shadow-[0_0_30px_rgba(var(--primary),0.4)] mx-auto">
               S
             </div>
           </div>
@@ -170,14 +174,12 @@ export const StudioSidebar = () => {
                     aria-hidden="true"
                     className={cn(
                       "h-5 w-5 shrink-0 transition-all duration-700",
-                      isActive
-                        ? "drop-shadow-[0_0_12px_rgba(var(--primary),0.6)]"
-                        : "group-hover:text-primary"
+                      isActive ? "" : "group-hover:text-primary"
                     )}
                     strokeWidth={isActive ? 3 : 2}
                   />
                   {!isCollapsed && (
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] truncate italic">
+                    <span className="text-[10px] font-black uppercase tracking-[0.15em] truncate">
                       {item.label}
                     </span>
                   )}
@@ -190,7 +192,7 @@ export const StudioSidebar = () => {
               </TooltipTrigger>
               <TooltipContent
                 side="right"
-                className="rounded-none font-black text-[10px] uppercase tracking-[0.3em] bg-black border border-white/20 text-primary italic px-4 py-2 shadow-2xl z-[100]"
+                className="rounded-none font-black text-[10px] uppercase tracking-[0.15em] bg-black border border-white/20 text-primary px-4 py-2 shadow-2xl z-[100]"
               >
                 {isCollapsed ? item.label : item.tooltip}
               </TooltipContent>
@@ -203,7 +205,7 @@ export const StudioSidebar = () => {
       {!isCollapsed && (
         <div className="px-8 py-8 border-t border-white/5 space-y-6 bg-white/[0.01]">
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-[0.4em] text-muted-foreground/20 italic">
+            <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/20">
               <span className="flex items-center gap-2">
                 <DollarSign aria-hidden="true" className="h-3 w-3" /> CASH RESERVES
               </span>
@@ -217,7 +219,7 @@ export const StudioSidebar = () => {
             </div>
             <div
               className={cn(
-                "text-2xl font-display font-black tracking-tighter italic leading-none",
+                "text-2xl font-display font-black tracking-tighter leading-none",
                 (gameState.finance?.cash ?? 0) < 0 ? "text-rose-500" : "text-foreground"
               )}
             >
@@ -227,18 +229,18 @@ export const StudioSidebar = () => {
 
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-1">
-              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-muted-foreground/20 italic flex items-center gap-2">
+              <span className="text-[8px] font-black uppercase tracking-[0.15em] text-muted-foreground/20 flex items-center gap-2">
                 <Star aria-hidden="true" className="h-2.5 w-2.5" /> PRESTIGE
               </span>
-              <span className="text-lg font-display font-black text-secondary italic leading-none">
+              <span className="text-lg font-display font-black text-secondary leading-none">
                 {gameState.studio.prestige}
               </span>
             </div>
             <div className="flex flex-col gap-1 text-right">
-              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-muted-foreground/20 italic flex items-center justify-end gap-2">
+              <span className="text-[8px] font-black uppercase tracking-[0.15em] text-muted-foreground/20 flex items-center justify-end gap-2">
                 SLATE <Clapperboard aria-hidden="true" className="h-2.5 w-2.5" />
               </span>
-              <span className="text-lg font-display font-black text-foreground italic leading-none">
+              <span className="text-lg font-display font-black text-foreground leading-none">
                 {activeSlateCount}
               </span>
             </div>
@@ -261,7 +263,7 @@ export const StudioSidebar = () => {
                 className="h-5 w-5 shrink-0 group-hover:rotate-90 transition-transform duration-700"
               />
               {!isCollapsed && (
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] italic">
+                <span className="text-[10px] font-black uppercase tracking-[0.15em]">
                   CONFIGURATION
                 </span>
               )}
@@ -269,7 +271,7 @@ export const StudioSidebar = () => {
           </TooltipTrigger>
           <TooltipContent
             side="right"
-            className="rounded-none font-black text-[10px] uppercase tracking-[0.3em] bg-black border border-white/20 text-foreground italic px-4 py-2 shadow-2xl z-[100]"
+            className="rounded-none font-black text-[10px] uppercase tracking-[0.15em] bg-black border border-white/20 text-foreground px-4 py-2 shadow-2xl z-[100]"
           >
             {isCollapsed ? "CONFIGURATION" : "STUDIO CONFIGURATION & PREFERENCES"}
           </TooltipContent>
@@ -285,17 +287,17 @@ export const StudioSidebar = () => {
             >
               <LogOut aria-hidden="true" className="h-5 w-5 shrink-0" />
               {!isCollapsed && (
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] italic">
-                  TERMINATE SESSION
+                <span className="text-[10px] font-black uppercase tracking-[0.15em]">
+                  EXIT TO TITLE
                 </span>
               )}
             </button>
           </TooltipTrigger>
           <TooltipContent
             side="right"
-            className="rounded-none font-black text-[10px] uppercase tracking-[0.3em] bg-rose-500 text-black italic px-4 py-2 shadow-2xl z-[100]"
+            className="rounded-none font-black text-[10px] uppercase tracking-[0.15em] bg-rose-500 text-black px-4 py-2 shadow-2xl z-[100]"
           >
-            {isCollapsed ? "TERMINATE SESSION" : "RETURN TO MAIN COMMAND"}
+            {isCollapsed ? "EXIT TO TITLE" : "RETURN TO MAIN COMMAND"}
           </TooltipContent>
         </Tooltip>
 

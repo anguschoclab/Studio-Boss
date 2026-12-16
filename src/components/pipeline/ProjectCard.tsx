@@ -96,7 +96,7 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
               pct={project.buzz}
               icon={Target}
               iconClassName="group-hover:text-amber-400"
-              valueClassName="text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.3)]"
+              valueClassName="text-amber-400"
               barClassName="bg-amber-400"
               overlay="pulse"
               tooltip="MARKET ANTICIPATION INDEX"
@@ -111,7 +111,7 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
               pct={project.marketingCampaign?.awareness ?? 0}
               icon={Zap}
               iconClassName="group-hover:text-sky-400"
-              valueClassName="text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.3)]"
+              valueClassName="text-sky-400"
               barClassName="bg-sky-400"
               overlay="pulse"
               tooltip="ACCUMULATED MARKET AWARENESS — built weekly from campaign spend (share-of-voice adjusted)"

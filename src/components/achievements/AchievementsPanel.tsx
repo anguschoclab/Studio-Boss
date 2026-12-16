@@ -54,16 +54,16 @@ export const AchievementsPanel: React.FC = () => {
             <Trophy className="w-7 h-7 text-primary" strokeWidth={1} />
           </div>
           <div className="space-y-2">
-            <h3 className="text-3xl font-display font-black tracking-tighter uppercase italic leading-none">
+            <h3 className="text-3xl font-display font-black tracking-tighter uppercase leading-none">
               ACHIEVEMENTS
             </h3>
-            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/20 italic">
+            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/20">
               LEGACY RECORDS // CAREER MILESTONES
             </p>
           </div>
         </div>
         <div className="text-right space-y-2">
-          <p className="text-4xl font-display font-black tracking-tighter italic text-primary leading-none">
+          <p className="text-4xl font-display font-black tracking-tighter text-primary leading-none">
             {earned}
             <span className="text-muted-foreground/20">/{total}</span>
           </p>
@@ -83,7 +83,7 @@ export const AchievementsPanel: React.FC = () => {
             key={cat}
             onClick={() => setActiveCategory(cat)}
             className={cn(
-              "h-9 px-6 text-[9px] font-black uppercase tracking-[0.4em] border transition-all duration-500 rounded-none italic",
+              "h-9 px-6 text-[9px] font-black uppercase tracking-[0.15em] border transition-all duration-500 rounded-none ",
               activeCategory === cat
                 ? "bg-primary text-black border-primary shadow-[0_0_20px_rgba(var(--primary),0.3)]"
                 : "border-white/10 text-muted-foreground/40 hover:border-white/20 hover:text-muted-foreground/60"
@@ -112,7 +112,7 @@ export const AchievementsPanel: React.FC = () => {
               {/* Category badge */}
               <div
                 className={cn(
-                  "absolute top-4 right-4 flex items-center gap-2 px-3 py-1.5 border text-[8px] font-black uppercase tracking-[0.3em] italic rounded-none",
+                  "absolute top-4 right-4 flex items-center gap-2 px-3 py-1.5 border text-[8px] font-black uppercase tracking-[0.15em] rounded-none",
                   colorClass
                 )}
               >
@@ -140,7 +140,7 @@ export const AchievementsPanel: React.FC = () => {
                 <div className="space-y-3 flex-1 min-w-0">
                   <h4
                     className={cn(
-                      "text-xl font-display font-black uppercase tracking-tight italic leading-none truncate transition-all duration-700",
+                      "text-xl font-display font-black uppercase tracking-tight leading-none truncate transition-all duration-700",
                       a.earned
                         ? "text-foreground group-hover:text-primary"
                         : "text-muted-foreground/30"
@@ -170,7 +170,7 @@ export const AchievementsPanel: React.FC = () => {
                       style={{ width: `${Math.min(((a.current ?? 0) / a.target) * 100, 100)}%` }}
                     />
                   </div>
-                  <p className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/20 italic">
+                  <p className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/20">
                     IN PROGRESS
                   </p>
                 </div>
@@ -181,7 +181,7 @@ export const AchievementsPanel: React.FC = () => {
       </div>
 
       {filtered.length === 0 && (
-        <div className="py-24 text-center text-muted-foreground/10 uppercase font-black tracking-[0.5em] italic text-xs">
+        <div className="py-24 text-center text-muted-foreground/10 uppercase font-black tracking-[0.15em] text-xs">
           NO ACHIEVEMENTS IN THIS CATEGORY.
         </div>
       )}

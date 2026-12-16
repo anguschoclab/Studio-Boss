@@ -54,7 +54,7 @@ export const ContentRatingSection = ({ project }: ContentRatingSectionProps) => 
     <div className="bg-black/40 p-5 rounded-none border border-white/5/50 space-y-4">
       <div className="flex items-center gap-2">
         <ShieldAlert className="w-4 h-4 text-amber-400" />
-        <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">
+        <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.15em]">
           Content &amp; Rating
         </span>
         <span className="ml-auto">
@@ -75,9 +75,7 @@ export const ContentRatingSection = ({ project }: ContentRatingSectionProps) => 
       </div>
 
       {flags.length === 0 ? (
-        <p className="text-xs text-slate-500 italic">
-          No content flags — suitable for all audiences.
-        </p>
+        <p className="text-xs text-slate-500">No content flags — suitable for all audiences.</p>
       ) : (
         <div className="space-y-2">
           {flags.map((flag) => (
@@ -118,7 +116,7 @@ export const ContentRatingSection = ({ project }: ContentRatingSectionProps) => 
       )}
 
       {hasSanitizedCut && (
-        <p className="text-[11px] text-slate-500 italic pt-1 border-t border-white/5">
+        <p className="text-[11px] text-slate-500 pt-1 border-t border-white/5">
           A sanitized cut exists — the director may want to release their original cut later.
         </p>
       )}
