@@ -5,7 +5,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Handshake, Film, CheckCircle2, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { calculateFitScore } from "@/engine/systems/buyers";
+import { calculateFitScore } from "@/engine/public";
 import { playerProjectsList } from "@/engine/utils/ownership";
 import { TooltipWrapper } from "@/components/ui/tooltip-wrapper";
 

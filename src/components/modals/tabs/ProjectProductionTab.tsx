@@ -1,7 +1,7 @@
 import { TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Project } from "@/engine/types";
-import { GreenlightReport } from "@/engine/systems/greenlight";
+import { GreenlightReport } from "@/engine/public";
 import { formatMoney } from "@/engine/utils";
 import { Activity, Clapperboard, ShieldAlert, CheckCircle2, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";

@@ -6,7 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Handshake, Target, Briefcase } from "lucide-react";
 import { Buyer, Project, MandateType } from "@/engine/types";
-import { calculateFitScore } from "@/engine/systems/buyers";
+import { calculateFitScore } from "@/engine/public";
 import { cn } from "@/lib/utils";
 
 export const DealsDesk = () => {

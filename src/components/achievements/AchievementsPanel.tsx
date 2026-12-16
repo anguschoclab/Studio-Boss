@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useGameStore } from "@/store/gameStore";
-import { ACHIEVEMENT_CATALOGUE, Achievement } from "@/engine/systems/AchievementsSystem";
+import { ACHIEVEMENT_CATALOGUE, Achievement } from "@/engine/public";
 import { Trophy, Lock, CheckCircle2, Star, DollarSign, Users, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 

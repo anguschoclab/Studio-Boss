@@ -3,7 +3,7 @@ import { useGameStore } from "@/store/gameStore";
 import { useUIStore } from "@/store/uiStore";
 import { Button } from "@/components/ui/button";
 import { Gavel, Users } from "lucide-react";
-import type { FestivalAuctionResult } from "@/engine/systems/festivals/festivalAuctionEngine";
+import type { FestivalAuctionResult } from "@/engine/public";
 import { formatMoney } from "@/engine/utils";
 
 /**

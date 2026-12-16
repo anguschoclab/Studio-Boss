@@ -4,7 +4,7 @@ import {
   calculateStudioNetWorth,
   generateCashflowForecast,
   calculateProjectROI,
-} from "@/engine/systems/finance";
+} from "@/engine/public";
 import { LoanModal } from "@/components/finance/LoanModal";
 import { useShallow } from "zustand/react/shallow";
 import {

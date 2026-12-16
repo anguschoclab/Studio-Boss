@@ -13,7 +13,7 @@ import {
   NielsenProfile,
   NielsenDemographic,
   TIME_SLOTS,
-} from "@/engine/systems/television/nielsenSystem";
+} from "@/engine/public";
 import {
   AreaChart,
   Area,

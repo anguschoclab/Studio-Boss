@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useUIStore } from "@/store/uiStore";
 import { useGameStore } from "@/store/gameStore";
-import { evaluateGreenlight } from "@/engine/systems/greenlight";
+import { evaluateGreenlight } from "@/engine/public";
 import { getContractsByProjectId } from "@/engine/utils";
 import {
   Dialog,

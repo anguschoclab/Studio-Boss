@@ -13,7 +13,7 @@ import { Project, AwardBody } from "@/engine/types";
 import { CampaignData } from "@/engine/types/state.types";
 import { formatMoney } from "@/engine/utils";
 import { Trophy, Package } from "lucide-react";
-import { FESTIVALS } from "@/engine/systems/festivals";
+import { FESTIVALS } from "@/engine/public";
 import { CAMPAIGN_TIERS } from "@/store/slices/marketingSlice";
 import { getCategoriesForFormat } from "@/engine/data/awards.data";
 import { SimpleBarChart } from "@/components/charts/SimpleBarChart";

@@ -5,27 +5,11 @@ export const UNREACHABLE_PRODUCTION_BASELINE = [
 
 export const MODULE_LAYOUT_COLLISIONS_BASELINE: string[] = [];
 
-export const ARCHITECTURE_BOUNDARY_BASELINE = [
-  "src/components/achievements/AchievementsPanel.tsx -> @/engine/systems/AchievementsSystem",
-  "src/components/deals/DealsDesk.tsx -> @/engine/systems/buyers",
-  "src/components/finance/FinancePanel.tsx -> @/engine/systems/finance",
-  "src/components/finance/LoanModal.tsx -> @/engine/systems/finance/LoanSystem",
-  "src/components/industry/MADashboard.tsx -> @/engine/systems/industry/RegulatorSystem",
-  "src/components/modals/FestivalMarketModal.tsx -> @/engine/systems/festivals/festivalAuctionEngine",
-  "src/components/modals/GreenlightDecisionModal.tsx -> @/engine/systems/greenlight",
-  "src/components/modals/PitchProjectModal.tsx -> @/engine/systems/buyers",
-  "src/components/modals/RebootOpportunityModal.tsx -> @/engine/systems/ip/ipRebootEngine",
-  "src/components/modals/ReleaseStrategyModal.tsx -> @/engine/systems/ReleaseStrategySystem",
-  "src/components/modals/UpfrontsModal.tsx -> @/engine/systems/television/upfrontsEngine",
-  "src/components/modals/tabs/ContentRatingSection.tsx -> @/engine/systems/ratings/ratingEditing",
-  "src/components/modals/tabs/ProjectCampaignsTab.tsx -> @/engine/systems/festivals",
-  "src/components/modals/tabs/ProjectProductionTab.tsx -> @/engine/systems/greenlight",
-  "src/components/streaming/components/DealModal.tsx -> @/engine/systems/buyers",
-  "src/components/studio/StudioIdentityPanel.tsx -> @/engine/systems/StudioIdentitySystem",
-  "src/components/talent/CastingFeedback.tsx -> @/engine/systems/talent/willingnessEngine",
-  "src/components/talent/LiveAuctionDashboard.tsx -> @/engine/systems/ai/biddingEngine",
-  "src/components/television/NielsenDashboard.tsx -> @/engine/systems/television/nielsenSystem",
-  "src/hooks/useProjectDetailData.ts -> @/engine/systems/greenlight",
+export const ARCHITECTURE_BOUNDARY_BASELINE: string[] = [
+  // Zeroed in Phase 6 item 9: all direct UI-to-systems imports now flow
+  // through @/engine/public. The facade boundary (engineFacade.test.ts +
+  // eslint no-restricted-imports) is the enforcement; this ratchet stays
+  // at zero as the regression tripwire.
 ];
 
 export const FORBIDDEN_DEPENDENCY_BASELINE: string[] = [];
