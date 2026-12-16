@@ -1,6 +1,8 @@
 import { StateCreator } from "zustand";
 import { GameStore } from "../gameStore";
 import { CreateProjectParams, buildProjectAndContracts, applyStateImpact } from "../storeUtils";
+import { applyImpacts } from "@/engine/core/impactReducer";
+import { impacts as I } from "@/engine/core/impacts";
 import * as projectsEngine from "@/engine/systems/projects";
 import { updateCultureFromProject } from "@/engine/systems/culture";
 import { negotiateContract } from "@/engine/systems/buyers";
@@ -21,7 +23,6 @@ import {
 } from "@/engine/types";
 import { ReleaseStrategy, ProjectStatus } from "@/engine/types/project.types";
 import { RandomGenerator } from "@/engine/utils/rng";
-import { addContractsToIndex, addContractsToTalentIndex } from "@/engine/utils";
 import { type ProjectId } from "@/engine/types/shared.types";
 export interface ProjectSlice {
   createProject: (params: CreateProjectParams) => void;
@@ -48,6 +49,10 @@ export interface ProjectSlice {
   acquireAndRebootIP: (ipAssetId: string) => void;
   developFromOwnedIP: (ipAssetId: string) => void;
   submitToFestival: (projectId: string, festivalBody: AwardBody) => void;
+  settleFestivalMarket: (
+    results: { projectId: string; winningAmount?: number }[],
+    status: "selected" | "rejected"
+  ) => void;
   addProject: (project: Partial<Project> & { id: string }) => void;
   advanceProjectPhase: (projectId: string, newState: ProjectStatus) => void;
   updateProject: (projectId: string, update: Partial<Project>) => void;
@@ -61,35 +66,17 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
       const rng = new RandomGenerator(s.gameState.rngState);
       const { project, newContracts, talentFees } = buildProjectAndContracts(s.gameState, params, rng);
 
-      const stateAfterFees = applyStateImpact(s.gameState, {
-        type: "FUNDS_DEDUCTED",
-        payload: { amount: talentFees },
-      });
-
-      const contracts = { ...stateAfterFees.entities.contracts };
-      newContracts.forEach((c) => {
-        contracts[c.id] = c;
-      });
-
-      const newIndex = addContractsToIndex(
-        stateAfterFees.entities.contractsByProjectId,
-        newContracts
-      );
-      const newTalentIndex = addContractsToTalentIndex(
-        stateAfterFees.entities.contractsByTalentId,
-        newContracts
-      );
-
+      // Single typed write path: the reducer owns entity insertion and both
+      // contract indexes — no parallel handwritten mutation.
+      const impacts: StateImpact[] = [
+        I.fundsDeducted(talentFees),
+        I.projectCreated(project),
+        ...newContracts.map((contract) => I.contractAdded(contract)),
+      ];
+      const next = applyImpacts(s.gameState, impacts);
       return {
         gameState: {
-          ...stateAfterFees,
-          entities: {
-            ...stateAfterFees.entities,
-            projects: { ...stateAfterFees.entities.projects, [project.id]: project },
-            contracts,
-            contractsByProjectId: newIndex,
-            contractsByTalentId: newTalentIndex,
-          },
+          ...next,
           rngState: rng.getState(),
         },
       };
@@ -320,38 +307,22 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
         },
       ];
 
-      const intermediateState = applyStateImpact(state, impacts);
-
-      const contracts = { ...intermediateState.entities.contracts };
-      newContracts.forEach((c) => {
-        contracts[c.id] = c;
-      });
-
-      const newIndex = addContractsToIndex(
-        intermediateState.entities.contractsByProjectId,
-        newContracts
-      );
-      const newTalentIndex = addContractsToTalentIndex(
-        intermediateState.entities.contractsByTalentId,
-        newContracts
+      // Single typed write path — entity insertion, both contract indexes,
+      // project creation, and the vault rights transfer all reduce once.
+      impacts.push(
+        I.projectCreated(project),
+        ...newContracts.map((contract) => I.contractAdded(contract)),
+        I.vaultUpdated(
+          state.ip.vault.map((a) =>
+            a.id === ipAssetId ? { ...a, rightsOwner: "STUDIO" as const } : a
+          )
+        )
       );
 
+      const next = applyImpacts(state, impacts);
       return {
         gameState: {
-          ...intermediateState,
-          ip: {
-            ...intermediateState.ip,
-            vault: state.ip.vault.map((a) =>
-              a.id === ipAssetId ? { ...a, rightsOwner: "STUDIO" as const } : a
-            ),
-          },
-          entities: {
-            ...intermediateState.entities,
-            projects: { ...intermediateState.entities.projects, [project.id]: project },
-            contracts,
-            contractsByProjectId: newIndex,
-            contractsByTalentId: newTalentIndex,
-          },
+          ...next,
           rngState: rng.getState(),
         },
       };
@@ -388,32 +359,17 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
         },
       ];
 
-      const intermediateState = applyStateImpact(state, impacts);
-
-      const contracts = { ...intermediateState.entities.contracts };
-      newContracts.forEach((c) => {
-        contracts[c.id] = c;
-      });
-
-      const newIndex = addContractsToIndex(
-        intermediateState.entities.contractsByProjectId,
-        newContracts
-      );
-      const newTalentIndex = addContractsToTalentIndex(
-        intermediateState.entities.contractsByTalentId,
-        newContracts
+      // Single typed write path — reducer owns entity insertion, both
+      // contract indexes, and project creation.
+      impacts.push(
+        I.projectCreated(project),
+        ...newContracts.map((contract) => I.contractAdded(contract))
       );
 
+      const next = applyImpacts(state, impacts);
       return {
         gameState: {
-          ...intermediateState,
-          entities: {
-            ...intermediateState.entities,
-            projects: { ...intermediateState.entities.projects, [project.id]: project },
-            contracts,
-            contractsByProjectId: newIndex,
-            contractsByTalentId: newTalentIndex,
-          },
+          ...next,
           rngState: rng.getState(),
         },
       };
@@ -498,26 +454,39 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
     });
   },
 
+  settleFestivalMarket: (results, status) => {
+    set((s) => {
+      const state = s.gameState;
+      const subs = state?.industry?.festivalSubmissions;
+      if (!state || !subs?.length) return s;
+
+      const soldIds = new Set(results.map((r) => r.projectId));
+      const updated = subs.map((sub) =>
+        soldIds.has(sub.projectId) && (sub.status === "submitted" || sub.status === "selected")
+          ? { ...sub, status }
+          : sub
+      );
+
+      // One atomic batch: the sale proceeds and the submission updates reduce
+      // together — a component can never leave them inconsistent.
+      const impacts: StateImpact[] = [I.festivalSubmissionsUpdated(updated)];
+      if (status === "selected") {
+        const total = results.reduce((sum, r) => sum + (r.winningAmount || 0), 0);
+        if (total > 0) {
+          impacts.unshift(I.fundsChanged(total));
+        }
+      }
+      return { gameState: applyImpacts(state, impacts) };
+    });
+  },
+
   addProject: (project) => {
     set((s) => {
       if (!s.gameState) return s;
-      const isReleasedTier =
-        project.state === "released" ||
-        project.state === "post_release" ||
-        project.state === "archived";
-      const releasedProjectIds =
-        isReleasedTier && !s.gameState.entities.releasedProjectIds.includes(project.id)
-          ? [...s.gameState.entities.releasedProjectIds, project.id]
-          : s.gameState.entities.releasedProjectIds;
+      // Typed write path — the handler owns entity insertion and the
+      // releasedProjectIds bookkeeping.
       return {
-        gameState: {
-          ...s.gameState,
-          entities: {
-            ...s.gameState.entities,
-            projects: { ...s.gameState.entities.projects, [project.id]: project as Project },
-            releasedProjectIds,
-          },
-        },
+        gameState: applyImpacts(s.gameState, [I.projectCreated(project as Project)]),
       };
     });
   },

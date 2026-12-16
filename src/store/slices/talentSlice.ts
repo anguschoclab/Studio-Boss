@@ -1,3 +1,6 @@
+import { applyImpacts } from "@/engine/core/impactReducer";
+import { impacts as I } from "@/engine/core/impacts";
+import type { StateImpact } from "@/engine/types";
 import { StateCreator } from "zustand";
 import { GameStore } from "../gameStore";
 import {
@@ -10,10 +13,8 @@ import {
   CharacterArchetype,
   FilmProject,
   SeriesProject,
-  NewsEvent,
-} from "@/engine/types";
+  NewsEvent } from "@/engine/types";
 import {
-  type ProjectId,
   type ContractId,
   type StudioId,
   type PactId,
@@ -22,14 +23,6 @@ import {
 import { buildProjectAndContracts, CreateProjectParams, applyStateImpact } from "../storeUtils";
 import { calculateLiveCounterBid } from "@/engine/systems/ai/biddingEngine";
 import { RandomGenerator } from "@/engine/utils/rng";
-import {
-  addContractToIndex,
-  addContractsToIndex,
-  removeContractsByTalentFromIndex,
-  addContractToTalentIndex,
-  addContractsToTalentIndex,
-  removeContractsByProjectFromTalentIndex,
-} from "@/engine/utils";
 import { TalentAgentInteractionEngine } from "@/engine/systems/talent/talentAgentInteractions";
 import { getPlayerId } from "@/engine/utils/ownership";
 
@@ -92,8 +85,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
           talent.accessLevel === "dynasty" || talent.prestige > 85 ? true : undefined,
         sequelOption: talent.accessLevel === "dynasty" || talent.prestige > 75 ? true : undefined,
         backendEscalator: talent.accessLevel === "dynasty" ? 5 : undefined,
-        role: (talent.role || "actor") as TalentRole,
-      };
+        role: (talent.role || "actor") as TalentRole };
 
       const estimatedWeeks = 40;
       const role: string = contract.role || "actor";
@@ -103,13 +95,11 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         startWeek: state.week,
         endWeek: state.week + (p.productionWeeks || estimatedWeeks),
         role,
-        format: p.format === "film" ? "feature" : p.format === "tv" ? "series" : "unscripted",
-      };
+        format: p.format === "film" ? "feature" : p.format === "tv" ? "series" : "unscripted" };
 
       const updatedTalent: Talent = {
         ...talent,
-        commitments: [...(talent.commitments || []), commitment],
-      };
+        commitments: [...(talent.commitments || []), commitment] };
 
       const updatedRelationships = { ...state.talentAgentRelationships };
       if (talent.agentId) {
@@ -124,41 +114,20 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         }
       }
 
-      const contracts = { ...state.entities.contracts };
-      contracts[contract.id] = contract;
-
-      const talents = { ...state.entities.talents };
-      talents[talentId] = updatedTalent;
-
-      const newIndex = addContractToIndex(
-        state.entities.contractsByProjectId,
-        projectId,
-        contract.id
-      );
-      const newTalentIndex = addContractToTalentIndex(
-        state.entities.contractsByTalentId,
-        talentId,
-        contract.id
-      );
+      // Single typed write path: the reducer owns contract insertion, both
+      // indexes, the talent update, and the cash deduction exactly once.
+      const impacts: StateImpact[] = [
+        I.fundsDeducted(finalFee),
+        I.contractAdded(contract),
+        I.talentUpdated(talentId, { commitments: updatedTalent.commitments }),
+      ];
+      const next = applyImpacts(state, impacts);
 
       return {
         gameState: {
-          ...state,
-          finance: {
-            ...state.finance,
-            cash: currentCash - finalFee,
-          },
-          entities: {
-            ...state.entities,
-            contracts,
-            talents,
-            contractsByProjectId: newIndex,
-            contractsByTalentId: newTalentIndex,
-          },
+          ...next,
           talentAgentRelationships: updatedRelationships,
-          rngState: rng.getState(),
-        },
-      };
+          rngState: rng.getState() } };
     });
   },
 
@@ -190,30 +159,22 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
           endDate: state.week + duration,
           weeklyOverhead: Math.floor(lockFee * 0.05),
           exclusivity: true,
-          status: "active",
-        };
+          status: "active" };
         collectedNews.push({
           id: rng.uuid("NWS") as NewsId,
           week: state.week,
           type: "STUDIO_EVENT" as const,
           headline: `${talent.name} signs first-look pact with ${state.studio.name}.`,
           description: `${talent.name} has signed an exclusive first-look deal.`,
-          talentId,
-        });
+          talentId });
 
-        const currentDeals = state.deals?.activeDeals || [];
+        // Single typed write path: pact addition and the lock-fee deduction
+        // reduce through shared handlers.
+        const impacts: StateImpact[] = [I.fundsDeducted(lockFee), I.dealAdded(deal)];
         return {
           gameState: {
-            ...state,
-            finance: { ...state.finance, cash: state.finance.cash - lockFee },
-            deals: {
-              ...state.deals,
-              activeDeals: [...currentDeals, deal],
-              expiredDeals: state.deals?.expiredDeals ?? [],
-            },
-            rngState: rng.getState(),
-          },
-        };
+            ...applyImpacts(state, impacts),
+            rngState: rng.getState() } };
       } else {
         collectedNews.push({
           id: rng.uuid("NWS") as NewsId,
@@ -221,15 +182,12 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
           type: "STUDIO_EVENT" as const,
           headline: `${talent.name} passes on first-look deal with ${state.studio.name}.`,
           description: `${talent.name} has declined an exclusive first-look pact.`,
-          talentId,
-        });
+          talentId });
 
         return {
           gameState: {
             ...state,
-            rngState: rng.getState(),
-          },
-        };
+            rngState: rng.getState() } };
       }
     });
     if (collectedNews.length > 0) {
@@ -254,47 +212,23 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         penalty = Math.floor(project.budget * 0.2);
       }
 
-      const { index: newIndex, removedIds } = removeContractsByTalentFromIndex(
-        state.entities.contractsByProjectId,
-        state.entities.contracts,
-        projectId,
-        talentId
-      );
-      const { index: newTalentIndex } = removeContractsByProjectFromTalentIndex(
-        state.entities.contractsByTalentId,
-        state.entities.contracts,
-        projectId,
-        talentId
-      );
-
-      const updatedContracts = { ...state.entities.contracts };
-      removedIds.forEach((id) => delete updatedContracts[id]);
-
       const updatedCommitments = (talent.commitments || []).filter(
         (c) => c.projectId !== projectId
       );
 
-      const updatedTalent = {
-        ...talent,
-        commitments: updatedCommitments,
-      };
+      // Single typed write path: one pair-keyed removal impact deletes the
+      // contract entity and keeps both indexes synchronized — no handwritten
+      // index maintenance.
+      const impacts: StateImpact[] = [
+        I.contractRemoved(projectId, talentId),
+        I.talentUpdated(talentId, { commitments: updatedCommitments }),
+      ];
+      if (penalty > 0) {
+        impacts.unshift(I.fundsDeducted(penalty));
+      }
 
       return {
-        gameState: {
-          ...state,
-          finance: {
-            ...state.finance,
-            cash: state.finance.cash - penalty,
-          },
-          entities: {
-            ...state.entities,
-            talents: { ...state.entities.talents, [talentId]: updatedTalent },
-            contracts: updatedContracts,
-            contractsByProjectId: newIndex,
-            contractsByTalentId: newTalentIndex,
-          },
-        },
-      };
+        gameState: applyImpacts(state, impacts) };
     });
   },
 
@@ -316,35 +250,26 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         endDate: state.week + 52,
         weeklyOverhead: Math.floor(premiumFee * 0.02),
         exclusivity: true,
-        status: "active",
-      };
-      const updatedTalent = { ...talent, fee: premiumFee };
-      const currentDeals = state.deals?.activeDeals || [];
+        status: "active" };
       const newsEntry = {
         id: rng.uuid("NWS"),
         week: state.week,
         type: "STUDIO_EVENT" as const,
         headline: `${state.studio.name} wins bidding war, signs breakout star ${talent.name}.`,
         description: `${talent.name} signed amid heavy rival interest.`,
-        talentId,
-      };
+        talentId };
       collectedNews.push(newsEntry);
+      // Single typed write path: pact addition, talent fee update, and the
+      // premium deduction all reduce through shared handlers.
+      const impacts: StateImpact[] = [
+        I.fundsDeducted(premiumFee),
+        I.talentUpdated(talentId, { fee: premiumFee }),
+        I.dealAdded(deal),
+      ];
       return {
         gameState: {
-          ...state,
-          finance: { ...state.finance, cash: state.finance.cash - premiumFee },
-          entities: {
-            ...state.entities,
-            talents: { ...state.entities.talents, [talentId]: updatedTalent },
-          },
-          deals: {
-            ...state.deals,
-            activeDeals: [...currentDeals, deal],
-            expiredDeals: state.deals?.expiredDeals ?? [],
-          },
-          rngState: rng.getState(),
-        },
-      };
+          ...applyImpacts(state, impacts),
+          rngState: rng.getState() } };
     });
     if (collectedNews.length > 0) {
       get().appendNewsEvents(collectedNews);
@@ -389,8 +314,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         unscriptedFormat: opp.unscriptedFormat,
         episodes: opp.episodes,
         releaseModel: opp.releaseModel,
-        initialBuzzBonus: opp.qualityBonus,
-      };
+        initialBuzzBonus: opp.qualityBonus };
 
       const { project, newContracts, talentFees } = buildProjectAndContracts(state, params, rng);
 
@@ -421,35 +345,20 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       const updatedOpportunities = [...state.market.opportunities];
       updatedOpportunities.splice(oppIndex, 1);
 
-      const contracts = { ...state.entities.contracts };
-      newContracts.forEach((c) => {
-        contracts[c.id as ContractId] = c;
-      });
-
-      const newIndex = addContractsToIndex(state.entities.contractsByProjectId, newContracts);
-      const newTalentIndex = addContractsToTalentIndex(
-        state.entities.contractsByTalentId,
-        newContracts
-      );
+      // Single typed write path — cash, project creation, contract insertion
+      // with both indexes, and opportunity removal all reduce once.
+      const impacts: StateImpact[] = [
+        I.fundsDeducted(cost + talentFees),
+        I.projectCreated(project),
+        ...newContracts.map((contract) => I.contractAdded(contract)),
+        I.opportunitiesUpdated(updatedOpportunities),
+      ];
+      const next = applyImpacts(state, impacts);
 
       return {
         gameState: {
-          ...state,
-          finance: { ...state.finance, cash: state.finance.cash - cost - talentFees },
-          entities: {
-            ...state.entities,
-            projects: { ...state.entities.projects, [project.id as ProjectId]: project },
-            contracts,
-            contractsByProjectId: newIndex,
-            contractsByTalentId: newTalentIndex,
-          },
-          market: {
-            ...state.market,
-            opportunities: updatedOpportunities,
-          },
-          rngState: rng.getState(),
-        },
-      };
+          ...next,
+          rngState: rng.getState() } };
     });
   },
 
@@ -477,9 +386,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
           ...state.market,
           opportunities: state.market.opportunities.map((o) =>
             o.id === oppId ? { ...o, bids: updatedBids, highestBidderId: studioId, bidHistory } : o
-          ),
-        },
-      };
+          ) } };
 
       const rng = new RandomGenerator(state.rngState);
       const aggressiveRivals: RivalStudio[] = [];
@@ -522,8 +429,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       careerGross: talent.careerGross || 0,
       highestSalaryMovie: talent.highestSalaryMovie,
       highestSalaryTv: talent.highestSalaryTv,
-      starMeter: talent.starMeter || 50,
-    };
+      starMeter: talent.starMeter || 50 };
   },
 
   calculateStarMeter: (talentId) => {
@@ -541,5 +447,4 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         : 50;
 
     return Math.floor(talent.prestige * 0.4 + talent.draw * 0.4 + momentum * 0.2);
-  },
-});
+  } });

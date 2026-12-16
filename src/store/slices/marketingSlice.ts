@@ -1,4 +1,6 @@
 import { StateCreator } from "zustand";
+import { applyImpacts } from "@/engine/core/impactReducer";
+import { impacts as I } from "@/engine/core/impacts";
 import { GameStore } from "../gameStore";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { launchAwardsCampaign as launchAwardsCampaignEngine } from "@/engine/systems/awards/AwardsCampaign";
@@ -54,20 +56,22 @@ export const createMarketingSlice: StateCreator<GameStore, [], [], MarketingSlic
     set((s) => {
       if (!s.gameState) return s;
 
+      // Single typed write path — the cost deduction and campaign activation
+      // reduce once through shared handlers.
+      const impacts: import("@/engine/types").StateImpact[] = [
+        I.fundsDeducted(result.cost),
+        I.studioUpdated({
+          activeCampaigns: {
+            ...s.gameState!.studio.activeCampaigns,
+            [projectId]: result.campaign,
+          },
+        }),
+      ];
+      const next = applyImpacts(s.gameState, impacts);
+
       return {
         gameState: {
-          ...s.gameState,
-          finance: {
-            ...s.gameState.finance,
-            cash: s.gameState.finance.cash - result.cost,
-          },
-          studio: {
-            ...s.gameState.studio,
-            activeCampaigns: {
-              ...s.gameState.studio.activeCampaigns,
-              [projectId]: result.campaign,
-            },
-          },
+          ...next,
           rngState: result.rngState,
         },
       };
