@@ -8,7 +8,6 @@ const {
   shell,
   Menu,
   ipcMain,
-  Notification,
   dialog,
   Tray,
   session,
@@ -63,7 +62,22 @@ function isValidSlot(slot) {
 }
 const { installNavigationGuards } = require("./navigationGuards.cjs");
 
-const DIST = path.join(__dirname, "../dist");
+// In packaged builds dist/ is asar-unpacked (net.fetch(file://) cannot read
+// inside asar archives — the network service has no asar support). Resolve
+// the unpacked location when present, fall back to the plain path in dev.
+const DIST = (() => {
+  const plain = path.join(__dirname, "../dist");
+  if (__dirname.includes("app.asar")) {
+    const unpacked = plain.replace("app.asar", "app.asar.unpacked");
+    try {
+      require("fs").accessSync(unpacked);
+      return unpacked;
+    } catch {
+      // fall through — dev/unpacked layout
+    }
+  }
+  return plain;
+})();
 const IS_DEV = process.env.NODE_ENV === "development";
 
 // Initialize electron-store for configuration persistence
@@ -212,11 +226,15 @@ async function createWindow() {
   });
 
   if (IS_DEV) {
-    // In dev mode load the Vite dev server
-    mainWindow.loadURL("http://localhost:8081");
+    // In dev mode load the Vite dev server. The vite config binds
+    // 127.0.0.1:8081 with strictPort — a port collision fails the dev server
+    // loudly rather than silently serving another process's app, and the
+    // electron:dev script gates launch on wait-on tcp:127.0.0.1:8081.
+    mainWindow.loadURL("http://127.0.0.1:8081");
     mainWindow.webContents.openDevTools();
   } else {
-    mainWindow.loadURL("app://index.html");
+    // Fixed host form — see the protocol handler for validation.
+    mainWindow.loadURL("app://studio-boss/");
   }
 
   // Create system tray
@@ -473,83 +491,10 @@ ipcMain.handle("import-save", async () => {
   }
 });
 
-// electron-store operations — reject dangerous keys
-const FORBIDDEN_STORE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-const isValidStoreKey = (key) => typeof key === "string" && !FORBIDDEN_STORE_KEYS.has(key);
+// IPC surface audit (Phase 9 item 5): store/notification/window/badge/app-info
+// bridges removed — zero renderer consumers, and dead privileged surfaces are
+// pure attack surface. What remains is exactly the persistence contract.
 
-ipcMain.handle("store-get", async (event, key) => {
-  if (!isValidStoreKey(key)) return null;
-  return await store.get(key);
-});
-
-ipcMain.handle("store-set", async (event, key, value) => {
-  if (!isValidStoreKey(key)) return false;
-  await store.set(key, value);
-  return true;
-});
-
-ipcMain.handle("store-delete", async (event, key) => {
-  if (!isValidStoreKey(key)) return false;
-  await store.delete(key);
-  return true;
-});
-
-// Native notifications
-ipcMain.handle("show-notification", async (event, options) => {
-  if (Notification.isSupported()) {
-    new Notification(options).show();
-  }
-  return true;
-});
-
-// Window controls
-ipcMain.handle("window-minimize", () => {
-  if (mainWindow) mainWindow.minimize();
-});
-
-ipcMain.handle("window-maximize", () => {
-  if (mainWindow) {
-    if (mainWindow.isMaximized()) {
-      mainWindow.unmaximize();
-    } else {
-      mainWindow.maximize();
-    }
-  }
-});
-
-ipcMain.handle("window-close", () => {
-  if (mainWindow) mainWindow.close();
-});
-
-// Worker operations (simulation engine)
-// Import and use the simulation engine functions directly
-
-// Dock badge support for Mac
-ipcMain.handle("set-badge", (event, count) => {
-  if (process.platform === "darwin") {
-    app.dock.setBadge(count.toString());
-  } else if (process.platform === "win32" && mainWindow) {
-    // Windows taskbar badge - use setOverlayBadgeCount (Electron 27+)
-    if (mainWindow.setOverlayBadgeCount) {
-      mainWindow.setOverlayBadgeCount(count);
-    }
-    // Fallback for older Electron versions
-    if (mainWindow.setOverlayIcon) {
-      // For older versions, we would need to create a badge image
-      // For now, skip this as it requires image generation
-      mainWindow.setOverlayIcon(null, count > 0 ? count.toString() : "");
-    }
-  }
-});
-
-// App info
-ipcMain.handle("get-version", () => {
-  return app.getVersion();
-});
-
-ipcMain.handle("get-platform", () => {
-  return process.platform;
-});
 
 app.whenReady().then(async () => {
   try {
@@ -572,27 +517,68 @@ app.whenReady().then(async () => {
     // Note: no custom protocol client is registered — deep links would need
     // second-instance/open-url handlers, which don't exist.
 
-    // Handle app:// requests by serving files from dist/
-    protocol.handle("app", (request) => {
-      // Strip scheme, query string, and fragment
-      let pathname = request.url.slice("app://".length);
-      pathname = pathname.split("?")[0].split("#")[0];
-
+    // Handle app:// requests by serving files from dist/.
+    // Contract (Phase 9 item 2): the fixed host is exactly "studio-boss";
+    // anything else is rejected, never silently rewritten. The pathname is
+    // normalized (dot-segments collapsed, leading slash stripped) BEFORE
+    // resolution so traversal attempts can't survive URL parsing quirks.
+    //
+    // CRITICAL SESSION SEMANTICS: protocol.handle() registers on the DEFAULT
+    // session only. The main window uses the persist:studio-boss partition,
+    // so its app:// requests never reach a default-session handler — the
+    // handler must be installed on every session that serves the app.
+    const appProtocolHandler = (request) => {
+      let url;
       try {
-        pathname = decodeURIComponent(pathname);
-      } catch (e) {
+        url = new URL(request.url);
+      } catch {
+        return new Response("malformed app URL", { status: 400 });
+      }
+      if (url.host !== "studio-boss") {
+        return new Response("unknown app host", { status: 404 });
+      }
+
+      let pathname;
+      try {
+        pathname = decodeURIComponent(url.pathname);
+      } catch {
+        return new Response("bad encoding", { status: 400 });
+      }
+
+      // Normalize: strip leading slash, collapse dot-segments. An empty or
+      // root path means the app shell.
+      if (pathname.startsWith("/")) pathname = pathname.slice(1);
+      const segments = [];
+      for (const seg of pathname.split("/")) {
+        if (seg === "" || seg === ".") continue;
+        if (seg === "..") {
+          // traversal attempt — reject rather than clamp silently
+          return new Response("path traversal rejected", { status: 400 });
+        }
+        segments.push(seg);
+      }
+      const normalized = segments.join("/") || "index.html";
+
+      // SPA fallback contract: extensionless paths are client routes and
+      // serve the shell unconditionally — crucially BEFORE existence checks,
+      // since the route path itself never exists as a file. Asset-looking
+      // paths must resolve to real files; a missing asset is an honest 404,
+      // never silently HTML.
+      const looksLikeAsset = /\.[a-z0-9]+$/i.test(normalized);
+      if (!looksLikeAsset && normalized !== "index.html") {
         return net.fetch(pathToFileURL(path.join(DIST, "index.html")).toString());
       }
 
-      // Remove leading slash produced by standard-scheme resolution
-      if (pathname.startsWith("/")) pathname = pathname.slice(1);
-
-      // Resolve path and ensure it's within DIST to prevent path traversal
-      const safePath = resolveSafePath(DIST, pathname);
-      const target = safePath || path.join(DIST, "index.html");
-
-      return net.fetch(pathToFileURL(target).toString());
-    });
+      const safePath = resolveSafePath(DIST, normalized);
+      if (!safePath) {
+        return new Response("not found", { status: 404 });
+      }
+      return net.fetch(pathToFileURL(safePath).toString());
+    };
+    protocol.handle("app", appProtocolHandler);
+    if (customSession) {
+      customSession.protocol.handle("app", appProtocolHandler);
+    }
 
     // Minimal Mac menu (keeps Cmd+Q, Cmd+W, Cmd+R working)
     const menu = Menu.buildFromTemplate([

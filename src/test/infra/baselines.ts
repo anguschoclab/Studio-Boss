@@ -16,7 +16,6 @@ export const FORBIDDEN_DEPENDENCY_BASELINE: string[] = [];
 
 export const MISSING_DOCUMENTED_SCRIPT_BASELINE = [
   "docs/CONTRIBUTING.md: analyze",
-  "docs/CONTRIBUTING.md: electron:dev",
   "docs/CONTRIBUTING.md: lint:fix",
   "docs/DEPLOYMENT.md: electron:build",
   "docs/DEPLOYMENT.md: electron:build:all",
