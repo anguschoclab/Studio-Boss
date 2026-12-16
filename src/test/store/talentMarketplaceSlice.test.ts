@@ -5,9 +5,9 @@ import { Opportunity } from "@/engine/types";
 vi.mock("@/engine/utils/rng", () => ({
   RandomGenerator: vi.fn().mockImplementation(function () {
     return {
-    next: vi.fn(() => 0.5),
-    getState: vi.fn(() => ({ seed: 12345 })),
-  };
+      next: vi.fn(() => 0.5),
+      getState: vi.fn(() => ({ seed: 12345 })),
+    };
   }),
 }));
 

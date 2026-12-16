@@ -64,7 +64,11 @@ export const createProjectSlice: StateCreator<GameStore, [], [], ProjectSlice> =
     set((s) => {
       if (!s.gameState) return s;
       const rng = new RandomGenerator(s.gameState.rngState);
-      const { project, newContracts, talentFees } = buildProjectAndContracts(s.gameState, params, rng);
+      const { project, newContracts, talentFees } = buildProjectAndContracts(
+        s.gameState,
+        params,
+        rng
+      );
 
       // Single typed write path: the reducer owns entity insertion and both
       // contract indexes — no parallel handwritten mutation.

@@ -54,7 +54,9 @@ describe("canonical advanceRumors (seeded)", () => {
     const state = stateWith([makeRumor()]);
     const impact = advanceRumors(state, 10, new RandomGenerator(42));
     const next = applyImpacts(state, impact);
-    expect(next.industry.rumors).toEqual((rumorsImpactOf(impact).payload as { rumors: unknown[] }).rumors);
+    expect(next.industry.rumors).toEqual(
+      (rumorsImpactOf(impact).payload as { rumors: unknown[] }).rumors
+    );
   });
 
   it("resolves truthful rumors into CONFIRMED headlines with a trade publication", () => {
@@ -83,7 +85,9 @@ describe("canonical advanceRumors (seeded)", () => {
     const stale = makeRumor({ id: "stale", week: 1, resolved: true });
     const fresh = makeRumor({ id: "fresh", week: 8, resolved: true });
     const impact = advanceRumors(stateWith([stale, fresh], 10), 10, new RandomGenerator(42));
-    const ids = ((rumorsImpactOf(impact).payload as { rumors: Rumor[] })?.rumors || []).map((r) => r.id);
+    const ids = ((rumorsImpactOf(impact).payload as { rumors: Rumor[] })?.rumors || []).map(
+      (r) => r.id
+    );
     expect(ids).not.toContain("stale");
     expect(ids).toContain("fresh");
   });
@@ -112,13 +116,13 @@ describe("canonical advanceRumors (seeded)", () => {
   });
 
   it("caps unresolved rumor generation at 3 active rumors", () => {
-    const active = [1, 2, 3].map((i) =>
-      makeRumor({ id: `active-${i}`, resolutionWeek: 100 })
-    );
+    const active = [1, 2, 3].map((i) => makeRumor({ id: `active-${i}`, resolutionWeek: 100 }));
     // Even with a generation-friendly seed, no fourth rumor appears.
     for (let seed = 1; seed < 200; seed++) {
       const impact = advanceRumors(stateWith(active), 10, new RandomGenerator(seed));
-      const unresolved = ((rumorsImpactOf(impact).payload as { rumors: Rumor[] })?.rumors || []).filter((r) => !r.resolved);
+      const unresolved = (
+        (rumorsImpactOf(impact).payload as { rumors: Rumor[] })?.rumors || []
+      ).filter((r) => !r.resolved);
       expect(unresolved.length).toBeLessThanOrEqual(3);
     }
   });

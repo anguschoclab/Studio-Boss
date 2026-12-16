@@ -5,10 +5,10 @@ import App from "@/App";
 // Make ResizeObserver a mock to prevent Recharts/Radix issues in JSDOM
 global.ResizeObserver = vi.fn().mockImplementation(function () {
   return {
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-};
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+  };
 });
 
 Object.defineProperty(window, "scrollTo", { value: vi.fn(), writable: true });

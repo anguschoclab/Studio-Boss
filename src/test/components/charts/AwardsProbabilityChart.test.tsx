@@ -6,10 +6,10 @@ import type { AwardProbability } from "@/store/chartSelectors";
 // Mock ResizeObserver
 global.ResizeObserver = vi.fn().mockImplementation(function () {
   return {
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-};
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+  };
 });
 
 // Mock recharts

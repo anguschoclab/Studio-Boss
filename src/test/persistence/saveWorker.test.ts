@@ -96,14 +96,24 @@ describe("OPFS saveWorker transport contract", () => {
   it("rejects out-of-range slots — strict three-slot contract", async () => {
     const { dispatch } = await createWorkerHarness();
     for (const bad of [3, 5, 99, -1]) {
-      const res = await dispatch({ type: "SAVE_GAME", slotId: bad, envelopeJson: "{}", requestId: bad });
+      const res = await dispatch({
+        type: "SAVE_GAME",
+        slotId: bad,
+        envelopeJson: "{}",
+        requestId: bad,
+      });
       expect(res.type).toBe("ERROR");
     }
   });
 
   it("rejects non-string save payloads", async () => {
     const { dispatch } = await createWorkerHarness();
-    const res = await dispatch({ type: "SAVE_GAME", slotId: 1, envelopeJson: { not: "a string" }, requestId: 1 });
+    const res = await dispatch({
+      type: "SAVE_GAME",
+      slotId: 1,
+      envelopeJson: { not: "a string" },
+      requestId: 1,
+    });
     expect(res.type).toBe("ERROR");
   });
 

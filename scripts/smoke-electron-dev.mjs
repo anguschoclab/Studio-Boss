@@ -21,7 +21,16 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 
-const electronBin = path.join(root, "node_modules", "electron", "dist", "Electron.app", "Contents", "MacOS", "Electron");
+const electronBin = path.join(
+  root,
+  "node_modules",
+  "electron",
+  "dist",
+  "Electron.app",
+  "Contents",
+  "MacOS",
+  "Electron"
+);
 if (!fs.existsSync(electronBin)) {
   console.error("SMOKE FAIL: electron binary not found at", electronBin);
   process.exit(1);
@@ -29,7 +38,9 @@ if (!fs.existsSync(electronBin)) {
 
 // dev server must already be up — strict-port contract
 const viteUp = await new Promise((resolve) => {
-  http.get("http://127.0.0.1:8081/", (res) => resolve(res.statusCode === 200)).on("error", () => resolve(false));
+  http
+    .get("http://127.0.0.1:8081/", (res) => resolve(res.statusCode === 200))
+    .on("error", () => resolve(false));
 });
 if (!viteUp) {
   console.error("SMOKE FAIL: vite dev server not running on 127.0.0.1:8081 — start it first");
@@ -48,13 +59,19 @@ function check(name, ok, detail = "") {
 }
 function getJson(url) {
   return new Promise((resolve, reject) => {
-    http.get(url, (res) => {
-      let body = "";
-      res.on("data", (c) => (body += c));
-      res.on("end", () => {
-        try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
-      });
-    }).on("error", reject);
+    http
+      .get(url, (res) => {
+        let body = "";
+        res.on("data", (c) => (body += c));
+        res.on("end", () => {
+          try {
+            resolve(JSON.parse(body));
+          } catch (e) {
+            reject(e);
+          }
+        });
+      })
+      .on("error", reject);
   });
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -88,19 +105,38 @@ class Cdp {
     return promise;
   }
   async evaluate(expression) {
-    const result = await this.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-    if (result.exceptionDetails) throw new Error("evaluate exception: " + JSON.stringify(result.exceptionDetails).slice(0, 200));
+    const result = await this.send("Runtime.evaluate", {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (result.exceptionDetails)
+      throw new Error(
+        "evaluate exception: " + JSON.stringify(result.exceptionDetails).slice(0, 200)
+      );
     return result.result.value;
   }
-  drainEvents() { const out = this.events; this.events = []; return out; }
-  close() { try { this.ws.close(); } catch {} }
+  drainEvents() {
+    const out = this.events;
+    this.events = [];
+    return out;
+  }
+  close() {
+    try {
+      this.ws.close();
+    } catch {}
+  }
 }
 
 console.log("launching dev-mode electron...");
-const child = spawn(electronBin, [root, `--remote-debugging-port=${PORT}`, `--user-data-dir=${userDataDir}`], {
-  env: cleanEnv,
-  stdio: ["ignore", "pipe", "pipe"],
-});
+const child = spawn(
+  electronBin,
+  [root, `--remote-debugging-port=${PORT}`, `--user-data-dir=${userDataDir}`],
+  {
+    env: cleanEnv,
+    stdio: ["ignore", "pipe", "pipe"],
+  }
+);
 const stderrChunks = [];
 child.stderr.on("data", (d) => stderrChunks.push(d.toString()));
 
@@ -112,7 +148,10 @@ try {
     try {
       const list = await getJson(`http://127.0.0.1:${PORT}/json/list`);
       const page = list.find((t) => t.type === "page" && t.url.startsWith("http://127.0.0.1:8081"));
-      if (page) { target = page; break; }
+      if (page) {
+        target = page;
+        break;
+      }
     } catch {}
     await sleep(500);
   }
@@ -125,15 +164,33 @@ try {
   await sleep(4500);
 
   const title = await cdp.evaluate(`document.querySelector("h1")?.textContent ?? null`);
-  check("dev shell renders (title h1)", typeof title === "string" && title.includes("STUDIO"), String(title).slice(0, 40));
+  check(
+    "dev shell renders (title h1)",
+    typeof title === "string" && title.includes("STUDIO"),
+    String(title).slice(0, 40)
+  );
 
   const events = cdp.drainEvents();
-  const exceptions = events.filter((e) => e.method === "Runtime.exceptionThrown").map((e) => e.params.exceptionDetails.text);
+  const exceptions = events
+    .filter((e) => e.method === "Runtime.exceptionThrown")
+    .map((e) => e.params.exceptionDetails.text);
   const logErrors = events
     .filter((e) => e.method === "Log.entryAdded" && e.params.entry.level === "error")
     .map((e) => e.params.entry.text)
-    .filter((t) => !t.includes("gpu") && !t.includes("GPU") && !t.includes("Network service") && !t.includes("vite") && !t.includes("hmr") && !t.includes("HMR"));
-  check("no console errors on dev boot", logErrors.length === 0 && exceptions.length === 0, [...logErrors, ...exceptions].slice(0, 2).join(" | ").slice(0, 140));
+    .filter(
+      (t) =>
+        !t.includes("gpu") &&
+        !t.includes("GPU") &&
+        !t.includes("Network service") &&
+        !t.includes("vite") &&
+        !t.includes("hmr") &&
+        !t.includes("HMR")
+    );
+  check(
+    "no console errors on dev boot",
+    logErrors.length === 0 && exceptions.length === 0,
+    [...logErrors, ...exceptions].slice(0, 2).join(" | ").slice(0, 140)
+  );
 
   const persistenceProbe = await cdp.evaluate(`(async () => {
     if (!window.electronAPI) return { error: "electronAPI missing" };
@@ -145,7 +202,11 @@ try {
     await window.electronAPI.deleteSave(1);
     return { roundtrip: loaded === probeJson };
   })()`);
-  check("save/load IPC roundtrip in dev", persistenceProbe?.roundtrip === true, persistenceProbe?.error ?? "ok");
+  check(
+    "save/load IPC roundtrip in dev",
+    persistenceProbe?.roundtrip === true,
+    persistenceProbe?.error ?? "ok"
+  );
 
   await cdp.evaluate(`window.location.href = "https://example.com"`).catch(() => {});
   await sleep(1500);
@@ -157,7 +218,9 @@ try {
   );
 
   const failed = results.filter((r) => !r.ok);
-  console.log(`\nDEV SMOKE ${failed.length === 0 ? "PASS" : "FAIL"} — ${results.length - failed.length}/${results.length} checks green`);
+  console.log(
+    `\nDEV SMOKE ${failed.length === 0 ? "PASS" : "FAIL"} — ${results.length - failed.length}/${results.length} checks green`
+  );
   process.exitCode = failed.length === 0 ? 0 : 1;
 } catch (e) {
   console.error("SMOKE ERROR:", String(e).slice(0, 300));
@@ -168,7 +231,9 @@ try {
   child.kill("SIGTERM");
   setTimeout(() => {
     child.kill("SIGKILL");
-    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true });
+    } catch {}
     process.exit(process.exitCode ?? 0);
   }, 2500).unref();
 }

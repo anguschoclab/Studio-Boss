@@ -30,7 +30,10 @@ describe("simulation parity invariant", () => {
 
     // The persona field is a simulation-harness concern written onto state by
     // SimulationRunner — exclude it from the equality proof.
-    const { persona: _simPersona, ...simState } = sim.finalState as unknown as Record<string, unknown>;
+    const { persona: _simPersona, ...simState } = sim.finalState as unknown as Record<
+      string,
+      unknown
+    >;
     const { persona: _livePersona, ...liveState } = live as unknown as Record<string, unknown>;
     expect(JSON.stringify(simState)).toBe(JSON.stringify(liveState));
   }, 120_000);

@@ -38,9 +38,7 @@ describe("tickDistressedOffers", () => {
   it("expired offer: completes to AI buyer and is removed from the list", () => {
     const impacts = tickDistressedOffers(makeState(7, [offer]));
     expect(impacts.some((i) => i.type === "FRANCHISE_UPDATED")).toBe(true);
-    const upd = impacts.find(
-      (i) => i.type === "DISTRESSED_OFFERS_UPDATED"
-    ) as any;
+    const upd = impacts.find((i) => i.type === "DISTRESSED_OFFERS_UPDATED") as any;
     expect(upd.payload.offers).toHaveLength(0);
   });
 
@@ -62,9 +60,7 @@ describe("tickDistressedOffers", () => {
     const franchiseUpdates = impacts.filter((i) => i.type === "FRANCHISE_UPDATED");
     expect(franchiseUpdates).toHaveLength(2);
     // Offers list cleared
-    const upd = impacts.find(
-      (i) => i.type === "DISTRESSED_OFFERS_UPDATED"
-    ) as any;
+    const upd = impacts.find((i) => i.type === "DISTRESSED_OFFERS_UPDATED") as any;
     expect(upd.payload.offers).toHaveLength(0);
   });
 
@@ -76,9 +72,7 @@ describe("tickDistressedOffers", () => {
     // Only one franchise transfer (expired offer)
     expect(impacts.filter((i) => i.type === "FRANCHISE_UPDATED")).toHaveLength(1);
     // Fresh offer remains
-    const upd = impacts.find(
-      (i) => i.type === "DISTRESSED_OFFERS_UPDATED"
-    ) as any;
+    const upd = impacts.find((i) => i.type === "DISTRESSED_OFFERS_UPDATED") as any;
     expect(upd.payload.offers).toHaveLength(1);
     expect(upd.payload.offers[0].id).toBe("o2");
   });

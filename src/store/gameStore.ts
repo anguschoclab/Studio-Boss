@@ -3,7 +3,13 @@ import { GameState, WeekSummary, ArchetypeKey } from "@/engine/types";
 import { initializeGame } from "@/engine/core/gameInit";
 import { advanceWeek, resetAdvanceWeekCache } from "@/engine/core/weekAdvance";
 import { applyImpacts } from "@/engine/core/impactReducer";
-import { saveGame, saveGameManual, loadGame, getSaveSlots, SaveSlotInfo } from "@/persistence/saveLoad";
+import {
+  saveGame,
+  saveGameManual,
+  loadGame,
+  getSaveSlots,
+  SaveSlotInfo,
+} from "@/persistence/saveLoad";
 import { mapImpactsToModalEntries, rehydrateDecisionEntries } from "@/store/decisionEventAdapter";
 import { toast } from "sonner";
 import { useUIStore, registerDecisionResolutionListener } from "./uiStore";

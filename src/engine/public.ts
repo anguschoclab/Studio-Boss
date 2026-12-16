@@ -31,7 +31,11 @@ export type { GreenlightReport } from "./systems/greenlight";
 
 // ── Pure calculators: talent / casting / bidding ─────────────────────────
 export { calculateWillingness } from "./systems/talent/willingnessEngine";
-export { calculateTalentTier, TIER_TO_NUMBER, TIER_PRESTIGE_THRESHOLDS } from "./systems/talent/CareerProgression";
+export {
+  calculateTalentTier,
+  TIER_TO_NUMBER,
+  TIER_PRESTIGE_THRESHOLDS,
+} from "./systems/talent/CareerProgression";
 export { getTVRecommendationsForTalent } from "./systems/talent/TVRecommendationSystem";
 export {
   validateTVRecommendationAcceptance,
@@ -58,7 +62,11 @@ export { ACHIEVEMENT_CATALOGUE } from "./systems/AchievementsSystem";
 export type { Achievement } from "./systems/AchievementsSystem";
 export { FESTIVALS } from "./systems/festivals";
 export { TIME_SLOTS } from "./systems/television/nielsenSystem";
-export type { NielsenProfile, NielsenDemographic, NielsenSnapshot } from "./systems/television/nielsenSystem";
+export type {
+  NielsenProfile,
+  NielsenDemographic,
+  NielsenSnapshot,
+} from "./systems/television/nielsenSystem";
 
 // ── Pure types re-homed for UI consumption ───────────────────────────────
 export type { Loan } from "./systems/finance/LoanSystem";

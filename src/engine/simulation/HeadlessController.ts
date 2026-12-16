@@ -211,9 +211,7 @@ export class HeadlessController {
           });
           const netCash = revenue - (project.budget || 0) - marketingBudget;
           impacts.push({ type: "FUNDS_CHANGED", payload: { amount: netCash } });
-          impacts.push(
-            ...attributeTalent(state, project, revenue, rng, isHit, ratingScore)
-          );
+          impacts.push(...attributeTalent(state, project, revenue, rng, isHit, ratingScore));
 
           // Renewal spawns a follow-on season project (sequel-equivalent).
           if (renewed && currentSeason < 8) {
@@ -330,9 +328,7 @@ export class HeadlessController {
           });
           const filmRev = releasedProject.revenue || 0;
           const filmHit = filmRev > (project.budget || 0) * 2;
-          impacts.push(
-            ...attributeTalent(state, project, filmRev, rng, filmHit, 0)
-          );
+          impacts.push(...attributeTalent(state, project, filmRev, rng, filmHit, 0));
         }
       }
 

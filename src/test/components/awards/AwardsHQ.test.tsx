@@ -8,10 +8,10 @@ import type { GameState, Project, AwardsProfile, CampaignData } from "@/engine/t
 // Mock ResizeObserver
 (global as any).ResizeObserver = vi.fn().mockImplementation(function () {
   return {
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-};
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+  };
 });
 
 // Mock recharts

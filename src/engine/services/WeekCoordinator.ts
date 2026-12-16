@@ -172,7 +172,6 @@ export class WeekCoordinator {
     this.runScandalFilter(state, context);
     this.runFinanceFilter(state, context);
 
-
     // 2.6 Achievements Check
     context.impacts.push(...checkAchievements(state));
 
@@ -212,7 +211,11 @@ export class WeekCoordinator {
       }
     }
     if (releasedThisWeek.length > 0) {
-      const progressionImpacts = evaluateReleaseProgression(nextState, releasedThisWeek, context.week);
+      const progressionImpacts = evaluateReleaseProgression(
+        nextState,
+        releasedThisWeek,
+        context.week
+      );
       if (progressionImpacts.length > 0) {
         nextState = applyImpacts(nextState, progressionImpacts);
         context.impacts.push(...progressionImpacts);
@@ -295,7 +298,9 @@ export class WeekCoordinator {
 
     const stateWithSummary: GameState = {
       ...finalizedState,
-      weekSummaries: [...(finalizedState.weekSummaries || []), summary].slice(-WEEK_SUMMARIES_RETAINED),
+      weekSummaries: [...(finalizedState.weekSummaries || []), summary].slice(
+        -WEEK_SUMMARIES_RETAINED
+      ),
     };
 
     return {
@@ -394,7 +399,6 @@ export class WeekCoordinator {
     const awardsYear = Math.floor((context.week - 1) / 52) + 1;
     const awardsImpacts = runAwardsCeremony(state, context.week, awardsYear, context.rng);
     context.impacts.push(...awardsImpacts);
-
 
     // 7. Razzies — once per year
     if (context.week % 52 === 2) {
@@ -541,7 +545,6 @@ export class WeekCoordinator {
         payload: { agentRelationships: agentRelationshipUpdates },
       });
     }
-
   }
 
   private static derivePersonalityFromAgent(
@@ -669,13 +672,12 @@ export class WeekCoordinator {
         projectUpdates.push(payload.projectId);
       }
       if (impact.type === "PROJECTS_BATCH_UPDATED") {
-        const payload = impact.payload as import("../types/state.types").ProjectsBatchUpdatedImpact["payload"];
+        const payload =
+          impact.payload as import("../types/state.types").ProjectsBatchUpdatedImpact["payload"];
         for (const u of payload.updates) projectUpdates.push(u.projectId);
       }
       if (impact.type === "NARRATIVE_EVENT") {
-        narrativeEvents.push(
-          impact.payload as import("../types/engine.types").NarrativeEvent
-        );
+        narrativeEvents.push(impact.payload as import("../types/engine.types").NarrativeEvent);
       }
     }
 

@@ -34,7 +34,9 @@ describe("save/reload determinism checkpoints", () => {
         // envelope through the canonical schema, then unwrap — the full
         // save/reload boundary.
         const envelope = { format: "studio-boss-save", saveVersion: 4, savedAt: Date.now(), state };
-        const serialized = JSON.parse(JSON.stringify(envelope)) as { state: Record<string, unknown> };
+        const serialized = JSON.parse(JSON.stringify(envelope)) as {
+          state: Record<string, unknown>;
+        };
         const validation = validateSaveData(serialized);
         if (!validation.success) {
           throw new Error(
@@ -45,13 +47,25 @@ describe("save/reload determinism checkpoints", () => {
       };
 
       // Reference run — uninterrupted
-      let reference = initializeGame(STUDIO_NAME, ARCHETYPE, SEED) as unknown as Record<string, unknown>;
+      let reference = initializeGame(STUDIO_NAME, ARCHETYPE, SEED) as unknown as Record<
+        string,
+        unknown
+      >;
       // Checkpointed run — routed through the save boundary at intervals
-      let checkpointed = initializeGame(STUDIO_NAME, ARCHETYPE, SEED) as unknown as Record<string, unknown>;
+      let checkpointed = initializeGame(STUDIO_NAME, ARCHETYPE, SEED) as unknown as Record<
+        string,
+        unknown
+      >;
 
       for (let week = 1; week <= 52; week++) {
-        reference = WeekCoordinator.execute(reference as never).newState as unknown as Record<string, unknown>;
-        checkpointed = WeekCoordinator.execute(checkpointed as never).newState as unknown as Record<string, unknown>;
+        reference = WeekCoordinator.execute(reference as never).newState as unknown as Record<
+          string,
+          unknown
+        >;
+        checkpointed = WeekCoordinator.execute(checkpointed as never).newState as unknown as Record<
+          string,
+          unknown
+        >;
 
         if (CHECKPOINT_WEEKS.has(week)) {
           checkpointed = roundTrip(checkpointed, week);

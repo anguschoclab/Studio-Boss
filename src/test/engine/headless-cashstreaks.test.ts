@@ -48,8 +48,7 @@ describe("headless cash streaks in simMemory", () => {
     const rng = new RandomGenerator(42);
     const impacts = HeadlessController.tick(state, rng);
     const memWrite = impacts.find(
-      (i: any) =>
-        i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.headlessCashStreaks
+      (i: any) => i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.headlessCashStreaks
     ) as any;
     expect(memWrite).toBeTruthy();
     const streaks = memWrite.payload.update.headlessCashStreaks;
@@ -62,8 +61,7 @@ describe("headless cash streaks in simMemory", () => {
     const rng = new RandomGenerator(42);
     const impacts = HeadlessController.tick(state, rng);
     const memWrite = impacts.find(
-      (i: any) =>
-        i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.headlessCashStreaks
+      (i: any) => i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.headlessCashStreaks
     ) as any;
     const streaks = memWrite.payload.update.headlessCashStreaks;
     // r1 had streak 51, now 52 — should trigger bankruptcy (>= BANKRUPTCY_WEEKS_REQUIRED)

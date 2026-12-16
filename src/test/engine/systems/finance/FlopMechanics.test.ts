@@ -177,8 +177,7 @@ describe("FlopMechanics", () => {
         rivalId
       );
       const memWrite = impacts.find(
-        (i: any) =>
-          i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.flops?.[rivalId]
+        (i: any) => i.type === "SIM_MEMORY_UPDATED" && i.payload?.update?.flops?.[rivalId]
       ) as any;
       const history = memWrite?.payload?.update?.flops?.[rivalId];
 
@@ -200,8 +199,7 @@ describe("FlopMechanics", () => {
           rivalId
         );
         const memWrite = impacts.find(
-          (i2: any) =>
-            i2.type === "SIM_MEMORY_UPDATED" && i2.payload?.update?.flops?.[rivalId]
+          (i2: any) => i2.type === "SIM_MEMORY_UPDATED" && i2.payload?.update?.flops?.[rivalId]
         ) as any;
         lastHistory = memWrite?.payload?.update?.flops?.[rivalId];
         // Update state.simMemory so the next call sees accumulated history

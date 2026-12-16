@@ -119,12 +119,18 @@ describe("decision event architecture", () => {
         } as unknown as StateImpact,
       ]);
       const resolved = applyImpacts(created, [
-        { type: "DECISION_RESOLVED", payload: { decisionId: "dec-resolve-me" } } as unknown as StateImpact,
+        {
+          type: "DECISION_RESOLVED",
+          payload: { decisionId: "dec-resolve-me" },
+        } as unknown as StateImpact,
       ]);
       expect(resolved.pendingDecisions).toHaveLength(0);
       // resolving again is a no-op, not an error
       const again = applyImpacts(resolved, [
-        { type: "DECISION_RESOLVED", payload: { decisionId: "dec-resolve-me" } } as unknown as StateImpact,
+        {
+          type: "DECISION_RESOLVED",
+          payload: { decisionId: "dec-resolve-me" },
+        } as unknown as StateImpact,
       ]);
       expect(again.pendingDecisions).toHaveLength(0);
     });
@@ -145,7 +151,10 @@ describe("decision event architecture", () => {
     it("ACHIEVEMENT_UNLOCKED does not create a pending decision", () => {
       const state = initializeGame("Achieve Studios", "mid-tier", 90215);
       const next = applyImpacts(state, [
-        { type: "ACHIEVEMENT_UNLOCKED", payload: { achievementId: "a1" } } as unknown as StateImpact,
+        {
+          type: "ACHIEVEMENT_UNLOCKED",
+          payload: { achievementId: "a1" },
+        } as unknown as StateImpact,
       ]);
       expect(next.pendingDecisions).toHaveLength(0);
     });

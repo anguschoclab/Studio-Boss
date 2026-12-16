@@ -19,7 +19,6 @@ import { isPlayerOwner } from "../../utils/ownership";
  * Pure functions that apply industry-related state impacts
  */
 
-
 export function handleScandalAdded(state: GameState, impact: StateImpact): GameState {
   const { scandal } = impact.payload as {
     scandal: import("@/engine/types/talent.types").Scandal;
@@ -142,7 +141,10 @@ export function handleIndustryRumorsUpdated(state: GameState, impact: StateImpac
   };
 }
 
-export function handleSimMemoryUpdated(state: GameState, impact: SimMemoryUpdatedImpact): GameState {
+export function handleSimMemoryUpdated(
+  state: GameState,
+  impact: SimMemoryUpdatedImpact
+): GameState {
   // Defensive: canonical state always carries simMemory, but reducer-boundary
   // tolerance keeps impact application total for legacy-shaped test states.
   const base = state.simMemory ?? (defaultSimMemory() as GameState["simMemory"]);
@@ -152,7 +154,10 @@ export function handleSimMemoryUpdated(state: GameState, impact: SimMemoryUpdate
   };
 }
 
-export function handleEventLogAppended(state: GameState, impact: EventLogAppendedImpact): GameState {
+export function handleEventLogAppended(
+  state: GameState,
+  impact: EventLogAppendedImpact
+): GameState {
   const { domain, entries } = impact.payload;
   if (entries.length === 0) return state;
   const base = state.simMemory ?? (defaultSimMemory() as GameState["simMemory"]);

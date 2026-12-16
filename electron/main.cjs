@@ -495,7 +495,6 @@ ipcMain.handle("import-save", async () => {
 // bridges removed — zero renderer consumers, and dead privileged surfaces are
 // pure attack surface. What remains is exactly the persistence contract.
 
-
 app.whenReady().then(async () => {
   try {
     // Explicitly deny unhandled permission requests by default — this app

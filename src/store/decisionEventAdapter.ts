@@ -118,7 +118,5 @@ export function mapImpactsToModalEntries(
  * fresh tick would have produced.
  */
 export function rehydrateDecisionEntries(pendingDecisions: PendingDecision[]): ModalEntry[] {
-  return pendingDecisions
-    .map(decisionToEntry)
-    .sort((a, b) => b.priority - a.priority);
+  return pendingDecisions.map(decisionToEntry).sort((a, b) => b.priority - a.priority);
 }

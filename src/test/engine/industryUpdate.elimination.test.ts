@@ -35,30 +35,34 @@ describe("INDUSTRY_UPDATE elimination", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("representative ticks never emit INDUSTRY_UPDATE or deep-path side fields", { timeout: 240000 }, () => {
-    let state = initializeGame("Industry Contract Studios", "mid-tier", 90210);
-    for (let i = 0; i < 5; i++) {
-      const result = advanceWeek(state);
-      for (const imp of result.impacts) {
-        expect(imp.type as string).not.toBe("INDUSTRY_UPDATE");
-        const payload = (imp as { payload?: Record<string, unknown> }).payload ?? {};
-        // Deep-path dot keys ("studio.loans", "simMemory.x") are the eliminated
-        // mechanism — no impact may carry them at any payload depth. Note that
-        // typed payloads legitimately have `update` fields holding PARTIAL
-        // entity patches (RIVAL_UPDATED et al.) — those keys are never dotted.
-        const scan = (obj: unknown): void => {
-          if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
-          for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
-            expect(k).not.toMatch(/^[a-zA-Z]+\.[a-zA-Z]/);
-            if (typeof v === "object" && v !== null && !Array.isArray(v)) scan(v);
-          }
-        };
-        scan(payload);
-        expect(payload).not.toHaveProperty("bankruptRivalId");
+  it(
+    "representative ticks never emit INDUSTRY_UPDATE or deep-path side fields",
+    { timeout: 240000 },
+    () => {
+      let state = initializeGame("Industry Contract Studios", "mid-tier", 90210);
+      for (let i = 0; i < 5; i++) {
+        const result = advanceWeek(state);
+        for (const imp of result.impacts) {
+          expect(imp.type as string).not.toBe("INDUSTRY_UPDATE");
+          const payload = (imp as { payload?: Record<string, unknown> }).payload ?? {};
+          // Deep-path dot keys ("studio.loans", "simMemory.x") are the eliminated
+          // mechanism — no impact may carry them at any payload depth. Note that
+          // typed payloads legitimately have `update` fields holding PARTIAL
+          // entity patches (RIVAL_UPDATED et al.) — those keys are never dotted.
+          const scan = (obj: unknown): void => {
+            if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+            for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
+              expect(k).not.toMatch(/^[a-zA-Z]+\.[a-zA-Z]/);
+              if (typeof v === "object" && v !== null && !Array.isArray(v)) scan(v);
+            }
+          };
+          scan(payload);
+          expect(payload).not.toHaveProperty("bankruptRivalId");
+        }
+        state = result.newState;
       }
-      state = result.newState;
     }
-  });
+  );
 
   it("SIM_MEMORY_UPDATED shallow-merges non-eventLog memory fields", () => {
     const state = createMockGameState();

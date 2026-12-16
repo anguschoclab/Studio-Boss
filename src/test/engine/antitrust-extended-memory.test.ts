@@ -51,8 +51,7 @@ function findSimMemoryImpact(impacts: StateImpact[], path: string): unknown | un
 }
 
 describe("Antitrust simMemory migration", () => {
-  beforeEach(() => {
-  });
+  beforeEach(() => {});
 
   describe("isAcquirerBlockedByAntitrust", () => {
     it("returns true when acquirer is on block list and week < untilWeek", () => {
@@ -181,15 +180,12 @@ describe("Antitrust simMemory migration", () => {
       // entries is the reducer's append semantics — assert at the state level.
       const logImpact = impacts.find((i) => i.type === "EVENT_LOG_APPENDED");
       expect(logImpact).toBeDefined();
-      const entries = (logImpact as unknown as { payload: { entries: AntitrustEvent[] } })
-        .payload.entries;
+      const entries = (logImpact as unknown as { payload: { entries: AntitrustEvent[] } }).payload
+        .entries;
       expect(entries).toHaveLength(1);
       expect(entries[0].dominantId).toBe("dominant-1");
 
-      const next = impacts.reduce(
-        (acc, imp) => applySingleImpact(acc, imp),
-        state
-      );
+      const next = impacts.reduce((acc, imp) => applySingleImpact(acc, imp), state);
       expect(next.simMemory.eventLogs.antitrust).toHaveLength(2);
       expect(next.simMemory.eventLogs.antitrust[0].dominantId).toBe("old-rival");
       expect(next.simMemory.eventLogs.antitrust[1].dominantId).toBe("dominant-1");

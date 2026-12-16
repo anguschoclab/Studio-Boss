@@ -11,7 +11,8 @@ import { calculateTalentTier } from "./CareerProgression";
 export const TalentLifecycleSystem = {
   tick(state: GameState, rng: RandomGenerator): StateImpact[] {
     const impacts: StateImpact[] = [];
-    const talentUpdates: { talentId: string; update: Partial<import("@/engine/types").Talent> }[] = [];
+    const talentUpdates: { talentId: string; update: Partial<import("@/engine/types").Talent> }[] =
+      [];
     const isYearEnd = state.week % 52 === 0;
 
     // Process archetype/personality drift
@@ -92,9 +93,9 @@ export const TalentLifecycleSystem = {
         state.week >= talent.medicalLeaveEndsWeek
       ) {
         talentUpdates.push({
-            talentId: talent.id,
-            update: { onMedicalLeave: false, medicalLeaveEndsWeek: undefined },
-          });
+          talentId: talent.id,
+          update: { onMedicalLeave: false, medicalLeaveEndsWeek: undefined },
+        });
         continue; // skip rest of processing while recovering
       }
       if (talent.onMedicalLeave) continue; // still on leave
@@ -132,9 +133,9 @@ export const TalentLifecycleSystem = {
         const recovery = Math.min(talent.fatigue ?? 0, 5);
         if (recovery > 0) {
           talentUpdates.push({
-              talentId: talent.id,
-              update: { fatigue: Math.max(0, (talent.fatigue ?? 0) - recovery) },
-            });
+            talentId: talent.id,
+            update: { fatigue: Math.max(0, (talent.fatigue ?? 0) - recovery) },
+          });
         }
       }
 
@@ -152,12 +153,12 @@ export const TalentLifecycleSystem = {
         const nextPrestige = Math.max(legacy, Math.max(0, raw));
 
         talentUpdates.push({
-            talentId: talent.id,
-            update: {
-              demographics: { ...talent.demographics, age: (talent.demographics.age || 40) + 1 },
-              prestige: nextPrestige,
-            },
-          });
+          talentId: talent.id,
+          update: {
+            demographics: { ...talent.demographics, age: (talent.demographics.age || 40) + 1 },
+            prestige: nextPrestige,
+          },
+        });
       }
 
       // 2. Retirement Evaluation
@@ -244,7 +245,8 @@ export const TalentLifecycleSystem = {
       const talent = state.entities.talents[talentId];
       const pending = pendingByTalent.get(talentId);
       const effectivePrestige = (pending?.prestige as number | undefined) ?? talent.prestige ?? 50;
-      const effectiveLegacy = (pending?.legacyPrestige as number | undefined) ?? talent.legacyPrestige ?? 0;
+      const effectiveLegacy =
+        (pending?.legacyPrestige as number | undefined) ?? talent.legacyPrestige ?? 0;
       const derived = calculateTalentTier(Math.max(effectivePrestige, effectiveLegacy));
       if (derived !== talent.tier) {
         if (pending) {

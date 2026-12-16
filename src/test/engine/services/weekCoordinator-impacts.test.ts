@@ -37,7 +37,9 @@ describe("WeekCoordinator impact types", () => {
       (i) => (i.payload as { decision: { type: string } }).decision.type === "GREENLIGHT_DECISION"
     );
     expect(greenlight).toBeDefined();
-    const decision = (greenlight!.payload as { decision: { id: string; payload: { projectId: string } } }).decision;
+    const decision = (
+      greenlight!.payload as { decision: { id: string; payload: { projectId: string } } }
+    ).decision;
     expect(decision.payload.projectId).toBe("proj-gl");
     // stable id — weekly re-emission dedupes canonically instead of piling up
     expect(decision.id).toBe("greenlight-proj-gl");
@@ -104,5 +106,4 @@ describe("WeekCoordinator impact types", () => {
     expect((loans as { weeksRemaining: number }[]).length).toBe(1);
     expect((loans as { weeksRemaining: number }[])[0].weeksRemaining).toBe(9);
   });
-
 });

@@ -195,7 +195,8 @@ export class MetricsCollector {
       const t = state.entities.talents[tid];
       talentPoolSize++;
       totalPrestige += t.prestige || 0;
-      if (calculateTalentTier(Math.max(t.prestige ?? 0, t.legacyPrestige ?? 0)) === "A_LIST") aListCount++;
+      if (calculateTalentTier(Math.max(t.prestige ?? 0, t.legacyPrestige ?? 0)) === "A_LIST")
+        aListCount++;
     }
 
     const metrics: SimulationMetrics = {

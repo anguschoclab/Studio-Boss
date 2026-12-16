@@ -114,27 +114,27 @@ export function requestStudioEdit(
           priority: 80,
           createdWeek: state.week,
           payload: {
-          projectId: request.projectId,
-          crisis: {
-            crisisId,
-            triggeredWeek: state.week,
-            haltedProduction: false,
-            description: `The director has final cut. You cannot edit "${project.title}" for rating without their approval.`,
-            resolved: false,
-            severity: "medium",
-            options: [
-              {
-                text: `Offer Buyout ($${buyoutCost.toLocaleString()})`,
-                effectDescription:
-                  "Pay the director to relinquish final cut on this specific edit.",
-                cashPenalty: buyoutCost,
-              },
-              {
-                text: "Accept Director's Version",
-                effectDescription: "Release the film as-is with the director's cut intact.",
-              },
-            ],
-          },
+            projectId: request.projectId,
+            crisis: {
+              crisisId,
+              triggeredWeek: state.week,
+              haltedProduction: false,
+              description: `The director has final cut. You cannot edit "${project.title}" for rating without their approval.`,
+              resolved: false,
+              severity: "medium",
+              options: [
+                {
+                  text: `Offer Buyout ($${buyoutCost.toLocaleString()})`,
+                  effectDescription:
+                    "Pay the director to relinquish final cut on this specific edit.",
+                  cashPenalty: buyoutCost,
+                },
+                {
+                  text: "Accept Director's Version",
+                  effectDescription: "Release the film as-is with the director's cut intact.",
+                },
+              ],
+            },
           } as never,
         },
       },

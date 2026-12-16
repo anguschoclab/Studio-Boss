@@ -129,9 +129,6 @@ const handlerRegistry: {
   SHINGLE_UPDATED: shingleHandlers.handleShingleUpdated,
   SHINGLE_DISSOLVED: shingleHandlers.handleShingleDissolved,
 
-
-
-
   // Contract handlers
 
   CONTRACT_ADDED: contractHandlers.handleContractAdded,
@@ -165,7 +162,6 @@ export function applySingleImpact(state: GameState, impact: StateImpact): GameSt
       payload: { ...impact.payload, update: { ...impact.payload.update, cash: val } },
     };
   }
-
 
   // Look up handler and apply. TypeScript cannot correlate a dynamic union
   // key with the mapped handler signature (each slot wants its own impact

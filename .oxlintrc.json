@@ -1,10 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "react"
-  ],
+  "plugins": ["typescript", "unicorn", "react"],
   "categories": {
     "correctness": "error"
   },
@@ -39,19 +35,14 @@
   },
   "overrides": [
     {
-      "files": [
-        "src/test/**/*.ts",
-        "src/test/**/*.tsx"
-      ],
+      "files": ["src/test/**/*.ts", "src/test/**/*.tsx"],
       "rules": {
         "typescript/no-explicit-any": "off",
         "typescript/no-unused-vars": "warn"
       }
     },
     {
-      "files": [
-        "src/engine/**/*.ts"
-      ],
+      "files": ["src/engine/**/*.ts"],
       "rules": {
         "typescript/no-explicit-any": "warn"
       }

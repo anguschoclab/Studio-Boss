@@ -77,9 +77,7 @@ function calculateMatchScore(
   }
 
   // Genre preference alignment — through the canonical family mapping
-  if (
-    criteria.preferredGenres.some((g) => mapGenreToFamily(g) === family)
-  ) {
+  if (criteria.preferredGenres.some((g) => mapGenreToFamily(g) === family)) {
     score += 15;
   }
 
@@ -298,7 +296,9 @@ function generateRecommendation(
   const roleMultiplier = ROLE_PRESTIGE_MULTIPLIERS[roleType];
   const modelMultiplier = RELEASE_MODEL_PRESTIGE[releaseModel] / 50;
   const formatCostMultiplier = formatData?.productionCostMultiplier ?? 1;
-  const estimatedFee = Math.floor(baseFee * roleMultiplier * modelMultiplier * formatCostMultiplier);
+  const estimatedFee = Math.floor(
+    baseFee * roleMultiplier * modelMultiplier * formatCostMultiplier
+  );
 
   const prestigeBoost = Math.floor((RELEASE_MODEL_PRESTIGE[releaseModel] * roleMultiplier) / 10);
   const starMeterBoost = Math.floor(modelMultiplier * 10 + matchScore / 10);

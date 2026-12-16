@@ -3,7 +3,6 @@ import { tickAntitrust, isAcquirerBlockedByAntitrust } from "@/engine/systems/in
 import { createMockGameState, createMockRival } from "@/test/factories";
 import { defaultSimMemory } from "@/engine/core/simMemory";
 
-
 const mockRng = {
   next: () => 0.001,
   uuid: (prefix: string) => `${prefix}-test`,
@@ -24,8 +23,7 @@ function makeRivalDict(count: number, cash: number): Record<string, any> {
 }
 
 describe("Antitrust System", () => {
-  beforeEach(() => {
-  });
+  beforeEach(() => {});
 
   describe("computeConcentration (via tickAntitrust)", () => {
     it("returns empty impacts when not dominant", () => {

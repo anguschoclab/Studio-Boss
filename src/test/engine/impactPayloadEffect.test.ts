@@ -27,9 +27,7 @@ describe("impact payload effect", () => {
     );
     const noopLines = registrySource
       .split("\n")
-      .filter(
-        (l) => l.includes("handleNewsAdded") || l.includes("handleNarrativeEvent")
-      )
+      .filter((l) => l.includes("handleNewsAdded") || l.includes("handleNarrativeEvent"))
       .map((l) => l.trim());
     // NEWS_ADDED and NARRATIVE_EVENT are the only handler-module no-ops.
     // HEADLINE_POSTED's no-op lives in the headline handlers (summary-only

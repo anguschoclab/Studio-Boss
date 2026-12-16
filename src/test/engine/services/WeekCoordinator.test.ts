@@ -127,7 +127,6 @@ describe("WeekCoordinator", () => {
     expect(progressed.lastReleaseWeek).toBe(51);
   });
 
-
   it("reports a market-ban scandal once when a banned player film releases", () => {
     state.week = 50;
     const project = {
@@ -196,5 +195,4 @@ describe("WeekCoordinator", () => {
     );
     expect(banNews).toHaveLength(0);
   });
-
 });

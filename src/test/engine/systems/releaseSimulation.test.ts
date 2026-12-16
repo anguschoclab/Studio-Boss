@@ -97,7 +97,6 @@ describe("releaseSimulation system", () => {
     });
   });
 
-
   describe("rating economics", () => {
     it("severely restricts theatrical revenue for NC-17 releases", () => {
       vi.spyOn(utils, "randRange").mockReturnValue(1.0);

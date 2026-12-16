@@ -159,7 +159,9 @@ describe("canonical evaluateFranchiseHubs (impact-based, seeded)", () => {
       franchiseId: "hub-existing",
       releaseWeek: 100,
     });
-    flopState.ip.vault = [createMockIPAsset({ id: "ip-proj-flop", originalProjectId: "proj-flop" })];
+    flopState.ip.vault = [
+      createMockIPAsset({ id: "ip-proj-flop", originalProjectId: "proj-flop" }),
+    ];
     flopState.entities.projects = { "proj-flop": flop };
 
     const nextFlop = apply(
@@ -184,7 +186,9 @@ describe("canonical evaluateFranchiseHubs (impact-based, seeded)", () => {
       releaseWeek: 100,
     });
     state.ip.franchises = { "hub-existing": franchise };
-    state.ip.vault = [createMockIPAsset({ id: "ip-proj-revival", originalProjectId: "proj-revival" })];
+    state.ip.vault = [
+      createMockIPAsset({ id: "ip-proj-revival", originalProjectId: "proj-revival" }),
+    ];
     state.entities.projects = { "proj-revival": revival };
 
     const next = apply(state, evaluateFranchiseHubs(state, [revival], new RandomGenerator(42)));

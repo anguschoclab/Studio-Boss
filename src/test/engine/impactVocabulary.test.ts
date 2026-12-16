@@ -36,9 +36,7 @@ describe("impact vocabulary discipline", () => {
 
   const typesSource = readFileSync(join(ROOT, "engine/types/state.types.ts"), "utf8");
   const unionMatch = typesSource.match(/export type ImpactType =\s*\n((?:\s*\|[^\n]*\n)+)/);
-  const vocabulary = unionMatch
-    ? [...unionMatch[1].matchAll(/"([A-Z_]+)"/g)].map((m) => m[1])
-    : [];
+  const vocabulary = unionMatch ? [...unionMatch[1].matchAll(/"([A-Z_]+)"/g)].map((m) => m[1]) : [];
 
   it("parses a non-empty vocabulary from the ImpactType union", () => {
     expect(vocabulary.length).toBeGreaterThan(40);
@@ -64,7 +62,14 @@ describe("impact vocabulary discipline", () => {
 
   it("deleted vocabulary stays deleted", () => {
     // Verdict executed: these were never emitted and carry no wiring intent.
-    for (const deleted of ["FORMAT_LICENSED", "SYNC_M_A_FUNDS", "AWARD_WON", "SYSTEM_TICK", "MODAL_TRIGGERED", "INDUSTRY_UPDATE"]) {
+    for (const deleted of [
+      "FORMAT_LICENSED",
+      "SYNC_M_A_FUNDS",
+      "AWARD_WON",
+      "SYSTEM_TICK",
+      "MODAL_TRIGGERED",
+      "INDUSTRY_UPDATE",
+    ]) {
       expect(vocabulary).not.toContain(deleted);
     }
   });

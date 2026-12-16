@@ -39,20 +39,24 @@ const BAG_FIELDS = [
 ];
 
 describe("impact emission invariant", () => {
-  it("representative ticks emit only registered discriminated impact types", { timeout: 280000 }, () => {
-    let state = initializeGame("Invariant Studios", "mid-tier", 20240);
-    for (let week = 0; week < 6; week++) {
-      const result = advanceWeek(state);
-      for (const imp of result.impacts) {
-        expect(
-          imp.type,
-          `week ${week + 1}: impact missing discriminated type: ${JSON.stringify(imp).slice(0, 200)}`
-        ).toBeDefined();
-        expect(typeof imp.type).toBe("string");
+  it(
+    "representative ticks emit only registered discriminated impact types",
+    { timeout: 280000 },
+    () => {
+      let state = initializeGame("Invariant Studios", "mid-tier", 20240);
+      for (let week = 0; week < 6; week++) {
+        const result = advanceWeek(state);
+        for (const imp of result.impacts) {
+          expect(
+            imp.type,
+            `week ${week + 1}: impact missing discriminated type: ${JSON.stringify(imp).slice(0, 200)}`
+          ).toBeDefined();
+          expect(typeof imp.type).toBe("string");
+        }
+        state = result.newState;
       }
-      state = result.newState;
     }
-  });
+  );
 
   it("every emitted impact is registered and reducible", { timeout: 280000 }, () => {
     // Unregistered types throw inside applySingleImpact outside production —
@@ -85,10 +89,7 @@ describe("impact emission invariant", () => {
   });
 
   it("the bag adapter is gone from applySingleImpact", async () => {
-    const src = readFileSync(
-      join(__dirname, "../../engine/core/impactHandlers/index.ts"),
-      "utf8"
-    );
+    const src = readFileSync(join(__dirname, "../../engine/core/impactHandlers/index.ts"), "utf8");
     expect(src).not.toMatch(/if \(!impact\.type\)/);
     for (const field of BAG_FIELDS) {
       expect(src).not.toContain(`impact.${field}`);

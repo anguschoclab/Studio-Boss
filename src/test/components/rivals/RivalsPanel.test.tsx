@@ -133,9 +133,30 @@ describe("RivalsPanel", () => {
       createMockAgency({ id: "ag-mid", name: "Midline Group", leverage: 50 }),
     ];
     const agents = [
-      { id: "agent-1", name: "Agent One", agencyId: "ag-high", specialty: "talent", prestige: 60, leverage: 55 },
-      { id: "agent-2", name: "Agent Two", agencyId: "ag-high", specialty: "talent", prestige: 50, leverage: 45 },
-      { id: "agent-3", name: "Agent Three", agencyId: "ag-low", specialty: "literary", prestige: 40, leverage: 30 },
+      {
+        id: "agent-1",
+        name: "Agent One",
+        agencyId: "ag-high",
+        specialty: "talent",
+        prestige: 60,
+        leverage: 55,
+      },
+      {
+        id: "agent-2",
+        name: "Agent Two",
+        agencyId: "ag-high",
+        specialty: "talent",
+        prestige: 50,
+        leverage: 45,
+      },
+      {
+        id: "agent-3",
+        name: "Agent Three",
+        agencyId: "ag-low",
+        specialty: "literary",
+        prestige: 40,
+        leverage: 30,
+      },
     ];
 
     beforeEach(() => {
@@ -168,5 +189,4 @@ describe("RivalsPanel", () => {
       expect(screen.getByText("20")).toBeInTheDocument();
     });
   });
-
 });

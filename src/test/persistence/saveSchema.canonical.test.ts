@@ -72,10 +72,7 @@ describe("canonical save schema", () => {
   it("rejects NaN/Infinity in state", () => {
     // JSON cannot represent these — a hand-crafted payload smuggling them via
     // string coercion or a schema hole must fail closed. 1e999 parses to Infinity.
-    const env = serialize(envelopeOf(realState)).replace(
-      '"prestige":',
-      '"prestige":1e999,"__x":'
-    );
+    const env = serialize(envelopeOf(realState)).replace('"prestige":', '"prestige":1e999,"__x":');
     expect(parseAndValidate(env).success).toBe(false);
   });
 

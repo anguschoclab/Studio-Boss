@@ -103,7 +103,10 @@ describe("canonical editForRating", () => {
   });
 
   it("is a no-op success when the flag is absent", () => {
-    const project = { ...createMockProject(), contentFlags: ["political" as ContentFlag] } as Project;
+    const project = {
+      ...createMockProject(),
+      contentFlags: ["political" as ContentFlag],
+    } as Project;
     const result = editForRating(project, state, "gore");
     expect(result.success).toBe(true);
     expect(result.data?.contentFlags).toEqual(["political"]);

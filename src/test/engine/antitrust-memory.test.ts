@@ -38,8 +38,7 @@ function makeState(lastActionWeek: number): GameState {
 }
 
 describe("antitrust cooldown lives in simMemory", () => {
-  beforeEach(() => {
-  });
+  beforeEach(() => {});
 
   it("a recent action week carried in state suppresses new interventions", () => {
     const impacts = tickAntitrust(makeState(99), mockRng);

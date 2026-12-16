@@ -35,7 +35,10 @@ export const createLoanSlice: StateCreator<GameStore, [], [], LoanSlice> = (set,
       // Single typed write path: the principal credit and the loan registration
       // reduce once through shared handlers.
       return {
-        gameState: applyImpacts(state, [I.fundsChanged(amount), I.studioUpdated({ loans: updatedLoans })]),
+        gameState: applyImpacts(state, [
+          I.fundsChanged(amount),
+          I.studioUpdated({ loans: updatedLoans }),
+        ]),
       };
     });
   },

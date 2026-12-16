@@ -2,7 +2,8 @@ import { GameState } from "@/engine/types";
 import type {
   ProjectsBatchUpdatedImpact,
   ProjectUpdateImpact,
-  ProjectRemovedImpact,  PilotGraduatedImpact,
+  ProjectRemovedImpact,
+  PilotGraduatedImpact,
 } from "@/engine/types/state.types";
 
 /**
@@ -60,7 +61,6 @@ export function handleProjectRemoved(state: GameState, impact: ProjectRemovedImp
   };
 }
 
-
 export function handlePilotGraduated(state: GameState, impact: PilotGraduatedImpact): GameState {
   const { projectId, nextState } = impact.payload;
   const projects = { ...state.entities.projects };
@@ -96,7 +96,9 @@ export function handleProjectCreated(
   // Keep the released index consistent with the batch-update handler: a
   // project created directly into a released-tier state registers exactly once.
   const isReleasedTier =
-    project.state === "released" || project.state === "post_release" || project.state === "archived";
+    project.state === "released" ||
+    project.state === "post_release" ||
+    project.state === "archived";
   const currentReleased = state.entities.releasedProjectIds ?? [];
   const releasedProjectIds =
     isReleasedTier && !currentReleased.includes(project.id)

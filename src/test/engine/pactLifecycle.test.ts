@@ -28,13 +28,19 @@ function makePact(overrides: Partial<TalentPact> = {}): TalentPact {
 }
 
 /** A pact owned by the actual player studio of the given state. */
-function playerPact(state: { studio: { id: string } }, overrides: Partial<TalentPact> = {}): TalentPact {
+function playerPact(
+  state: { studio: { id: string } },
+  overrides: Partial<TalentPact> = {}
+): TalentPact {
   return makePact({ studioId: state.studio.id, ...overrides });
 }
 
 function stateWithPact(pact: TalentPact, week = 5) {
   const base = initializeGame("PactTest", "major", 777);
-  const owned = { ...pact, studioId: pact.studioId === "studio-1" ? base.studio.id : pact.studioId };
+  const owned = {
+    ...pact,
+    studioId: pact.studioId === "studio-1" ? base.studio.id : pact.studioId,
+  };
   // The pact talent must exist in the pool — absent talent means the pact
   // terminates (death detection). Inject a minimal entity for the pact's id.
   const talents = { ...base.entities.talents };
@@ -158,9 +164,7 @@ describe("pact lifecycle", () => {
 
   it("legacy SchedulingEngine.processPacts is deleted", async () => {
     const mod = await import("@/engine/systems/schedulingEngine");
-    expect(
-      (mod.SchedulingEngine as Record<string, unknown>).processPacts
-    ).toBeUndefined();
+    expect((mod.SchedulingEngine as Record<string, unknown>).processPacts).toBeUndefined();
   });
 
   it("integrates once per week through WeekCoordinator", () => {
