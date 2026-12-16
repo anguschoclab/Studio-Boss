@@ -96,5 +96,7 @@ export type PendingDecision = {
     type: K;
     payload: ModalPayloadMap[K];
     createdWeek: number;
+    /** Higher priority decisions surface first in the modal queue. */
+    priority?: number;
   };
 }[ModalType];

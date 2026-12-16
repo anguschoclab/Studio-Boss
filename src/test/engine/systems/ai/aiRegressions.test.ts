@@ -36,8 +36,8 @@ describe("[B6] tickReleaseStrategy is owner-scoped", () => {
     const impacts = tickReleaseStrategy(state);
     const modal = impacts.find(
       (i) =>
-        i.type === "MODAL_TRIGGERED" &&
-        (i.payload as { modalType?: string }).modalType === "RELEASE_STRATEGY"
+        i.type === "DECISION_CREATED" &&
+        (i.payload as any).decision?.type === "RELEASE_STRATEGY"
     );
     expect(modal).toBeUndefined();
   });
@@ -55,8 +55,8 @@ describe("[B6] tickReleaseStrategy is owner-scoped", () => {
     const impacts = tickReleaseStrategy(state);
     const modal = impacts.find(
       (i) =>
-        i.type === "MODAL_TRIGGERED" &&
-        (i.payload as { modalType?: string }).modalType === "RELEASE_STRATEGY"
+        i.type === "DECISION_CREATED" &&
+        (i.payload as any).decision?.type === "RELEASE_STRATEGY"
     );
     expect(modal).toBeDefined();
   });

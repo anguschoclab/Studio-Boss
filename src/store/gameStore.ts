@@ -2,9 +2,11 @@ import { create } from "zustand";
 import { GameState, WeekSummary, ArchetypeKey } from "@/engine/types";
 import { initializeGame } from "@/engine/core/gameInit";
 import { advanceWeek, resetAdvanceWeekCache } from "@/engine/core/weekAdvance";
+import { applyImpacts } from "@/engine/core/impactReducer";
 import { saveGame, loadGame, getSaveSlots, SaveSlotInfo } from "@/persistence/saveLoad";
+import { mapImpactsToModalEntries, rehydrateDecisionEntries } from "@/store/decisionEventAdapter";
 import { toast } from "sonner";
-import { useUIStore, ModalType, ModalPayload } from "./uiStore";
+import { useUIStore, registerDecisionResolutionListener } from "./uiStore";
 import { useSettingsStore } from "./settingsStore";
 
 import { createProjectSlice, ProjectSlice } from "./slices/projectSlice";
@@ -113,6 +115,7 @@ export const useGameStore = create<GameStore>((set, get, ...args) => ({
     await saveRun; // let any in-flight stale write settle before overwriting slot 0
     const gameState = initializeGame(studioName, archetype, Date.now()); // Added seed
     await saveGame(0, gameState);
+    useUIStore.getState().resetModals();
     set({ gameState, snapshots: [] });
   },
 
@@ -138,31 +141,12 @@ export const useGameStore = create<GameStore>((set, get, ...args) => ({
     }
 
     // --- Modal Queue Integration ---
-    // Route all MODAL_TRIGGERED impacts from the engine pipeline to the UI modal queue.
-    // This covers: CRISIS, AWARDS, SUMMARY, UPFRONTS, FESTIVAL_MARKET, BIDDING_WAR,
-    // BREAKOUT_BIDDING_WAR, REBOOT_OPPORTUNITY, RELEASE_STRATEGY, DIRECTORS_CUT_AVAILABLE,
-    // ACHIEVEMENT_UNLOCKED, GAME_OVER, PACKAGE_DEAL_OFFERED, and CASTING_CONSTRAINT.
+    // ONE adapter maps typed domain decision events to modal entries; the UI
+    // store dedupes canonical decisions by id, so re-emitted decisions never
+    // pile up and rehydrated ones never duplicate.
     const ui = useUIStore.getState();
-    for (const impact of weekImpacts) {
-      if (impact.type === "MODAL_TRIGGERED") {
-        const {
-          modalType,
-          payload: innerPayload,
-          ...rest
-        } = impact.payload as {
-          modalType: string;
-          payload?: Record<string, unknown>;
-          [key: string]: unknown;
-        };
-        // Two emit conventions exist: nested ({modalType, payload:{...}}) and flat
-        // ({modalType, fieldA, fieldB}). Normalize to the flat payload modals expect.
-        const modalPayload = innerPayload && typeof innerPayload === "object" ? innerPayload : rest;
-        // SUMMARY is emitted before the week's summary exists — attach the real one.
-        ui.enqueueModal(
-          modalType as ModalType,
-          (modalType === "SUMMARY" ? summary : modalPayload) as ModalPayload
-        );
-      }
+    for (const entry of mapImpactsToModalEntries(weekImpacts, summary)) {
+      ui.enqueueModal(entry.type as never, entry.payload as never, entry.decisionId);
     }
 
     // Yearly Snapshot (Sprint G)
@@ -193,7 +177,14 @@ export const useGameStore = create<GameStore>((set, get, ...args) => ({
     await saveRun;
     const state = await loadGame(slot);
     if (state) {
+      const ui = useUIStore.getState();
+      ui.resetModals();
       set({ gameState: state, snapshots: [] });
+      // Rehydrate blocking decisions from canonical state — the modal queue
+      // itself is ephemeral, but the decisions never are.
+      for (const entry of rehydrateDecisionEntries(state.pendingDecisions ?? [])) {
+        ui.enqueueModal(entry.type as never, entry.payload as never, entry.decisionId);
+      }
       return true;
     }
     return false;
@@ -204,6 +195,7 @@ export const useGameStore = create<GameStore>((set, get, ...args) => ({
   clearGame: () => {
     invalidateAutosaves();
     resetAdvanceWeekCache();
+    useUIStore.getState().resetModals();
     set((state) => {
       if (state.gameState === null) return state;
       return { gameState: null, snapshots: [] };
@@ -213,7 +205,22 @@ export const useGameStore = create<GameStore>((set, get, ...args) => ({
   devAutoInit: (archetype = "major") => {
     invalidateAutosaves();
     resetAdvanceWeekCache();
+    useUIStore.getState().resetModals();
     const gameState = initializeGame("Alpha Studios", archetype);
     set({ gameState, snapshots: [] });
   },
 }));
+
+// Canonical decision cleanup is keyed to decision-modal closure. The engine
+// re-emits still-open decisions idempotently each tick (stable ids), so
+// deferred decisions re-surface while resolved/dismissed ones never return.
+registerDecisionResolutionListener((decisionId) => {
+  const state = useGameStore.getState().gameState;
+  if (!state) return;
+  if (!(state.pendingDecisions ?? []).some((d) => d.id === decisionId)) return;
+  useGameStore.setState({
+    gameState: applyImpacts(state, [
+      { type: "DECISION_RESOLVED", payload: { decisionId } } as never,
+    ]),
+  });
+});

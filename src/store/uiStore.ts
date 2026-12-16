@@ -5,9 +5,24 @@ export type { ModalType, ModalPayloadMap, ModalPayload };
 
 let modalIdCounter = 0;
 
+/** Registered by gameStore at module init — invoked when a decision-backed
+ * modal resolves so the canonical pending decision clears exactly once.
+ * Registration avoids a uiStore→gameStore import cycle. */
+let decisionResolutionListener: ((decisionId: string) => void) | null = null;
+export function registerDecisionResolutionListener(fn: (decisionId: string) => void): void {
+  decisionResolutionListener = fn;
+}
+
 /** Discriminated on `type` — `activeModal.type === "X"` narrows `payload`. */
 export type QueuedModal = {
-  [K in ModalType]: { id: string; type: K; payload: ModalPayloadMap[K] };
+  [K in ModalType]: {
+    id: string;
+    type: K;
+    payload: ModalPayloadMap[K];
+    /** Canonical decision backing this modal, if any — the dedupe key that
+     * makes rehydration after load exactly-once. */
+    decisionId?: string;
+  };
 }[ModalType];
 
 export type TabId =
@@ -34,8 +49,15 @@ interface UIStore {
   // Modal Queue System
   modalQueue: QueuedModal[];
   activeModal: QueuedModal | null;
-  enqueueModal: <T extends ModalType>(type: T, payload: ModalPayloadMap[T]) => void;
+  enqueueModal: <T extends ModalType>(
+    type: T,
+    payload: ModalPayloadMap[T],
+    decisionId?: string
+  ) => void;
   resolveCurrentModal: () => void;
+  /** Clears active + queued modals — called on new/load/clear boundaries so
+   * one game's decisions can never leak into another. */
+  resetModals: () => void;
 
   // Settings modal (Plan 4)
   showSettings: boolean;
@@ -71,13 +93,21 @@ export const useUIStore = create<UIStore>((set) => ({
   showSettings: false,
   setShowSettings: (v) => set({ showSettings: v }),
 
-  enqueueModal: (type, payload) => {
-    const newModal = {
-      id: `modal-${modalIdCounter++}`,
-      type,
-      payload,
-    } as QueuedModal;
+  enqueueModal: (type, payload, decisionId) => {
     set((state) => {
+      // Exactly-once: a canonical decision already surfaced (active or
+      // queued) is never duplicated — rehydration and re-emission both
+      // dedupe through this key.
+      if (decisionId) {
+        if (state.activeModal?.decisionId === decisionId) return state;
+        if (state.modalQueue.some((m) => m.decisionId === decisionId)) return state;
+      }
+      const newModal = {
+        id: `modal-${modalIdCounter++}`,
+        type,
+        payload,
+        ...(decisionId ? { decisionId } : {}),
+      } as QueuedModal;
       // If no modal is active, set it and return
       if (!state.activeModal) {
         return {
@@ -89,7 +119,16 @@ export const useUIStore = create<UIStore>((set) => ({
     });
   },
 
+  resetModals: () => set({ activeModal: null, modalQueue: [] }),
+
   resolveCurrentModal: () => {
+    // Clearing the canonical decision is keyed to the modal closing: the
+    // engine re-emits still-open decisions idempotently each tick, so defer
+    // paths re-surface naturally while resolved/dismissed ones never return.
+    const closing = useUIStore.getState().activeModal;
+    if (closing?.decisionId && decisionResolutionListener) {
+      decisionResolutionListener(closing.decisionId);
+    }
     set((state) => {
       if (state.modalQueue.length > 0) {
         const nextModal = state.modalQueue[0];

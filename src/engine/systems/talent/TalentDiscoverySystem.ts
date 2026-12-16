@@ -93,12 +93,19 @@ export function tickTalentDiscoverySystem(state: GameState, rng: RandomGenerator
 
         // Create bidding war notification for player
         impacts.push({
-          type: "MODAL_TRIGGERED",
+          type: "DECISION_CREATED",
           payload: {
-            modalType: "BREAKOUT_BIDDING_WAR",
-            talentId: talent.id,
-            currentFee: Math.floor(talent.fee * breakout.feeMultiplier),
-            competingStudios: Object.keys(state.entities.rivals || {}).slice(0, 3),
+            decision: {
+              id: `breakout-bidding-${talent.id}`,
+              type: "BREAKOUT_BIDDING_WAR",
+              createdWeek: state.week,
+              priority: 70,
+              payload: {
+                talentId: talent.id,
+                currentFee: Math.floor(talent.fee * breakout.feeMultiplier),
+                competingStudios: Object.keys(state.entities.rivals || {}).slice(0, 3),
+              },
+            } as never,
           },
         });
       }

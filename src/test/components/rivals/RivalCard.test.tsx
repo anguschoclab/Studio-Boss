@@ -16,6 +16,7 @@ vi.mock("@/store/uiStore", () => ({
     if (typeof selector === "function") return selector({ enqueueModal: vi.fn() });
     return { enqueueModal: vi.fn() };
   }),
+  registerDecisionResolutionListener: vi.fn(),
 }));
 
 // Mock DropdownMenu

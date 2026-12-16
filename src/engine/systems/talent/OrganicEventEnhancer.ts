@@ -55,15 +55,19 @@ export function checkRelationshipCrises(
     // Determine severity based on feud strength
     const severity = Math.abs(feud.strength) > 70 ? "high" : "medium";
 
+    const crisisId = `RELATIONSHIP_MELTDOWN-${rng.uuid("CRS")}`;
     return {
-      type: "MODAL_TRIGGERED",
+      type: "DECISION_CREATED",
       payload: {
-        modalType: "CRISIS",
-        priority: severity === "high" ? 90 : 70,
-        payload: {
+        decision: {
+          id: `crisis-${crisisId}`,
+          type: "CRISIS",
+          priority: severity === "high" ? 90 : 70,
+          createdWeek: state.week,
+          payload: {
           projectId: project.id,
           crisis: {
-            crisisId: `RELATIONSHIP_MELTDOWN-${rng.uuid("CRS")}`,
+            crisisId,
             triggeredWeek: state.week,
             haltedProduction: severity === "high",
             description: `On-set tension between ${talentA.name} and ${talentB.name} has escalated due to their ongoing feud. The production environment is becoming toxic.`,
@@ -91,6 +95,7 @@ export function checkRelationshipCrises(
               },
             ],
           },
+          } as never,
         },
       },
     };

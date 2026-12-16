@@ -70,7 +70,7 @@ const STRATEGY_DEFS: Record<
 /**
  * Called weekly by WeekCoordinator.
  * Finds projects in 'marketing' with no release strategy set and emits
- * MODAL_TRIGGERED impacts so the player can make a decision.
+ * DECISION_CREATED impacts so the player can make a decision.
  */
 export function tickReleaseStrategy(state: GameState): StateImpact[] {
   const impacts: StateImpact[] = [];
@@ -86,11 +86,17 @@ export function tickReleaseStrategy(state: GameState): StateImpact[] {
       isPlayerProject(state, project)
     ) {
       impacts.push({
-        type: "MODAL_TRIGGERED",
+        type: "DECISION_CREATED",
         payload: {
-          modalType: "RELEASE_STRATEGY",
-          priority: 90,
-          payload: { projectId: project.id, projectTitle: project.title },
+          decision: {
+            // stable per project — the decision exists once no matter how
+            // many ticks pass before the player chooses a strategy.
+            id: `release-strategy-${project.id}`,
+            type: "RELEASE_STRATEGY",
+            priority: 90,
+            createdWeek: state.week,
+            payload: { projectId: project.id, projectTitle: project.title },
+          } as never,
         },
       });
     }

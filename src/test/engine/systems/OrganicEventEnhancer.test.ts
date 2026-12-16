@@ -106,7 +106,7 @@ describe("checkRelationshipCrises", () => {
     expect(checkRelationshipCrises(PROJ, s, makeRng())).toBeNull();
   });
 
-  it("returns MODAL_TRIGGERED crisis when feud exists and rng triggers", () => {
+  it("returns DECISION_CREATED crisis when feud exists and rng triggers", () => {
     const s = setupState([makeRel({ type: "rival", strength: -50 })], {
       "TAL-1": createMockTalent({ id: "TAL-1", name: "A" }),
       "TAL-2": createMockTalent({ id: "TAL-2", name: "B" }),
@@ -114,8 +114,8 @@ describe("checkRelationshipCrises", () => {
     setContracts(s, "PRJ-1", "TAL-1", "TAL-2");
     const r = tryTrigger((rng) => checkRelationshipCrises(PROJ, s, rng));
     expect(r).not.toBeNull();
-    expect(r.type).toBe("MODAL_TRIGGERED");
-    expect((r.payload as any).modalType).toBe("CRISIS");
+    expect(r.type).toBe("DECISION_CREATED");
+    expect((r.payload as any).decision.type).toBe("CRISIS");
   });
 
   it("returns null when feud exists but rng does not trigger", () => {
@@ -142,9 +142,9 @@ describe("checkRelationshipCrises", () => {
     setContracts(s, "PRJ-1", "TAL-1", "TAL-2");
     const r = tryTrigger((rng) => checkRelationshipCrises(PROJ, s, rng));
     expect(r).not.toBeNull();
-    const crisis = (r.payload as any).payload.crisis;
+    const crisis = (r.payload as any).decision.payload.crisis;
     expect(crisis.severity).toBe("high");
-    expect((r.payload as any).priority).toBe(90);
+    expect((r.payload as any).decision.priority).toBe(90);
     expect(crisis.haltedProduction).toBe(true);
   });
 
@@ -156,9 +156,9 @@ describe("checkRelationshipCrises", () => {
     setContracts(s, "PRJ-1", "TAL-1", "TAL-2");
     const r = tryTrigger((rng) => checkRelationshipCrises(PROJ, s, rng));
     expect(r).not.toBeNull();
-    const crisis = (r.payload as any).payload.crisis;
+    const crisis = (r.payload as any).decision.payload.crisis;
     expect(crisis.severity).toBe("medium");
-    expect((r.payload as any).priority).toBe(70);
+    expect((r.payload as any).decision.priority).toBe(70);
     expect(crisis.haltedProduction).toBe(false);
   });
 

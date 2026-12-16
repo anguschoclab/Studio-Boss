@@ -11,6 +11,7 @@ vi.mock("@/store/gameStore", () => ({
 }));
 vi.mock("@/store/uiStore", () => ({
   useUIStore: vi.fn(),
+  registerDecisionResolutionListener: vi.fn(),
 }));
 
 // Mock the TalentAvatar to avoid complex rendering

@@ -198,7 +198,6 @@ export type ImpactType =
   | "FESTIVAL_SUBMISSIONS_UPDATED"
   | "STUDIO_UPDATED"
   | "ACHIEVEMENT_UNLOCKED"
-  | "MODAL_TRIGGERED"
   | "SHINGLE_CREATED"
   | "SHINGLE_UPDATED"
   | "SHINGLE_DISSOLVED"
@@ -231,6 +230,8 @@ export type ImpactType =
   | "CASTING_ALTERNATIVE_SUGGESTED"
   | "CONTRACT_ADDED"
   | "CONTRACT_REMOVED"
+  | "DECISION_CREATED"
+  | "DECISION_RESOLVED"
   | "HEADLINE_POSTED"
   | "INDUSTRY_RUMORS_UPDATED"
   | "IP_UPDATED";
@@ -378,25 +379,12 @@ export interface StudioUpdatedImpact extends BaseImpact {
 }
 export interface AchievementUnlockedImpact extends BaseImpact {
   type: "ACHIEVEMENT_UNLOCKED";
-  payload: { achievementId: string };
-}
-export interface ModalTriggeredImpact extends BaseImpact {
-  type: "MODAL_TRIGGERED";
-  /**
-   * Two emit conventions coexist: nested (`{modalType, payload: {...}}`) and
-   * flat (`{modalType, fieldA, fieldB}`) — gameStore normalizes both into the
-   * ModalPayloadMap shape each renderer expects. The index signature admits
-   * flat per-modal fields (see BREAKOUT_BIDDING_WAR etc.).
-   */
   payload: {
-    modalType: import("./modal.types").ModalType;
-    priority?: number;
-    payload?: unknown;
-    violationId?: string;
-    projectId?: string;
-    talentId?: string;
-    options?: unknown[];
-  } & Record<string, unknown>;
+    achievementId: string;
+    /** Major achievements surface a modal; minor ones are news-only, matching
+     * the pre-decision-event UX. */
+    major?: boolean;
+  };
 }
 export interface PilotGraduatedImpact extends BaseImpact {
   type: "PILOT_GRADUATED";
@@ -502,6 +490,19 @@ export interface ContractRemovedImpact extends BaseImpact {
     projectId: string;
     talentId: string;
   };
+}
+export interface DecisionCreatedImpact extends BaseImpact {
+  type: "DECISION_CREATED";
+  /** A blocking player decision. The reducer persists it into canonical
+   * state.pendingDecisions, so it survives save/load and rehydrates into the
+   * modal queue — replacing the ephemeral MODAL_TRIGGERED fire-and-forget. */
+  payload: { decision: import("./modal.types").PendingDecision };
+}
+export interface DecisionResolvedImpact extends BaseImpact {
+  type: "DECISION_RESOLVED";
+  /** Removes the pending decision from canonical state exactly once —
+   * emitted by player resolution actions so a decided modal never reappears. */
+  payload: { decisionId: string };
 }
 export interface TalentsBatchUpdatedImpact extends BaseImpact {
   type: "TALENTS_BATCH_UPDATED";
@@ -700,12 +701,13 @@ export type StateImpact =
   | FinanceSnapshotImpact
   | StudioUpdatedImpact
   | AchievementUnlockedImpact
-  | ModalTriggeredImpact
   | PilotGraduatedImpact
   | VaultUpdatedImpact
   | OpportunitiesUpdatedImpact
   | NarrativeEventImpact
   | ContractRemovedImpact
+  | DecisionCreatedImpact
+  | DecisionResolvedImpact
   | TalentsBatchUpdatedImpact
   | ProjectsBatchUpdatedImpact
   | SimMemoryUpdatedImpact

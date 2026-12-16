@@ -385,7 +385,15 @@ export function stage1IPFireSale(
       type: "DISTRESSED_OFFERS_UPDATED",
       payload: { offers: [...existing, offer] },
     });
-    impacts.push(I.modalTriggered("DISTRESSED_ASSET_OFFER", { offerId: offer.id }));
+    impacts.push(
+      I.decisionCreated(
+        `distressed-offer-${offer.id}`,
+        "DISTRESSED_ASSET_OFFER",
+        { offerId: offer.id },
+        state.week,
+        50
+      )
+    );
     newEvents.push({
       week: state.week,
       year: Math.floor(state.week / 52) + 1975,

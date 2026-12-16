@@ -15,6 +15,7 @@ import { TV_FORMATS } from "@/engine/data/tvFormats";
 import { UNSCRIPTED_FORMATS } from "@/engine/data/unscriptedFormats";
 import { getFilmStats, getTvStats, getUnscriptedStats } from "@/engine/systems/stats";
 import { applyImpacts } from "@/engine/core/impactReducer";
+import { mapImpactsToModalEntries } from "@/store/decisionEventAdapter";
 import { RandomGenerator } from "@/engine/utils/rng";
 import { deriveContentFlags } from "@/engine/systems/ratings/contentDerivation";
 import { evaluateRatingForProject } from "@/engine/systems/ratings/ratingEvaluation";
@@ -208,28 +209,16 @@ export function applyStateImpact(
 }
 
 /**
- * Routes MODAL_TRIGGERED impacts from player-initiated store actions into
- * the UI modal queue. Mirrors the normalization advanceWeek applies to week
- * impacts: nested ({modalType, payload:{...}}) and flat ({modalType, ...})
- * emit conventions both normalize to the flat payload modals expect.
+ * Routes decision events from player-initiated store actions into the UI
+ * modal queue through the single shared adapter — no week summary exists on
+ * this path, so no SUMMARY entry is produced.
  * Imported lazily by callers to avoid a store→uiStore import cycle.
  */
 export function enqueueModalImpacts(
   impacts: StateImpact[],
-  enqueue: (type: never, payload: never) => void
+  enqueue: (type: never, payload: never, decisionId?: string) => void
 ): void {
-  for (const impact of impacts) {
-    if (impact.type !== "MODAL_TRIGGERED") continue;
-    const {
-      modalType,
-      payload: innerPayload,
-      ...rest
-    } = impact.payload as {
-      modalType: string;
-      payload?: Record<string, unknown>;
-      [key: string]: unknown;
-    };
-    const modalPayload = innerPayload && typeof innerPayload === "object" ? innerPayload : rest;
-    enqueue(modalType as never, modalPayload as never);
+  for (const entry of mapImpactsToModalEntries(impacts)) {
+    enqueue(entry.type as never, entry.payload as never, entry.decisionId);
   }
 }

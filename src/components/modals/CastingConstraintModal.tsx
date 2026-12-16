@@ -14,7 +14,7 @@ import { ShieldAlert, DollarSign, Clock, Star } from "lucide-react";
 
 /**
  * CastingConstraintModal — a talent refuses a script requirement
- * (CASTING_CONSTRAINT_VIOLATION → MODAL_TRIGGERED → CASTING_CONSTRAINT).
+ * (violation scan → DECISION_CREATED → CASTING_CONSTRAINT modal).
  * The player picks one of the violation's resolution options; the chosen
  * option's costs are applied via resolveCastingConstraint.
  */

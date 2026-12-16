@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // GameOverModal
 //
 // Rendered by ModalManager for queued "GAME_OVER" modals (enqueued by the
-// loan/bankruptcy system via MODAL_TRIGGERED impacts). Not Escape-dismissable —
+// loan/bankruptcy system via DECISION_CREATED impacts). Not Escape-dismissable —
 // the only way out is "INITIATE NEW TIMELINE".
 // ---------------------------------------------------------------------------
 

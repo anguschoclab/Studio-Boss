@@ -13,7 +13,7 @@ import type {
   TalentUpdateImpact,
   PrestigeChangedImpact,
   BuyerUpdateImpact,
-  RivalUpdateImpact,  ModalTriggeredImpact,
+  RivalUpdateImpact,
   FranchiseUpdatedImpact,  FinanceTransactionImpact,
 } from "@/engine/types/state.types";
 
@@ -84,15 +84,30 @@ export const impacts = {
     return { type: "FRANCHISE_UPDATED", payload: { franchiseId, update } };
   },
 
-  modalTriggered(
+  /**
+   * A blocking player decision — persisted into canonical pendingDecisions by
+   * the reducer, rehydrated into the modal queue after load. The id MUST be
+   * stable for the same underlying decision (e.g. `greenlight-<projectId>`):
+   * dedupe is id-keyed, so a stable id means the decision exists exactly once
+   * no matter how many ticks re-emit it.
+   */
+  decisionCreated(
+    id: string,
     modalType: import("../types/modal.types").ModalType,
-    payload: Record<string, unknown> = {},
+    payload: import("../types/modal.types").ModalPayloadMap[typeof modalType],
+    createdWeek: number,
     priority: number = 10
-  ): ModalTriggeredImpact {
+  ): import("../types/state.types").DecisionCreatedImpact {
     return {
-      type: "MODAL_TRIGGERED",
-      payload: { modalType, priority, payload },
+      type: "DECISION_CREATED",
+      payload: {
+        decision: { id, type: modalType, payload, createdWeek, priority } as never,
+      },
     };
+  },
+
+  decisionResolved(decisionId: string): import("../types/state.types").DecisionResolvedImpact {
+    return { type: "DECISION_RESOLVED", payload: { decisionId } };
   },
 
 };

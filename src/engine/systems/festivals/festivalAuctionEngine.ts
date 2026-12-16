@@ -135,13 +135,18 @@ export function runFestivalMarket(state: GameState, rng: RandomGenerator): State
   const playerResults = auctionResults.filter((r) => r.isPlayerProject);
 
   if (playerResults.length > 0) {
-    // Trigger FESTIVAL_MARKET modal so player can review bids and accept/decline
+    // Player reviews bids and accepts/declines — blocking, week+body keyed
+    // since each festival market is a distinct decision.
     impacts.push({
-      type: "MODAL_TRIGGERED",
+      type: "DECISION_CREATED",
       payload: {
-        modalType: "FESTIVAL_MARKET",
-        priority: 40,
-        payload: { results: playerResults, festivalBody, week: state.week },
+        decision: {
+          id: `festival-market-${festivalBody}-${state.week}`,
+          type: "FESTIVAL_MARKET",
+          priority: 40,
+          createdWeek: state.week,
+          payload: { results: playerResults, festivalBody, week: state.week },
+        } as never,
       },
     });
   }
