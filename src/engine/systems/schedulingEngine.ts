@@ -1,4 +1,4 @@
-import { Project, Contract, Talent, TalentPact, GameState, StateImpact } from "@/engine/types";
+import { Project, Contract, Talent, GameState, StateImpact } from "@/engine/types";
 import { RandomGenerator } from "../utils/rng";
 import { getContractsByProjectId } from "@/engine/utils";
 
@@ -83,20 +83,6 @@ export const SchedulingEngine = {
       }
     }
     return { hasConflict: conflicts.length > 0, conflicts };
-  },
-
-  processPacts(pacts: TalentPact[]): TalentPact[] {
-    // ⚡ Bolt: Consolidated .map() and .filter() into a single for loop to avoid intermediate array allocations
-    const validPacts: TalentPact[] = [];
-    const len = pacts ? pacts.length : 0;
-    for (let i = 0; i < len; i++) {
-      const p = pacts[i];
-      const remaining = (p.weeksRemaining ?? 0) - 1;
-      if (remaining > 0) {
-        validPacts.push({ ...p, weeksRemaining: remaining });
-      }
-    }
-    return validPacts;
   },
 
   updateTalentFatigue(talent: Talent, isWorking: boolean): number {

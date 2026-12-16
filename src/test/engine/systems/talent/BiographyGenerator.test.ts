@@ -166,12 +166,56 @@ describe("tickBiographyGenerator", () => {
         },
       },
     });
+    // week 10: t1 is slice-eligible ((hash("t1")+10)%4===0), t2 is not —
+    // time-slicing (Phase 7) spreads regenerations across weeks by design.
+    state.week = 10;
     const impacts = tickBiographyGenerator(state, rng());
     const updatedIds = impacts.flatMap((i) =>
       ((i as any).payload?.updates ?? []).map((u: any) => u.talentId)
     );
     expect(updatedIds).toContain("t1");
+    expect(updatedIds).not.toContain("t2"); // different slice — regenerates in its own week
+  });
+
+  it("slice-ineligible triggered talent regenerates in its own slice week", () => {
+    // t2 is eligible when (hash("t2")+week)%4===0 → week%4===1. week 13 with
+    // formedWeek 10 keeps the relationship inside the 4-week trigger window.
+    const talentA = createMockTalent("t1", { bio: "Custom bio no default markers here." });
+    const talentB = createMockTalent("t2", { bio: "Custom bio no default markers here." });
+    const state = createMockState({
+      week: 13,
+      entities: {
+        projects: {},
+        releasedProjectIds: [],
+        talents: { t1: talentA, t2: talentB },
+        contracts: {},
+        rivals: {},
+        contractsByProjectId: {},
+        contractsByTalentId: {},
+      },
+      relationships: {
+        ...emptyRelationshipsState(),
+        relationships: {
+          "t1-t2": {
+            id: "t1-t2",
+            talentAId: "t1",
+            talentBId: "t2",
+            type: "friend",
+            strength: 50,
+            isPublic: true,
+            history: [],
+            formedWeek: 10,
+            lastUpdatedWeek: 10,
+          },
+        },
+      },
+    });
+    const impacts = tickBiographyGenerator(state, rng());
+    const updatedIds = impacts.flatMap((i) =>
+      ((i as any).payload?.updates ?? []).map((u: any) => u.talentId)
+    );
     expect(updatedIds).toContain("t2");
+    expect(updatedIds).not.toContain("t1");
   });
 
   it("does not update bio for old relationship", () => {
@@ -496,7 +540,9 @@ describe("tickBiographyGenerator", () => {
       (u: any) => u.talentId
     );
     expect(updatedIds).toContain("t1");
-    expect(updatedIds).toContain("t2");
+    // t2 is triggered (recent relationship) but slice-ineligible at week 10 —
+    // time-slicing defers its regeneration to its own slice week by design.
+    expect(updatedIds).not.toContain("t2");
     expect(updatedIds).not.toContain("t3");
   });
 });

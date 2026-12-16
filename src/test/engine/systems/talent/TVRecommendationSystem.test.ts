@@ -57,7 +57,7 @@ describe("TVRecommendationSystem", () => {
       state.entities.talents = { "t-retired": talent };
       vi.spyOn(rng, "next").mockReturnValue(0.5);
       const impacts = tickTVRecommendationSystem(state, undefined as never, rng);
-      const recImpacts = impacts.filter((i) => i.type === "TV_RECOMMENDATION_CREATED");
+      const recImpacts = impacts.filter((i) => i.type === "TV_RECOMMENDATIONS_BATCH_CREATED");
       expect(recImpacts).toHaveLength(0);
     });
 
@@ -67,7 +67,7 @@ describe("TVRecommendationSystem", () => {
       state.entities.talents = { "t-medical": talent };
       vi.spyOn(rng, "next").mockReturnValue(0.5);
       const impacts = tickTVRecommendationSystem(state, undefined as never, rng);
-      const recImpacts = impacts.filter((i) => i.type === "TV_RECOMMENDATION_CREATED");
+      const recImpacts = impacts.filter((i) => i.type === "TV_RECOMMENDATIONS_BATCH_CREATED");
       expect(recImpacts).toHaveLength(0);
     });
 
@@ -77,7 +77,7 @@ describe("TVRecommendationSystem", () => {
       state.entities.talents = { "t-newcomer": talent };
       vi.spyOn(rng, "next").mockReturnValue(0.5);
       const impacts = tickTVRecommendationSystem(state, undefined as never, rng);
-      const recImpacts = impacts.filter((i) => i.type === "TV_RECOMMENDATION_CREATED");
+      const recImpacts = impacts.filter((i) => i.type === "TV_RECOMMENDATIONS_BATCH_CREATED");
       expect(recImpacts).toHaveLength(0);
     });
 
@@ -87,7 +87,7 @@ describe("TVRecommendationSystem", () => {
       state.entities.talents = { "t-rising": talent };
       vi.spyOn(rng, "next").mockReturnValue(0.5);
       const impacts = tickTVRecommendationSystem(state, undefined as never, rng);
-      const recImpacts = impacts.filter((i) => i.type === "TV_RECOMMENDATION_CREATED");
+      const recImpacts = impacts.filter((i) => i.type === "TV_RECOMMENDATIONS_BATCH_CREATED");
       expect(recImpacts).toHaveLength(0);
     });
 

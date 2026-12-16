@@ -2,6 +2,7 @@ import { GameState } from "@/engine/types";
 import type {
   RelationshipFormedImpact,
   RelationshipUpdatedImpact,
+  RelationshipsBatchUpdatedImpact,
   CliqueFormedImpact,
   CliqueUpdatedImpact,
   ScreenplayNoteCreatedImpact,
@@ -41,6 +42,25 @@ export function handleRelationshipFormed(
       },
     },
   };
+}
+
+export function handleRelationshipsBatchUpdated(
+  state: GameState,
+  impact: RelationshipsBatchUpdatedImpact
+): GameState {
+  const entries = impact.payload?.agentRelationships;
+  if (!entries || entries.length === 0) return state;
+  // ONE clone of the talentAgentRelationships record for the whole batch —
+  // the per-talent agent-evolution loop previously emitted hundreds of
+  // singular RELATIONSHIP_UPDATED impacts weekly (measured 464 in a single
+  // mature tick), each cloning the full record.
+  const next: Record<string, unknown> = { ...state.talentAgentRelationships };
+  for (const entry of entries) {
+    if (entry?.relationshipId && entry.relationship) {
+      next[entry.relationshipId] = entry.relationship;
+    }
+  }
+  return { ...state, talentAgentRelationships: next as typeof state.talentAgentRelationships };
 }
 
 export function handleRelationshipUpdated(
@@ -429,5 +449,40 @@ export function handleDiscoveryStateUpdated(
         ...discovery,
       },
     },
+  };
+}
+
+export function handleMarketingPromotionsUpdated(
+  state: GameState,
+  impact: import("@/engine/types").StateImpact
+): GameState {
+  const { talkShowAppearances, photoshoots } = impact.payload as {
+    talkShowAppearances: Record<string, import("@/engine/types/marketing.types").TalkShowAppearance>;
+    photoshoots: Record<string, import("@/engine/types/marketing.types").MagazinePhotoshoot>;
+  };
+  if (!state.relationships?.marketingPromotions) return state;
+  return {
+    ...state,
+    relationships: {
+      ...state.relationships,
+      marketingPromotions: {
+        ...state.relationships.marketingPromotions,
+        talkShowAppearances,
+        photoshoots,
+      },
+    },
+  };
+}
+
+export function handleWeekSummariesUpdated(
+  state: GameState,
+  impact: import("@/engine/types").StateImpact
+): GameState {
+  const { summaries } = impact.payload as {
+    summaries: import("@/engine/types/engine.types").WeekSummary[];
+  };
+  return {
+    ...state,
+    weekSummaries: summaries,
   };
 }

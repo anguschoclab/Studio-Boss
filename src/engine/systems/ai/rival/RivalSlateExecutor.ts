@@ -1,3 +1,4 @@
+import { attributeTalent } from "../../talent/projectAttribution";
 import {
   GameState,
   StateImpact,
@@ -18,7 +19,6 @@ import { getStudioArchetype } from "../../../data/aiArchetypes";
 import { BUDGET_TIERS } from "../../../data/budgetTiers";
 import { isPlayerOwner, getPlayerId } from "../../../utils/ownership";
 import { generateProjectTitle } from "../../../generators/titles";
-import { HeadlessController } from "../../../simulation/HeadlessController";
 import { RivalPlan } from "./plan.types";
 
 /**
@@ -493,7 +493,7 @@ function releaseProject(
   const totalCost = (p.budget || 0) + (p.marketingCampaign?.domesticBudget || 0);
   const roi = totalCost > 0 ? revenue / totalCost : 0;
   const isHit = roi > 2.0;
-  impacts.push(...HeadlessController.attributeTalent(state, p, revenue, rng, isHit, 0));
+  impacts.push(...attributeTalent(state, p, revenue, rng, isHit, 0));
 
   if (isHit || revenue > 100_000_000) {
     impacts.push({

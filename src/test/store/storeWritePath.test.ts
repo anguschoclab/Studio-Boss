@@ -52,7 +52,6 @@ describe("store write path consolidation", () => {
     });
 
     it("signContract: contract entity, dual indexes, talent commitment, and cash are consistent", () => {
-      const state0 = useGameStore.getState().gameState!;
       // create a project first so signing has a target
       useGameStore.getState().createProject({
         title: "Signing Target",
@@ -147,7 +146,7 @@ describe("store write path consolidation", () => {
 
       const state = useGameStore.getState().gameState!;
       // the offer is consumed exactly once
-      expect(state.industry.distressedOffers.find((o) => o.id === "offer-test-1")).toBeUndefined();
+      expect(state.industry.distressedOffers?.find((o) => o.id === "offer-test-1")).toBeUndefined();
       // and cash never went UP from buying something
       expect(state.finance.cash).toBeLessThanOrEqual(cashBefore);
     });

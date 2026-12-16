@@ -1,7 +1,6 @@
 import { GameState, ArchetypeKey } from "../types";
 import { initializeGame } from "../core/gameInit";
 import { WeekCoordinator } from "../services/WeekCoordinator";
-import { TalentLifecycleSystem } from "../systems/talent/TalentLifecycleSystem";
 import { HeadlessController } from "./HeadlessController";
 import { MetricsCollector } from "./MetricsCollector";
 import { RandomGenerator } from "../utils/rng";
@@ -54,18 +53,14 @@ export class SimulationRunner {
       // Rival production now runs INSIDE WeekCoordinator.execute (unified
       // pipeline: tickRivalPlans → tickRivalSlate) — no second automation pass.
 
-      // 4. Headless Bidding/Buying for Player
+      // 4. Headless Bidding/Buying for Player — the ONLY autopilot delta.
+      // TalentLifecycleSystem already runs inside WeekCoordinator.execute
+      // (unified pipeline): applying it here again double-applied aging,
+      // retirement, and momentum decay in every simulated week — a live/headless
+      // parity bug. The legacy ordering comment about decay stomping attribution
+      // described the pre-unification architecture and no longer applies.
       const playerBidding = autoPilot ? HeadlessController.tick(state, rng) : [];
-
-      // 5. Talent Lifecycle (Aging/Retirement). Applied BEFORE player bidding in the
-      // batch so the player's attributeTalent prestige gains aren't stomped by the
-      // yearly decay (both emit TALENT_UPDATED; last-writer-wins on shallow merge).
-      const lifecycleImpacts = TalentLifecycleSystem.tick(state, rng);
-
-      // 6. Consolidate and Apply side-effect impacts ONLY
-      // Order: lifecycle -> player bidding (so attribution survives year-end decay).
-      const allImpacts = [...lifecycleImpacts, ...playerBidding];
-      state = applyImpacts(state, allImpacts);
+      state = applyImpacts(state, playerBidding);
       if (CASH_DEBUG) {
         const now = state.finance.cash || 0;
         const delta = now - cashLast;

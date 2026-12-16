@@ -28,8 +28,10 @@ describe("impact vocabulary discipline", () => {
   //   replace (Phase 10 end-to-end TV wiring)
   // (DEAL_UPDATED graduated in Phase 6 item 8 — the pact-acceptance write
   // paths in talentSlice now emit it through the typed reducer.)
-  const RETAINED_COMMAND_TYPES = new Set([
-    "TV_RECOMMENDATION_STATE_UPDATED",
+  const RETAINED_COMMAND_TYPES = new Set<string>([
+    // (TV_RECOMMENDATION_STATE_UPDATED graduated in Phase 7 — the retention
+    // system emits it for pruning/compaction. TV_RECOMMENDATION_CREATED was
+    // deleted — creation is always batched.)
   ]);
 
   const typesSource = readFileSync(join(ROOT, "engine/types/state.types.ts"), "utf8");

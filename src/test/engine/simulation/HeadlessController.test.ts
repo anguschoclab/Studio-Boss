@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { HeadlessController } from "@/engine/simulation/HeadlessController";
+import { attributeTalent } from "@/engine/systems/talent/projectAttribution";
 import { GameState, Talent } from "@/engine/types";
 import { RandomGenerator } from "@/engine/utils/rng";
 
@@ -59,7 +60,7 @@ describe("HeadlessController.attributeTalent", () => {
 
   it("returns empty impacts when talent pool is empty", () => {
     const state = makeState({});
-    const impacts = HeadlessController.attributeTalent(
+    const impacts = attributeTalent(
       state,
       {
         budget: 10_000_000,
@@ -84,7 +85,7 @@ describe("HeadlessController.attributeTalent", () => {
       t5: makeTalent("t5", 45),
     };
     const state = makeState(talents);
-    const impacts = HeadlessController.attributeTalent(
+    const impacts = attributeTalent(
       state,
       {
         budget: 10_000_000,
@@ -104,7 +105,7 @@ describe("HeadlessController.attributeTalent", () => {
     const talents = { t1: makeTalent("t1", 50) };
     const state = makeState(talents);
     // ROI = 1.0 exactly => no basePrestige branch matches => delta = 0
-    const impacts = HeadlessController.attributeTalent(
+    const impacts = attributeTalent(
       state,
       {
         budget: 10_000_000,
@@ -128,7 +129,7 @@ describe("HeadlessController.attributeTalent", () => {
     };
     const state = makeState(talents);
     // TV with high rating => basePrestige = 10
-    const impacts = HeadlessController.attributeTalent(
+    const impacts = attributeTalent(
       state,
       {
         budget: 5_000_000,
@@ -152,7 +153,7 @@ describe("HeadlessController.attributeTalent", () => {
     };
     const state = makeState(talents);
     // TV with very low rating => basePrestige = -3
-    const impacts = HeadlessController.attributeTalent(
+    const impacts = attributeTalent(
       state,
       {
         budget: 5_000_000,

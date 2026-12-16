@@ -1,5 +1,5 @@
 import { GameState, StateImpact, Talent } from "../../types";
-import { TalentTier } from "../../types/talent.types";
+import { TIER_TO_NUMBER } from "./CareerProgression";
 import { RandomGenerator } from "../../utils/rng";
 import {
   TVShowRecommendation,
@@ -14,13 +14,7 @@ import {
   TV_SHOW_TEMPLATES,
 } from "../../types/tv-recommendations.types";
 
-const TIER_TO_NUMBER: Record<TalentTier, number> = {
-  A_LIST: 1,
-  B_LIST: 2,
-  C_LIST: 3,
-  RISING_STAR: 4,
-  NEWCOMER: 5,
-};
+// TIER_TO_NUMBER consolidated into CareerProgression (Phase 7 item 9)
 
 /**
  * TV Show Recommendation System
@@ -372,6 +366,12 @@ export function tickTVRecommendationSystem(
   const talents = state.entities.talents;
   if (!talents) return impacts;
 
+  // Batched per Phase 6 fan-out discipline: whole-pool generation emits ~850
+  // recommendations in a single quad-weekly pass, and per-recommendation
+  // impacts each cloned the full recommendations record (measured ~111ms
+  // spike ticks pre-batching). One batch impact amortizes the clone.
+  const created: import("../../types/tv-recommendations.types").TVShowRecommendation[] = [];
+
   for (const tid in talents) {
     const talent = talents[tid];
     if (!talent) continue;
@@ -386,16 +386,14 @@ export function tickTVRecommendationSystem(
     }
 
     const recommendations = generateTVRecommendationsForTalent(talent, state, config, rng);
+    created.push(...recommendations);
+  }
 
-    for (const recommendation of recommendations) {
-      impacts.push({
-        type: "TV_RECOMMENDATION_CREATED",
-        payload: {
-          recommendation,
-          notification: `TV Opportunity: ${talent.name} recommended for ${recommendation.roleType} role in ${recommendation.genre} series`,
-        },
-      });
-    }
+  if (created.length > 0) {
+    impacts.push({
+      type: "TV_RECOMMENDATIONS_BATCH_CREATED",
+      payload: { recommendations: created },
+    });
   }
 
   return impacts;

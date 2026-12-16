@@ -180,6 +180,8 @@ export type ImpactType =
   | "RIVAL_UPDATED"
   | "OPPORTUNITY_UPDATED"
   | "OPPORTUNITIES_UPDATED"
+  | "MARKETING_PROMOTIONS_UPDATED"
+  | "WEEK_SUMMARIES_UPDATED"
   | "TRENDS_UPDATED"
   | "SCANDAL_ADDED"
   | "SCANDAL_REMOVED"
@@ -201,7 +203,8 @@ export type ImpactType =
   | "SHINGLE_CREATED"
   | "SHINGLE_UPDATED"
   | "SHINGLE_DISSOLVED"
-  | "TV_RECOMMENDATION_CREATED"
+  | "TV_RECOMMENDATIONS_BATCH_CREATED"
+  | "RELATIONSHIPS_BATCH_UPDATED"
   | "TV_RECOMMENDATION_ACCEPTED"
   | "TV_RECOMMENDATION_STATE_UPDATED"
   | "RELATIONSHIP_FORMED"
@@ -402,17 +405,25 @@ export interface ShingleDissolvedImpact extends BaseImpact {
   type: "SHINGLE_DISSOLVED";
   payload: { shingleId: string };
 }
-export interface TVRecommendationCreatedImpact extends BaseImpact {
-  type: "TV_RECOMMENDATION_CREATED";
-  payload: {
-    recommendation: import("./tv-recommendations.types").TVShowRecommendation;
-    notification?: string;
-  };
-}
 export interface TVRecommendationAcceptedImpact extends BaseImpact {
   type: "TV_RECOMMENDATION_ACCEPTED";
   payload: { recommendationId: string; talentId?: string; notification?: string };
 }
+export interface RelationshipsBatchUpdatedImpact extends BaseImpact {
+  type: "RELATIONSHIPS_BATCH_UPDATED";
+  payload?: {
+    /** talent-agent relationship upserts keyed by `${talentId}-${agentId}` */
+    agentRelationships?: { relationshipId: string; relationship: unknown }[];
+  };
+}
+
+export interface TVRecommendationsBatchCreatedImpact extends BaseImpact {
+  type: "TV_RECOMMENDATIONS_BATCH_CREATED";
+  payload?: {
+    recommendations?: import("./tv-recommendations.types").TVShowRecommendation[];
+  };
+}
+
 export interface TVRecommendationStateUpdatedImpact extends BaseImpact {
   type: "TV_RECOMMENDATION_STATE_UPDATED";
   payload: {
@@ -422,6 +433,20 @@ export interface TVRecommendationStateUpdatedImpact extends BaseImpact {
 export interface VaultUpdatedImpact extends BaseImpact {
   type: "VAULT_UPDATED";
   payload: { vault: IPAsset[] };
+}
+export interface MarketingPromotionsUpdatedImpact extends BaseImpact {
+  type: "MARKETING_PROMOTIONS_UPDATED";
+  /** Replace-style write of the full promotion records — retention and system
+   * passes construct the surviving set explicitly. */
+  payload: {
+    talkShowAppearances: Record<string, import("./marketing.types").TalkShowAppearance>;
+    photoshoots: Record<string, import("./marketing.types").MagazinePhotoshoot>;
+  };
+}
+export interface WeekSummariesUpdatedImpact extends BaseImpact {
+  type: "WEEK_SUMMARIES_UPDATED";
+  /** Replace-style write of the rolling summary window (most recent last). */
+  payload: { summaries: import("./engine.types").WeekSummary[] };
 }
 export interface OpportunitiesUpdatedImpact extends BaseImpact {
   type: "OPPORTUNITIES_UPDATED";
@@ -703,6 +728,8 @@ export type StateImpact =
   | AchievementUnlockedImpact
   | PilotGraduatedImpact
   | VaultUpdatedImpact
+  | MarketingPromotionsUpdatedImpact
+  | WeekSummariesUpdatedImpact
   | OpportunitiesUpdatedImpact
   | NarrativeEventImpact
   | ContractRemovedImpact
@@ -721,7 +748,8 @@ export type StateImpact =
   | ShingleCreatedImpact
   | ShingleUpdatedImpact
   | ShingleDissolvedImpact
-  | TVRecommendationCreatedImpact
+  | TVRecommendationsBatchCreatedImpact
+  | RelationshipsBatchUpdatedImpact
   | TVRecommendationAcceptedImpact
   | TVRecommendationStateUpdatedImpact
   | TalentAddedImpact

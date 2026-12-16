@@ -53,7 +53,7 @@ const CANONICAL: Record<string, Record<string, unknown>> = {
   SHINGLE_CREATED: { shingle: { id: "sh1" } },
   SHINGLE_UPDATED: { shingleId: "sh1", update: {} },
   SHINGLE_DISSOLVED: { shingleId: "sh1" },
-  TV_RECOMMENDATION_CREATED: { recommendation: { id: "rec1" } },
+  TV_RECOMMENDATIONS_BATCH_CREATED: { recommendations: [{ id: "rec1" }] },
   TV_RECOMMENDATION_ACCEPTED: { recommendationId: "rec1" },
   TV_RECOMMENDATION_STATE_UPDATED: { update: {} },
   RELATIONSHIP_FORMED: { key: "a-b", relationship: { id: "a-b" } },

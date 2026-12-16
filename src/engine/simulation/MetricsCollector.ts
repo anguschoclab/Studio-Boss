@@ -1,6 +1,7 @@
 import { GameState, WeekSummary } from "../types";
 import { isPlayerOwner } from "../utils/ownership";
 import { countKeys } from "../utils";
+import { calculateTalentTier } from "../systems/talent/CareerProgression";
 
 export interface SimulationMetrics {
   week: number;
@@ -194,7 +195,7 @@ export class MetricsCollector {
       const t = state.entities.talents[tid];
       talentPoolSize++;
       totalPrestige += t.prestige || 0;
-      if (t.prestige >= 80) aListCount++;
+      if (calculateTalentTier(Math.max(t.prestige ?? 0, t.legacyPrestige ?? 0)) === "A_LIST") aListCount++;
     }
 
     const metrics: SimulationMetrics = {

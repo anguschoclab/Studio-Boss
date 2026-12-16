@@ -88,6 +88,11 @@ export function tickTalentMinds(
   world?: WorldAssessment
 ): StateImpact[] {
   const impacts: StateImpact[] = [];
+  // Batched per Phase 6 fan-out discipline: motivation recomputation touches
+  // a large fraction of the pool on alternating weeks (measured 819 singular
+  // TALENT_UPDATED impacts on heavy ticks — each cloning the 2,500-entry
+  // talents map). One batch impact amortizes the clone.
+  const mindUpdates: { talentId: string; update: Partial<Talent> }[] = [];
   const talents = state.entities.talents || {};
 
   for (const tid in talents) {
@@ -98,12 +103,9 @@ export function tickTalentMinds(
     if (next === (t.currentMotivation ?? "NONE") && impulse === (t.motivationImpulse ?? "NONE")) {
       continue;
     }
-    impacts.push({
-      type: "TALENT_UPDATED",
-      payload: {
-        talentId: tid,
-        update: { currentMotivation: next, motivationImpulse: impulse },
-      },
+    mindUpdates.push({
+      talentId: tid,
+      update: { currentMotivation: next, motivationImpulse: impulse },
     });
 
     // Rare, honest signal to the player: a visible posture shift.
@@ -130,6 +132,10 @@ export function tickTalentMinds(
         },
       });
     }
+  }
+
+  if (mindUpdates.length > 0) {
+    impacts.unshift({ type: "TALENTS_BATCH_UPDATED", payload: { updates: mindUpdates } });
   }
 
   return impacts;
