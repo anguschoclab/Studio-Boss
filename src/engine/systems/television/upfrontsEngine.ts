@@ -13,7 +13,7 @@ export interface UpfrontResult {
 /**
  * Upfronts — fired at week 20 each year.
  * Network buyers evaluate all in-development TV projects and issue pickup orders or passes.
- * Triggers a MODAL_TRIGGERED impact for the player to review decisions.
+ * Emits a DECISION_CREATED impact for the player to review decisions.
  */
 export function runUpfronts(state: GameState, rng: RandomGenerator): StateImpact[] {
   const impacts: StateImpact[] = [];
@@ -88,13 +88,18 @@ export function runUpfronts(state: GameState, rng: RandomGenerator): StateImpact
 
   if (results.length === 0) return impacts;
 
-  // Trigger modal so player can review all decisions
+  // Player reviews pickup decisions — blocking, persisted canonically. The id
+  // is week-keyed because each upfront season is a distinct decision.
   impacts.push({
-    type: "MODAL_TRIGGERED",
+    type: "DECISION_CREATED",
     payload: {
-      modalType: "UPFRONTS",
-      priority: 30,
-      payload: { results, week: state.week },
+      decision: {
+        id: `upfronts-${state.week}`,
+        type: "UPFRONTS",
+        payload: { results, week: state.week },
+        createdWeek: state.week,
+        priority: 30,
+      } as never,
     },
   });
 

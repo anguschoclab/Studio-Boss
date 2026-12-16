@@ -26,7 +26,8 @@ describe("stage1IPFireSale player offer", () => {
     expect(
       impacts.some(
         (i) =>
-          i.type === "MODAL_TRIGGERED" && (i as any).payload.modalType === "DISTRESSED_ASSET_OFFER"
+          i.type === "DECISION_CREATED" &&
+          (i as any).payload.decision?.type === "DISTRESSED_ASSET_OFFER"
       )
     ).toBe(true);
     // Offer appended to industry.distressedOffers via typed DISTRESSED_OFFERS_UPDATED.
@@ -41,7 +42,7 @@ describe("stage1IPFireSale player offer", () => {
   it("when the player is broke: completes to the AI buyer immediately (transfer happens)", () => {
     const seller = makeState(0).entities.rivals.r1;
     const impacts = stage1IPFireSale(makeState(0), seller as any);
-    expect(impacts.some((i) => i.type === "MODAL_TRIGGERED")).toBe(false);
+    expect(impacts.some((i) => i.type === "DECISION_CREATED")).toBe(false);
     expect(impacts.some((i) => i.type === "FRANCHISE_UPDATED")).toBe(true);
   });
 
@@ -61,7 +62,7 @@ describe("stage1IPFireSale player offer", () => {
     const offer = upd.payload.offers[0];
     expect(offer.assetKind).toBe("vault");
     expect(offer.assetId).toBe("v1");
-    expect(impacts.some((i) => i.type === "MODAL_TRIGGERED")).toBe(true);
+    expect(impacts.some((i) => i.type === "DECISION_CREATED")).toBe(true);
     // No vault transfer yet
     expect(
       impacts.some((i) => i.type === "VAULT_UPDATED")

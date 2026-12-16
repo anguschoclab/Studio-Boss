@@ -12,6 +12,7 @@ import * as tvHandlers from "./tvHandlers";
 import * as dealHandlers from "./dealHandlers";
 import * as shingleHandlers from "./shingleHandlers";
 import * as contractHandlers from "./contractHandlers";
+import * as decisionHandlers from "./decisionHandlers";
 import * as noopHandlers from "./noopHandlers";
 
 /**
@@ -117,7 +118,6 @@ const handlerRegistry: {
   CASTING_CONSTRAINT_VIOLATION: noopHandlers.handleCastingConstraintViolation,
   CASTING_PREMIUM_DEMAND: noopHandlers.handleCastingPremiumDemand,
   CASTING_ALTERNATIVE_SUGGESTED: noopHandlers.handleCastingAlternativeSuggested,
-  MODAL_TRIGGERED: (state: GameState) => state,
 
   // Shingle handlers
   SHINGLE_CREATED: shingleHandlers.handleShingleCreated,
@@ -131,6 +131,10 @@ const handlerRegistry: {
 
   CONTRACT_ADDED: contractHandlers.handleContractAdded,
   CONTRACT_REMOVED: contractHandlers.handleContractRemoved,
+
+  // Decision handlers — canonical pending-decision write path
+  DECISION_CREATED: decisionHandlers.handleDecisionCreated,
+  DECISION_RESOLVED: decisionHandlers.handleDecisionResolved,
 };
 
 /**
@@ -205,3 +209,4 @@ export * from "./ipHandlers";
 export * from "./tvHandlers";
 export * from "./dealHandlers";
 export * from "./noopHandlers";
+export * from "./decisionHandlers";

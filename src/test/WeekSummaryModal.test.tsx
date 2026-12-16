@@ -8,6 +8,7 @@ import { WeekSummary } from "@/engine/types";
 
 vi.mock("@/store/uiStore", () => ({
   useUIStore: vi.fn(),
+  registerDecisionResolutionListener: vi.fn(),
 }));
 
 vi.mock("@/store/gameStore", () => ({

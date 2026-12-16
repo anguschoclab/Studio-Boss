@@ -175,10 +175,10 @@ describe("AnnualScans", () => {
     AnnualScans.execute(mockState, mockContext);
 
     const wars = mockContext.impacts.filter(
-      (i) => i.type === "MODAL_TRIGGERED" && (i.payload as any)?.modalType === "BIDDING_WAR"
+      (i) => i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "BIDDING_WAR"
     );
     expect(wars).toHaveLength(1);
-    const inner = (wars[0].payload as any).payload;
+    const inner = (wars[0].payload as any).decision.payload;
     expect(inner.attackerId).toBe("attacker-1");
     expect(inner.targetId).toBe("target-yes");
 
@@ -293,13 +293,13 @@ describe("AnnualScans — reboot proposal", () => {
     };
   });
 
-  it("emits MODAL_TRIGGERED impact when STUDIO-owned IP exists and rng < 0.2", () => {
+  it("emits DECISION_CREATED impact when STUDIO-owned IP exists and rng < 0.2", () => {
     // Use a seeded RNG that will produce a value < 0.2 on first next() call
     // We can't control the exact value, so we run it and check if either an impact was emitted
     // or the rng roll was >= 0.2 (which means no impact, which is also valid behavior)
     AnnualScans.execute(mockState, mockContext);
     const modalImpact = mockContext.impacts.find(
-      (i) => i.type === "MODAL_TRIGGERED" && (i.payload as any)?.modalType === "REBOOT_OPPORTUNITY"
+      (i) => i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
     );
     // If the rng roll was < 0.2, we should have the impact
     // If not, that's fine — we just skip this assertion
@@ -323,18 +323,19 @@ describe("AnnualScans — reboot proposal", () => {
     AnnualScans.execute(mockState, mockContext);
 
     const modalImpact = mockContext.impacts.find(
-      (i) => i.type === "MODAL_TRIGGERED" && (i.payload as any)?.modalType === "REBOOT_OPPORTUNITY"
+      (i) => i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
     );
     expect(modalImpact).toBeDefined();
-    const payload = modalImpact!.payload as any;
-    // Fields should be at top level, NOT nested inside a `payload` key
+    // The canonical decision carries the full proposal in decision.payload.
+    const decision = (modalImpact!.payload as any).decision;
+    const payload = decision.payload;
     expect(payload).toHaveProperty("ipId");
     expect(payload).toHaveProperty("ipTitle");
     expect(payload).toHaveProperty("suggestedBudget");
     expect(payload).toHaveProperty("estimatedNostalgiaBonus");
     expect(payload).toHaveProperty("description");
-    // The nested `payload` key should NOT exist
-    expect(payload.payload).toBeUndefined();
+    // The decision id is stable per IP — re-emission dedupes canonically.
+    expect(decision.id).toBe(`reboot-${payload.ipId}`);
   });
 
   it("does not emit REBOOT_OPPORTUNITY when no STUDIO-owned IP exists", () => {
@@ -349,7 +350,7 @@ describe("AnnualScans — reboot proposal", () => {
     AnnualScans.execute(mockState, mockContext);
 
     const modalImpact = mockContext.impacts.find(
-      (i) => i.type === "MODAL_TRIGGERED" && (i.payload as any)?.modalType === "REBOOT_OPPORTUNITY"
+      (i) => i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
     );
     expect(modalImpact).toBeUndefined();
   });
@@ -367,7 +368,7 @@ describe("AnnualScans — reboot proposal", () => {
     AnnualScans.execute(mockState, mockContext);
 
     const modalImpact = mockContext.impacts.find(
-      (i) => i.type === "MODAL_TRIGGERED" && (i.payload as any)?.modalType === "REBOOT_OPPORTUNITY"
+      (i) => i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
     );
     expect(modalImpact).toBeUndefined();
   });

@@ -73,7 +73,7 @@ describe("canonical generateScandals", () => {
   it("triggers a crisis modal for talent attached to a player project", () => {
     const state = stateWithScandalFuel(undefined); // no ownerId -> legacy player project
     const { impacts } = seedWithScandal(state);
-    const modal = impacts.find((i) => i.type === "MODAL_TRIGGERED");
+    const modal = impacts.find((i) => i.type === "DECISION_CREATED");
     expect(modal).toBeDefined();
 
     const update = impacts.find((i) => i.type === "PROJECT_UPDATED");
@@ -84,7 +84,7 @@ describe("canonical generateScandals", () => {
     const state = stateWithScandalFuel({ ownerId: "rival-99" });
     for (let seed = 1; seed < 300; seed++) {
       const impacts = generateScandals(state, new RandomGenerator(seed));
-      expect(impacts.some((i) => i.type === "MODAL_TRIGGERED")).toBe(false);
+      expect(impacts.some((i) => i.type === "DECISION_CREATED")).toBe(false);
       expect(impacts.some((i) => i.type === "PROJECT_UPDATED")).toBe(false);
     }
   });

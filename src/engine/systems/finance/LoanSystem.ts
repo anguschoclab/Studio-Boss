@@ -118,7 +118,7 @@ export function tickLoans(state: GameState, _rng: RandomGenerator): StateImpact[
 }
 
 // ---------------------------------------------------------------------------
-// checkBankruptcy – returns MODAL_TRIGGERED impact or null
+// checkBankruptcy – returns DECISION_CREATED impact or null
 // ---------------------------------------------------------------------------
 
 export function checkBankruptcy(state: GameState, pendingPayments = 0): StateImpact | null {
@@ -127,14 +127,20 @@ export function checkBankruptcy(state: GameState, pendingPayments = 0): StateImp
   if (cash >= -500_000) return null;
 
   return {
-    type: "MODAL_TRIGGERED",
+    type: "DECISION_CREATED",
     payload: {
-      modalType: "GAME_OVER",
-      priority: 999,
-      payload: {
-        reason: "bankruptcy",
-        cashDeficit: Math.abs(cash),
-      },
+      decision: {
+        // terminal and permanent — the stable id means it persists exactly
+        // once no matter how many weeks the deficit continues.
+        id: "game-over-bankruptcy",
+        type: "GAME_OVER",
+        priority: 999,
+        createdWeek: state.week,
+        payload: {
+          reason: "bankruptcy",
+          cashDeficit: Math.abs(cash),
+        },
+      } as never,
     },
   };
 }

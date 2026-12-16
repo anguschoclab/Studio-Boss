@@ -110,11 +110,11 @@ describe("Upfronts Engine (Guild Auditor)", () => {
 
     const impacts = runUpfronts(state, rng);
 
-    // We only get a MODAL_TRIGGERED, but no pickups means no news and no project updates
+    // We only get a DECISION_CREATED, but no pickups means no news and no project updates
     expect(impacts.length).toBe(1);
-    expect(impacts[0].type).toBe("MODAL_TRIGGERED");
-    const payload = impacts[0].payload as any;
-    expect(payload.payload.results[0].decision).toBe("pass");
+    expect(impacts[0].type).toBe("DECISION_CREATED");
+    const payload = (impacts[0].payload as any).decision.payload;
+    expect(payload.results[0].decision).toBe("pass");
   });
 
   it("gives a limited_order to average projects", () => {
@@ -133,7 +133,7 @@ describe("Upfronts Engine (Guild Auditor)", () => {
 
     const impacts = runUpfronts(state, rng);
 
-    // PROJECT_UPDATED, MODAL_TRIGGERED, NEWS_ADDED
+    // PROJECT_UPDATED, DECISION_CREATED, NEWS_ADDED
     expect(impacts.length).toBe(3);
     const updateImpact = impacts.find((i) => i.type === "PROJECT_UPDATED");
     expect(updateImpact).toBeDefined();
@@ -142,8 +142,8 @@ describe("Upfronts Engine (Guild Auditor)", () => {
     expect(projectUpdate.state).toBe("production");
     expect(projectUpdate.tvDetails.episodesOrdered).toBe(5);
 
-    const modalImpact = impacts.find((i) => i.type === "MODAL_TRIGGERED");
-    expect((modalImpact!.payload as any).payload.results[0].decision).toBe("limited_order");
+    const modalImpact = impacts.find((i) => i.type === "DECISION_CREATED");
+    expect((modalImpact!.payload as any).decision.payload.results[0].decision).toBe("limited_order");
   });
 
   it("gives a full pickup to amazing projects", () => {
@@ -170,8 +170,8 @@ describe("Upfronts Engine (Guild Auditor)", () => {
     expect(projectUpdate.state).toBe("production");
     expect(projectUpdate.tvDetails.episodesOrdered).toBe(10);
 
-    const modalImpact = impacts.find((i) => i.type === "MODAL_TRIGGERED");
-    expect((modalImpact!.payload as any).payload.results[0].decision).toBe("pickup");
+    const modalImpact = impacts.find((i) => i.type === "DECISION_CREATED");
+    expect((modalImpact!.payload as any).decision.payload.results[0].decision).toBe("pickup");
   });
 
   it("handles negative stats properly (guild auditor check)", () => {
@@ -186,7 +186,7 @@ describe("Upfronts Engine (Guild Auditor)", () => {
     const rng = new RandomGenerator(42);
     const impacts = runUpfronts(state, rng);
 
-    expect(impacts.length).toBe(1); // just the modal with 'pass'
-    expect((impacts[0].payload as any).payload.results[0].decision).toBe("pass");
+    expect(impacts.length).toBe(1); // just the decision with 'pass'
+    expect((impacts[0].payload as any).decision.payload.results[0].decision).toBe("pass");
   });
 });

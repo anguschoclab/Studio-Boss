@@ -91,24 +91,33 @@ describe("typed impact constructors", () => {
 
 
 
-  // ── modalTriggered ──
-  it("modalTriggered defaults priority and passes a payload through", () => {
-    const i = impacts.modalTriggered("CRISIS", { projectId: "p1" });
-    expect(i.type).toBe("MODAL_TRIGGERED");
-    expect(i.payload.modalType).toBe("CRISIS");
-    expect(typeof i.payload.priority).toBe("number");
-    expect((i.payload.payload as { projectId: string }).projectId).toBe("p1");
+  // ── decisionCreated / decisionResolved ──
+  it("decisionCreated builds a canonical decision with stable id and priority", () => {
+    const i = impacts.decisionCreated("crisis-c1", "CRISIS", { projectId: "p1" }, 3, 100);
+    expect(i.type).toBe("DECISION_CREATED");
+    const d = i.payload.decision as {
+      id: string;
+      type: string;
+      createdWeek: number;
+      priority: number;
+      payload: { projectId?: string };
+    };
+    expect(d.id).toBe("crisis-c1");
+    expect(d.type).toBe("CRISIS");
+    expect(d.createdWeek).toBe(3);
+    expect(d.priority).toBe(100);
+    expect(d.payload.projectId).toBe("p1");
   });
 
-  it("modalTriggered with no payload defaults to empty object", () => {
-    const i = impacts.modalTriggered("SUMMARY");
-    expect(i.payload.modalType).toBe("SUMMARY");
-    expect(i.payload.payload).toEqual({});
+  it("decisionCreated defaults priority to 10", () => {
+    const i = impacts.decisionCreated("g-p1", "GREENLIGHT_DECISION", { projectId: "p1" }, 1);
+    expect((i.payload.decision as { priority: number }).priority).toBe(10);
   });
 
-  it("modalTriggered accepts custom priority", () => {
-    const i = impacts.modalTriggered("CRISIS", {}, 5);
-    expect(i.payload.priority).toBe(5);
+  it("decisionResolved carries the decision id", () => {
+    const i = impacts.decisionResolved("crisis-c1");
+    expect(i.type).toBe("DECISION_RESOLVED");
+    expect(i.payload.decisionId).toBe("crisis-c1");
   });
 
   // ── projectUpdated ──
@@ -155,7 +164,7 @@ describe("typed impact constructors", () => {
       impacts.fundsChanged(100),
       impacts.rivalUpdated("r1", { cash: 10 }),
       impacts.franchiseUpdated("f1", { ownerId: "P" }),
-      impacts.modalTriggered("CRISIS"),
+      impacts.decisionCreated("c-1", "CRISIS", {}, 1),
       impacts.projectUpdated("p1", { state: "archived" }),
       impacts.buyerUpdated("b1", { ownerId: undefined }),
       impacts.prestigeChanged(10),

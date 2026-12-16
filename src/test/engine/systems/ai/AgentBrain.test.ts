@@ -45,7 +45,7 @@ describe("Agent Brain (Target C2)", () => {
       }
     });
 
-    it("should generate MODAL_TRIGGERED for a mega_corp agency with eligible contracted talent", () => {
+    it("should generate DECISION_CREATED for a mega_corp agency with eligible contracted talent", () => {
       const playerStudioId = "PLR-1";
       const packagerAgency: Agency = {
         id: "mega-1",
@@ -108,11 +108,11 @@ describe("Agent Brain (Target C2)", () => {
       const deterministicRng = new RandomGenerator(1337);
       const impacts = tickAgencies(state, deterministicRng);
 
-      const modalImpact = impacts.find((i) => i.type === "MODAL_TRIGGERED");
+      const modalImpact = impacts.find((i) => i.type === "DECISION_CREATED");
       if (modalImpact) {
-        expect((modalImpact.payload as any).modalType).toBe("PACKAGE_DEAL_OFFERED");
-        expect((modalImpact.payload as any).payload.agencyId).toBe("mega-1");
-        expect((modalImpact.payload as any).payload.leadTalentId).toBe("lead-1");
+        expect((modalImpact.payload as any).decision.type).toBe("PACKAGE_DEAL_OFFERED");
+        expect((modalImpact.payload as any).decision.payload.agencyId).toBe("mega-1");
+        expect((modalImpact.payload as any).decision.payload.leadTalentId).toBe("lead-1");
       }
     });
   });

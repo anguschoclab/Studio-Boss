@@ -169,8 +169,6 @@ export class WeekCoordinator {
     this.runScandalFilter(state, context);
     this.runFinanceFilter(state, context);
 
-    // 2.5 Weekly Summary Trigger
-    context.impacts.push(I.modalTriggered("SUMMARY"));
 
     // 2.6 Achievements Check
     context.impacts.push(...checkAchievements(state));
@@ -242,12 +240,21 @@ export class WeekCoordinator {
     }
 
     // 2.7 Player-agency hook (Plan 2): prompt a greenlight decision for any
-    // project that has reached the greenlight-ready state. The store routes
-    // MODAL_TRIGGERED → GREENLIGHT_DECISION into the UI modal queue.
+    // project that has reached the greenlight-ready state. The decision id is
+    // stable per project, so re-emission across weeks dedupes canonically
+    // instead of piling duplicate modals into the queue.
     for (const id in nextState.entities.projects) {
       const p = nextState.entities.projects[id];
       if (p.state === "needs_greenlight") {
-        context.impacts.push(I.modalTriggered("GREENLIGHT_DECISION", { projectId: p.id }));
+        context.impacts.push(
+          I.decisionCreated(
+            `greenlight-${p.id}`,
+            "GREENLIGHT_DECISION",
+            { projectId: p.id },
+            context.week,
+            60
+          )
+        );
       }
     }
 
@@ -366,28 +373,6 @@ export class WeekCoordinator {
     const awardsImpacts = runAwardsCeremony(state, context.week, awardsYear, context.rng);
     context.impacts.push(...awardsImpacts);
 
-    // 6a. Awards modal trigger — the ceremony's typed AWARDS_RECORDED impact
-    // carries exactly the new awards for the modal bridge.
-    const allNewAwards = awardsImpacts
-      .filter((i) => i.type === "AWARDS_RECORDED")
-      .flatMap(
-        (i) => ((i.payload as Record<string, unknown>).awards as unknown[] | undefined) ?? []
-      );
-    if (allNewAwards.length > 0) {
-      context.impacts.push({
-        type: "MODAL_TRIGGERED",
-        payload: {
-          modalType: "AWARDS",
-          priority: 50,
-          payload: {
-            week: context.week,
-            year: awardsYear,
-            awards: allNewAwards,
-            body: (allNewAwards[0] as Record<string, unknown>)?.body || "Annual Industry Awards",
-          },
-        },
-      });
-    }
 
     // 7. Razzies — once per year
     if (context.week % 52 === 2) {

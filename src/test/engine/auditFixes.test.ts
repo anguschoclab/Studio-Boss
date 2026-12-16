@@ -83,7 +83,7 @@ describe("LoanSystem bankruptcy (F-007/F-011)", () => {
     state.finance.cash = -600_000;
     state.studio.loans = [];
     const impacts = tickLoans(state, {} as never);
-    expect(impacts.some((i) => i.type === "MODAL_TRIGGERED")).toBe(true);
+    expect(impacts.some((i) => i.type === "DECISION_CREATED")).toBe(true);
   });
 
   it("checkBankruptcy accounts for this tick's pending payments", () => {

@@ -151,14 +151,20 @@ export function generateScandals(state: GameState, rng: RandomGenerator): StateI
       });
 
       impacts.push({
-        type: "MODAL_TRIGGERED",
+        type: "DECISION_CREATED",
         payload: {
-          modalType: "CRISIS",
-          priority: 100,
-          payload: {
-            projectId,
-            crisis: crisisPayload,
-          },
+          decision: {
+            // keyed on the crisis entity — one decision per crisis, stable
+            // across ticks until the player resolves it.
+            id: `crisis-${crisisPayload.crisisId}`,
+            type: "CRISIS",
+            payload: {
+              projectId,
+              crisis: crisisPayload,
+            },
+            createdWeek: state.week,
+            priority: 100,
+          } as never,
         },
       });
     }

@@ -32,8 +32,8 @@ describe("impact payload effect", () => {
       )
       .map((l) => l.trim());
     // NEWS_ADDED and NARRATIVE_EVENT are the only handler-module no-ops.
-    // HEADLINE_POSTED + MODAL_TRIGGERED no-ops live elsewhere (headline posted
-    // is summary-only by design; MODAL_TRIGGERED is item-4 migration scope).
+    // HEADLINE_POSTED's no-op lives in the headline handlers (summary-only
+    // by design); MODAL_TRIGGERED is gone — decisions are canonical state.
     const types = noopLines.map((l) => l.split(":")[0].trim());
     expect(types.sort()).toEqual(["NARRATIVE_EVENT", "NEWS_ADDED"]);
   });

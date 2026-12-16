@@ -40,9 +40,9 @@ describe("WeekCoordinator", () => {
   it("should include summary modal trigger in impacts", () => {
     const result = WeekCoordinator.execute(state);
 
-    const summaryImpact = result.impacts.find((i) => i.type === "MODAL_TRIGGERED");
-    expect(summaryImpact).toBeDefined();
-    expect(summaryImpact?.payload.modalType).toBe("SUMMARY");
+    // the engine emits no summary trigger — the store adapter owns the
+    // SUMMARY modal and attaches the real week summary.
+    expect(result.impacts.some((i) => (i.type as string) === "MODAL_TRIGGERED")).toBe(false);
   });
 
   it("should update market state based on RNG", () => {

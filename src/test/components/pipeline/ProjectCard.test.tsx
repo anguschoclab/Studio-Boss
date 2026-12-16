@@ -16,6 +16,7 @@ vi.mock("@/store/gameStore", () => ({
 // Mock the uiStore
 vi.mock("@/store/uiStore", () => ({
   useUIStore: vi.fn(),
+  registerDecisionResolutionListener: vi.fn(),
 }));
 
 const mockSelectProject = vi.fn();

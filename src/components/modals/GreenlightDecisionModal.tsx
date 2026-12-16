@@ -18,7 +18,7 @@ import { CheckCircle2, XCircle, Clock, UserCheck, ShieldAlert } from "lucide-rea
  * GreenlightDecisionModal — surfaces the engine's GreenlightReport for a
  * project that has reached the greenlight-ready state, and lets the player
  * Approve / Reject / Defer. This is the player-agency hook for the weekly tick
- * (Plan 2): the engine emits MODAL_TRIGGERED → GREENLIGHT_DECISION, the store
+ * (Plan 2): the engine emits DECISION_CREATED → GREENLIGHT_DECISION, the store
  * enqueues it, and this modal renders the decision.
  */
 export const GreenlightDecisionModal = () => {

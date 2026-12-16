@@ -8,17 +8,13 @@ function findImpacts(impacts: StateImpact[], type: string): StateImpact[] {
 }
 
 describe("WeekCoordinator impact types", () => {
-  it("produces MODAL_TRIGGERED with modalType SUMMARY", () => {
+  it("emits no MODAL_TRIGGERED — the summary modal is the store adapter's job", () => {
     const state = createMockGameState();
     const { impacts } = WeekCoordinator.execute(state);
-    const modals = findImpacts(impacts, "MODAL_TRIGGERED");
-    const summary = modals.find(
-      (i) => (i.payload as { modalType: string }).modalType === "SUMMARY"
-    );
-    expect(summary).toBeDefined();
+    expect(impacts.some((i) => (i.type as string) === "MODAL_TRIGGERED")).toBe(false);
   });
 
-  it("produces MODAL_TRIGGERED with modalType GREENLIGHT_DECISION when a project needs greenlight", () => {
+  it("produces DECISION_CREATED GREENLIGHT_DECISION when a project needs greenlight", () => {
     const project = createMockProject({
       id: "proj-gl",
       state: "needs_greenlight" as any,
@@ -36,13 +32,15 @@ describe("WeekCoordinator impact types", () => {
       },
     });
     const { impacts } = WeekCoordinator.execute(state);
-    const modals = findImpacts(impacts, "MODAL_TRIGGERED");
-    const greenlight = modals.find(
-      (i) => (i.payload as { modalType: string }).modalType === "GREENLIGHT_DECISION"
+    const decisions = findImpacts(impacts, "DECISION_CREATED");
+    const greenlight = decisions.find(
+      (i) => (i.payload as { decision: { type: string } }).decision.type === "GREENLIGHT_DECISION"
     );
     expect(greenlight).toBeDefined();
-    const payload = greenlight!.payload as { modalType: string; payload: { projectId: string } };
-    expect(payload.payload.projectId).toBe("proj-gl");
+    const decision = (greenlight!.payload as { decision: { id: string; payload: { projectId: string } } }).decision;
+    expect(decision.payload.projectId).toBe("proj-gl");
+    // stable id — weekly re-emission dedupes canonically instead of piling up
+    expect(decision.id).toBe("greenlight-proj-gl");
   });
 
   it("produces PROJECT_UPDATED when a development project has script evolution", () => {

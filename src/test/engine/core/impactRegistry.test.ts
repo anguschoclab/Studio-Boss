@@ -46,7 +46,10 @@ const CANONICAL: Record<string, Record<string, unknown>> = {
   VAULT_UPDATED: { vault: [] },
   STUDIO_UPDATED: { update: { prestige: 60 } },
   ACHIEVEMENT_UNLOCKED: { achievementId: "a1" },
-  MODAL_TRIGGERED: { modalType: "SUMMARY", payload: {} },
+  DECISION_CREATED: {
+    decision: { id: "d1", type: "CRISIS", payload: {}, createdWeek: 1 },
+  },
+  DECISION_RESOLVED: { decisionId: "d1" },
   SHINGLE_CREATED: { shingle: { id: "sh1" } },
   SHINGLE_UPDATED: { shingleId: "sh1", update: {} },
   SHINGLE_DISSOLVED: { shingleId: "sh1" },

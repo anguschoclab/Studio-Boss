@@ -62,7 +62,7 @@ describe("gameStore", () => {
     expect(useGameStore.getState().gameState?.week).toBe(2);
   });
 
-  it("routes MODAL_TRIGGERED impacts to the UI queue with the real summary payload", async () => {
+  it("enqueues the SUMMARY modal with the real week summary payload", async () => {
     const { useUIStore } = await import("../../store/uiStore");
     await useGameStore.getState().newGame("My Studio", "major");
     const state = useGameStore.getState().gameState!;

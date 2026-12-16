@@ -62,7 +62,7 @@ describe("impact vocabulary discipline", () => {
 
   it("deleted vocabulary stays deleted", () => {
     // Verdict executed: these were never emitted and carry no wiring intent.
-    for (const deleted of ["FORMAT_LICENSED", "SYNC_M_A_FUNDS", "AWARD_WON", "SYSTEM_TICK"]) {
+    for (const deleted of ["FORMAT_LICENSED", "SYNC_M_A_FUNDS", "AWARD_WON", "SYSTEM_TICK", "MODAL_TRIGGERED", "INDUSTRY_UPDATE"]) {
       expect(vocabulary).not.toContain(deleted);
     }
   });

@@ -60,11 +60,15 @@ export function tickPostProduction(state: GameState, rng: RandomGenerator): Stat
       });
 
       impacts.push({
-        type: "MODAL_TRIGGERED",
+        type: "DECISION_CREATED",
         payload: {
-          modalType: "DIRECTORS_CUT_AVAILABLE",
-          priority: 40,
-          payload: { projectId: project.id, projectTitle: project.title },
+          decision: {
+            id: `directors-cut-${project.id}`,
+            type: "DIRECTORS_CUT_AVAILABLE",
+            priority: 40,
+            createdWeek: state.week,
+            payload: { projectId: project.id, projectTitle: project.title },
+          } as never,
         },
       });
     }

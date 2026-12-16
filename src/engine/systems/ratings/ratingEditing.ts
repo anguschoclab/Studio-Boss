@@ -101,18 +101,22 @@ export function requestStudioEdit(
 ): StateImpact[] {
   const impacts: StateImpact[] = [];
 
-  // Case 1: Director has final cut — surface a buyout modal
+  // Case 1: Director has final cut — surface a buyout decision
   if (request.directorHasFinalCut) {
     const buyoutCost = Math.round(500_000 + rng.next() * 1_500_000);
+    const crisisId = rng.uuid("CRS");
     impacts.push({
-      type: "MODAL_TRIGGERED",
+      type: "DECISION_CREATED",
       payload: {
-        modalType: "CRISIS",
-        priority: 80,
-        payload: {
-          id: rng.uuid("CRS"),
+        decision: {
+          id: `crisis-${crisisId}`,
+          type: "CRISIS",
+          priority: 80,
+          createdWeek: state.week,
+          payload: {
+          projectId: request.projectId,
           crisis: {
-            crisisId: rng.uuid("CRS"),
+            crisisId,
             triggeredWeek: state.week,
             haltedProduction: false,
             description: `The director has final cut. You cannot edit "${project.title}" for rating without their approval.`,
@@ -131,6 +135,7 @@ export function requestStudioEdit(
               },
             ],
           },
+          } as never,
         },
       },
     });

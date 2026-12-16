@@ -367,13 +367,20 @@ export function tickCastingConstraintSystem(state: GameState, rng: RandomGenerat
             },
           });
           impacts.push({
-            type: "MODAL_TRIGGERED",
+            type: "DECISION_CREATED",
             payload: {
-              modalType: "CASTING_CONSTRAINT",
-              violationId: violation.id,
-              projectId: project.id,
-              talentId: talent.id,
-              options: violation.options,
+              decision: {
+                id: `casting-constraint-${violation.id}`,
+                type: "CASTING_CONSTRAINT",
+                createdWeek: state.week,
+                priority: 70,
+                payload: {
+                  violationId: violation.id,
+                  projectId: project.id,
+                  talentId: talent.id,
+                  options: violation.options,
+                },
+              } as never,
             },
           });
         }

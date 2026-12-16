@@ -8,6 +8,7 @@ import { Opportunity } from "../../../engine/types";
 
 vi.mock("../../../store/uiStore", () => ({
   useUIStore: vi.fn(),
+  registerDecisionResolutionListener: vi.fn(),
 }));
 
 describe("DiscoveryBoard", () => {

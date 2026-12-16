@@ -142,7 +142,6 @@ function alreadyUnlocked(state: GameState, id: string): boolean {
 
 function buildUnlockImpacts(
   achievement: Omit<Achievement, "unlocked" | "unlockedWeek" | "progress" | "current">,
-  week: number,
   major: boolean
 ): StateImpact[] {
   const impacts: StateImpact[] = [];
@@ -156,26 +155,12 @@ function buildUnlockImpacts(
     },
   } as StateImpact);
 
-  if (major) {
-    impacts.push({
-      type: "MODAL_TRIGGERED",
-      payload: {
-        modalType: "ACHIEVEMENT_UNLOCKED",
-        priority: 80,
-        payload: {
-          achievementId: achievement.id,
-          name: achievement.name,
-          description: achievement.description,
-          week,
-        },
-      },
-    } as StateImpact);
-  }
 
-  // Carry the achievement ID as a typed impact so the reducer can persist it
+  // Carry the achievement ID as a typed impact so the reducer can persist it;
+  // `major` tells the store adapter whether to surface the unlock modal.
   impacts.push({
     type: "ACHIEVEMENT_UNLOCKED",
-    payload: { achievementId: achievement.id },
+    payload: { achievementId: achievement.id, major },
   });
 
   return impacts;
@@ -199,7 +184,7 @@ export function checkAchievements(state: GameState): StateImpact[] {
   const check = (id: string, condition: boolean, major = false) => {
     if (condition && !alreadyUnlocked(state, id)) {
       const def = ACHIEVEMENT_CATALOGUE.find((a) => a.id === id)!;
-      impacts.push(...buildUnlockImpacts(def, week, major));
+      impacts.push(...buildUnlockImpacts(def, major));
     }
   };
 

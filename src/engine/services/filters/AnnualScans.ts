@@ -50,18 +50,22 @@ export const AnnualScans = {
         const target = rivalsObj[acquirableKeys[j]];
         if (shouldAttemptHostileTakeover(attacker, target, state)) {
           context.impacts.push({
-            type: "MODAL_TRIGGERED",
+            type: "DECISION_CREATED",
             payload: {
-              modalType: "BIDDING_WAR",
-              priority: 60,
-              payload: {
-                attackerId: attacker.id,
-                attackerName: attacker.name,
-                targetId: target.id,
-                targetName: target.name,
-                offerAmount: Math.round(target.cash * 2 + target.strength * 1_000_000),
-                week: context.week,
-              },
+              decision: {
+                id: `bidding-war-${attacker.id}-${target.id}`,
+                type: "BIDDING_WAR",
+                priority: 60,
+                createdWeek: context.week,
+                payload: {
+                  attackerId: attacker.id,
+                  attackerName: attacker.name,
+                  targetId: target.id,
+                  targetName: target.name,
+                  offerAmount: Math.round(target.cash * 2 + target.strength * 1_000_000),
+                  week: context.week,
+                },
+              } as never,
             },
           });
           context.impacts.push({
@@ -120,11 +124,15 @@ export const AnnualScans = {
       const proposal = generateRebootProposal(internalIP, context.rng);
       if (proposal) {
         context.impacts.push({
-          type: "MODAL_TRIGGERED",
+          type: "DECISION_CREATED",
           payload: {
-            modalType: "REBOOT_OPPORTUNITY",
-            priority: 30,
-            ...proposal,
+            decision: {
+              id: `reboot-${proposal.ipId}`,
+              type: "REBOOT_OPPORTUNITY",
+              priority: 30,
+              createdWeek: context.week,
+              payload: proposal,
+            } as never,
           },
         });
       }

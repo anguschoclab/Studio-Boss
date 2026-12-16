@@ -178,22 +178,26 @@ export function tickAgencies(state: GameState, rng: RandomGenerator): StateImpac
         if (result.requiredTalentId) {
           const bundledTalent = state.entities.talents?.[result.requiredTalentId];
           impacts.push({
-            type: "MODAL_TRIGGERED",
+            type: "DECISION_CREATED",
             payload: {
-              modalType: "PACKAGE_DEAL_OFFERED",
-              priority: 75,
-              payload: {
-                agencyId: agency.id,
-                agencyName: agency.name,
-                agencyArchetype: archetype.name,
-                agencyDescription: archetype.description,
-                leadTalentId: leadTalent.id,
-                leadTalentName: leadTalent.name,
-                bundledTalentId: result.requiredTalentId,
-                bundledTalentName: bundledTalent?.name ?? "Unknown",
-                packageDiscount: result.packageDiscount ?? 0,
-                reason: result.reason,
-              },
+              decision: {
+                id: `package-deal-${agency.id}-${leadTalent.id}-${result.requiredTalentId}`,
+                type: "PACKAGE_DEAL_OFFERED",
+                priority: 75,
+                createdWeek: state.week,
+                payload: {
+                  agencyId: agency.id,
+                  agencyName: agency.name,
+                  agencyArchetype: archetype.name,
+                  agencyDescription: archetype.description,
+                  leadTalentId: leadTalent.id,
+                  leadTalentName: leadTalent.name,
+                  bundledTalentId: result.requiredTalentId,
+                  bundledTalentName: bundledTalent?.name ?? "Unknown",
+                  packageDiscount: result.packageDiscount ?? 0,
+                  reason: result.reason,
+                },
+              } as never,
             },
           });
           impacts.push({
