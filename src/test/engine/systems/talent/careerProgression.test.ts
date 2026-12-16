@@ -9,11 +9,7 @@ import {
 } from "@/test/factories";
 import { GameState, Project, Talent } from "@/engine/types";
 
-function wireProject(
-  state: GameState,
-  project: Project,
-  talents: Talent[]
-): GameState {
+function wireProject(state: GameState, project: Project, talents: Talent[]): GameState {
   const contracts = Object.fromEntries(
     talents.map((t, i) => [
       `con-${i}`,
@@ -101,7 +97,13 @@ describe("canonical evaluateReleaseProgression", () => {
   });
 
   it("punishes flops: prestige and draw drop, fee shrinks", () => {
-    const talent = createMockTalent({ id: "t1", prestige: 50, draw: 50, fee: 2_000_000, momentum: 50 });
+    const talent = createMockTalent({
+      id: "t1",
+      prestige: 50,
+      draw: 50,
+      fee: 2_000_000,
+      momentum: 50,
+    });
     const flop = hitFilm({ revenue: 5_000_000 }); // ROI 0.1
     wireProject(state, flop, [talent]);
 

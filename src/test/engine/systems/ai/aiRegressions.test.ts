@@ -36,8 +36,7 @@ describe("[B6] tickReleaseStrategy is owner-scoped", () => {
     const impacts = tickReleaseStrategy(state);
     const modal = impacts.find(
       (i) =>
-        i.type === "DECISION_CREATED" &&
-        (i.payload as any).decision?.type === "RELEASE_STRATEGY"
+        i.type === "DECISION_CREATED" && (i.payload as any).decision?.type === "RELEASE_STRATEGY"
     );
     expect(modal).toBeUndefined();
   });
@@ -55,8 +54,7 @@ describe("[B6] tickReleaseStrategy is owner-scoped", () => {
     const impacts = tickReleaseStrategy(state);
     const modal = impacts.find(
       (i) =>
-        i.type === "DECISION_CREATED" &&
-        (i.payload as any).decision?.type === "RELEASE_STRATEGY"
+        i.type === "DECISION_CREATED" && (i.payload as any).decision?.type === "RELEASE_STRATEGY"
     );
     expect(modal).toBeDefined();
   });
@@ -121,8 +119,9 @@ describe("Relations ledger — player hostility is remembered", () => {
 
     const written = new Set<string>();
     for (const w of ledgerWrites) {
-      const rr = (w.payload as { update: { rivalRelations: Record<string, { playerOutbids: number }> } })
-        .update.rivalRelations;
+      const rr = (
+        w.payload as { update: { rivalRelations: Record<string, { playerOutbids: number }> } }
+      ).update.rivalRelations;
       for (const k in rr) {
         written.add(k);
         if (rr[k].playerOutbids > 0) expect(rr[k].playerOutbids).toBe(1);
@@ -177,10 +176,13 @@ describe("TalentMind — dormant motivation fields activate", () => {
     const impacts = tickTalentMinds(state, new RandomGenerator(3), world);
     // Phase 7 batching: motivation updates emit as one TALENTS_BATCH_UPDATED.
     const batch = impacts.find((i) => i.type === "TALENTS_BATCH_UPDATED");
-    const entries = (batch?.payload as { updates?: { talentId: string; update: { currentMotivation?: string } }[] })?.updates ?? [];
-    const upd = entries.find(
-      (e) => e.talentId === "tal-1" && e.update?.currentMotivation
-    );
+    const entries =
+      (
+        batch?.payload as {
+          updates?: { talentId: string; update: { currentMotivation?: string } }[];
+        }
+      )?.updates ?? [];
+    const upd = entries.find((e) => e.talentId === "tal-1" && e.update?.currentMotivation);
     expect(upd).toBeDefined();
     expect(upd!.update.currentMotivation).toBe("MONEY_GRABBER");
   });

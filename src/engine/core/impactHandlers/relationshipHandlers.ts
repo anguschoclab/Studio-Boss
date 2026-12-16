@@ -457,7 +457,10 @@ export function handleMarketingPromotionsUpdated(
   impact: import("@/engine/types").StateImpact
 ): GameState {
   const { talkShowAppearances, photoshoots } = impact.payload as {
-    talkShowAppearances: Record<string, import("@/engine/types/marketing.types").TalkShowAppearance>;
+    talkShowAppearances: Record<
+      string,
+      import("@/engine/types/marketing.types").TalkShowAppearance
+    >;
     photoshoots: Record<string, import("@/engine/types/marketing.types").MagazinePhotoshoot>;
   };
   if (!state.relationships?.marketingPromotions) return state;

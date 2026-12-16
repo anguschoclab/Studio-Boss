@@ -492,8 +492,9 @@ describe("tickAIMinds — FRANCHISE_BUILDING syndication tracking", () => {
     const memWrite = impacts.find(
       (i) =>
         i.type === "SIM_MEMORY_UPDATED" &&
-        (i.payload as { update?: { syndication?: Record<string, unknown> } }).update
-          ?.syndication?.[rival.id] !== undefined
+        (i.payload as { update?: { syndication?: Record<string, unknown> } }).update?.syndication?.[
+          rival.id
+        ] !== undefined
     );
     expect(memWrite).toBeDefined();
     const record = (

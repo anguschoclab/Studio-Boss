@@ -70,12 +70,17 @@ export function validateTVRecommendationAcceptance(
   const talent = state.entities.talents?.[rec.talentId];
   // death removes talents from the pool entirely (TALENT_REMOVED), so
   // deceased is covered by missing — there is no separate death marker.
-  if (!talent) return { ok: false, blocker: "talent-missing", reason: "Talent no longer available" };
+  if (!talent)
+    return { ok: false, blocker: "talent-missing", reason: "Talent no longer available" };
   if (talent.retired) {
     return { ok: false, blocker: "talent-retired", reason: `${talent.name} is retired` };
   }
   if (talent.onMedicalLeave) {
-    return { ok: false, blocker: "talent-medical-leave", reason: `${talent.name} is on medical leave` };
+    return {
+      ok: false,
+      blocker: "talent-medical-leave",
+      reason: `${talent.name} is on medical leave`,
+    };
   }
 
   // Honest role mapping — a non-actor can't take acting roles, a non-writer
@@ -83,8 +88,13 @@ export function validateTVRecommendationAcceptance(
   const talentRoles: readonly TalentRole[] = talent.roles ?? ["actor"];
   const role = mapRecommendationRole(rec.roleType, talentRoles);
   if (role === null) {
-    const craft = rec.roleType === "showrunner" || rec.roleType === "creator" ? "writing/producing" : "acting";
-    return { ok: false, blocker: "role-mismatch", reason: `${talent.name} does not work in ${craft}` };
+    const craft =
+      rec.roleType === "showrunner" || rec.roleType === "creator" ? "writing/producing" : "acting";
+    return {
+      ok: false,
+      blocker: "role-mismatch",
+      reason: `${talent.name} does not work in ${craft}`,
+    };
   }
 
   // Contract conflict validation: a series commitment conflicts with any

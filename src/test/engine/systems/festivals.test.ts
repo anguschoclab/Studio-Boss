@@ -27,14 +27,10 @@ function prestigeAmount(impacts: StateImpact[] | null): number | undefined {
   return hit ? (hit.payload as { amount: number }).amount : undefined;
 }
 function newsOf(impacts: StateImpact[] | null): { headline: string }[] {
-  return ofType(impacts, "NEWS_ADDED").map(
-    (i) => i.payload as { headline: string }
-  );
+  return ofType(impacts, "NEWS_ADDED").map((i) => i.payload as { headline: string });
 }
 function projectUpdatesOf(impacts: StateImpact[] | null): { projectId: string }[] {
-  return ofType(impacts, "PROJECT_UPDATED").map(
-    (i) => i.payload as { projectId: string }
-  );
+  return ofType(impacts, "PROJECT_UPDATED").map((i) => i.payload as { projectId: string });
 }
 
 const mockProject: Project = {

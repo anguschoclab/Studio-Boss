@@ -1,11 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { runAwardsCeremony } from "@/engine/systems/awards/CeremonyRunner";
 import { GameState, Project } from "@/engine/types";
-import {
-  createMockGameState,
-  createMockTalent,
-  createMockContract,
-} from "@/test/factories";
+import { createMockGameState, createMockTalent, createMockContract } from "@/test/factories";
 import { RandomGenerator } from "@/engine/utils/rng";
 
 const makeWinningShow = (id: string): Project =>
@@ -56,7 +52,11 @@ describe("CeremonyRunner talent award boosts", () => {
       fee: 1_000_000,
       roles: ["actor"],
     });
-    const contract = createMockContract({ id: "con-1", talentId: "tal-lead", projectId: "drama_1" });
+    const contract = createMockContract({
+      id: "con-1",
+      talentId: "tal-lead",
+      projectId: "drama_1",
+    });
 
     state.entities.projects = { drama_1: show };
     state.entities.releasedProjectIds = ["drama_1"];
@@ -68,8 +68,7 @@ describe("CeremonyRunner talent award boosts", () => {
     const impacts = runAwardsCeremony(state as GameState, 37, 2026, new RandomGenerator(12345));
     const boost = impacts.find(
       (i) =>
-        i.type === "TALENT_UPDATED" &&
-        (i.payload as { talentId?: string })?.talentId === "tal-lead"
+        i.type === "TALENT_UPDATED" && (i.payload as { talentId?: string })?.talentId === "tal-lead"
     );
     expect(boost).toBeDefined();
     const update = (boost?.payload as { update: { prestige?: number; fee?: number } })?.update;

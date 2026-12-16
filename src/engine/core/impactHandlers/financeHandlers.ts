@@ -4,7 +4,8 @@ import type {
   FundsImpact,
   FundsDeductedImpact,
   LedgerImpact,
-  FinanceSnapshotImpact,  FinanceTransactionImpact,
+  FinanceSnapshotImpact,
+  FinanceTransactionImpact,
   MarketEventUpdateImpact,
 } from "@/engine/types/state.types";
 
@@ -48,7 +49,6 @@ export function handleFinanceSnapshotAdded(
     },
   };
 }
-
 
 export function handleFundsDeducted(state: GameState, impact: FundsDeductedImpact): GameState {
   const amount = impact.payload?.amount ?? 0;

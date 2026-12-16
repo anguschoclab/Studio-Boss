@@ -81,7 +81,11 @@ export function evaluateAcquisitionTarget(
   return { viable: true, price: finalPrice };
 }
 
-export function executeAcquisition(state: GameState, targetId: string, rng: RandomGenerator): MergerResult {
+export function executeAcquisition(
+  state: GameState,
+  targetId: string,
+  rng: RandomGenerator
+): MergerResult {
   const target = state.entities.rivals[targetId];
   if (!target) return { state, newsEvents: [] };
   // The isAcquirable flag is the intended gate — a distressed/valued rival
@@ -206,7 +210,11 @@ function recordPlayerHostility(state: GameState, targetId: string): GameState {
   };
 }
 
-export function executeSabotage(state: GameState, targetId: string, rng: RandomGenerator): GameState {
+export function executeSabotage(
+  state: GameState,
+  targetId: string,
+  rng: RandomGenerator
+): GameState {
   const target = state.entities.rivals[targetId];
   if (!target || state.finance.cash < 1_000_000) return state;
 
@@ -231,7 +239,11 @@ export function executeSabotage(state: GameState, targetId: string, rng: RandomG
   };
 }
 
-export function executePoach(state: GameState, targetId: string, rng: RandomGenerator): MergerResult {
+export function executePoach(
+  state: GameState,
+  targetId: string,
+  rng: RandomGenerator
+): MergerResult {
   const target = state.entities.rivals[targetId];
   if (!target || state.finance.cash < 3_000_000) return { state, newsEvents: [] };
 

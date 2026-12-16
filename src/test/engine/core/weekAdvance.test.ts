@@ -58,18 +58,22 @@ describe("Week Advance Pipeline (Target A4)", () => {
 });
 
 describe("week pipeline purity (T4)", () => {
-  it("a representative advanceWeek does not mutate the input GameState", { timeout: 120000 }, () => {
-    const state = initializeGame("Purity Studios", "mid-tier", 314159);
-    const snapshot = JSON.parse(JSON.stringify(state));
-    deepFreeze(state);
+  it(
+    "a representative advanceWeek does not mutate the input GameState",
+    { timeout: 120000 },
+    () => {
+      const state = initializeGame("Purity Studios", "mid-tier", 314159);
+      const snapshot = JSON.parse(JSON.stringify(state));
+      deepFreeze(state);
 
-    // Any mutation of input state or nested entities throws in strict mode
-    // (vitest modules are strict) or silently fails — the JSON comparison
-    // after the fact catches either form.
-    const result = advanceWeek(state);
-    expect(result.newState.week).toBe(state.week + 1);
-    expect(JSON.parse(JSON.stringify(state))).toEqual(snapshot);
-  });
+      // Any mutation of input state or nested entities throws in strict mode
+      // (vitest modules are strict) or silently fails — the JSON comparison
+      // after the fact catches either form.
+      const result = advanceWeek(state);
+      expect(result.newState.week).toBe(state.week + 1);
+      expect(JSON.parse(JSON.stringify(state))).toEqual(snapshot);
+    }
+  );
 
   it("reducer application does not mutate impact payloads", () => {
     const state = initializeGame("Payload Purity", "mid-tier", 271828);

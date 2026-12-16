@@ -73,9 +73,14 @@ const CONTRACTS_PER_PROJECT = 50;
 const state = createMockState(PROJECT_COUNT, CONTRACTS_PER_PROJECT);
 
 describe("advanceWeek Performance", () => {
-  test(`advanceWeek with ${PROJECT_COUNT} projects and ${PROJECT_COUNT * CONTRACTS_PER_PROJECT} total contracts`, async ({ bench }) => {
-    await bench(`advanceWeek with ${PROJECT_COUNT} projects and ${PROJECT_COUNT * CONTRACTS_PER_PROJECT} total contracts`, () => {
-      advanceWeek(state);
-    }).run();
+  test(`advanceWeek with ${PROJECT_COUNT} projects and ${PROJECT_COUNT * CONTRACTS_PER_PROJECT} total contracts`, async ({
+    bench,
+  }) => {
+    await bench(
+      `advanceWeek with ${PROJECT_COUNT} projects and ${PROJECT_COUNT * CONTRACTS_PER_PROJECT} total contracts`,
+      () => {
+        advanceWeek(state);
+      }
+    ).run();
   });
 });

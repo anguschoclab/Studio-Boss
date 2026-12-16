@@ -143,7 +143,9 @@ describe("Upfronts Engine (Guild Auditor)", () => {
     expect(projectUpdate.tvDetails.episodesOrdered).toBe(5);
 
     const modalImpact = impacts.find((i) => i.type === "DECISION_CREATED");
-    expect((modalImpact!.payload as any).decision.payload.results[0].decision).toBe("limited_order");
+    expect((modalImpact!.payload as any).decision.payload.results[0].decision).toBe(
+      "limited_order"
+    );
   });
 
   it("gives a full pickup to amazing projects", () => {

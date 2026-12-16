@@ -21,9 +21,11 @@ function generateChatterHeadline(
   const talents = Object.values(state.entities.talents || {});
 
   const projectsWithDirectors = projects.filter((proj) =>
-    getContractsByProjectId(state.entities.contractsByProjectId, state.entities.contracts, proj.id).some(
-      (c) => state.entities.talents[c.talentId]?.roles?.includes("director")
-    )
+    getContractsByProjectId(
+      state.entities.contractsByProjectId,
+      state.entities.contracts,
+      proj.id
+    ).some((c) => state.entities.talents[c.talentId]?.roles?.includes("director"))
   );
   const pool = projectsWithDirectors.length > 0 ? projectsWithDirectors : projects;
   const project = pool.length > 0 ? pool[Math.floor(rng.next() * pool.length)] : null;
@@ -43,11 +45,10 @@ function generateChatterHeadline(
   const context = {
     project: project?.title || "the upcoming tentpole",
     director: director?.name || "the director",
-    actor: actors.length > 0 ? actors[Math.floor(rng.next() * actors.length)].name : "the lead star",
+    actor:
+      actors.length > 0 ? actors[Math.floor(rng.next() * actors.length)].name : "the lead star",
     actress:
-      actors.length > 1
-        ? actors[Math.floor(rng.next() * actors.length)].name
-        : "the co-star",
+      actors.length > 1 ? actors[Math.floor(rng.next() * actors.length)].name : "the co-star",
     pct: String(Math.floor(5 + rng.next() * 25)),
     genre: project?.genre || "sci-fi",
     budget: project ? Math.max(1, Math.round((project.budget || 0) / 1_000_000)) : 100,

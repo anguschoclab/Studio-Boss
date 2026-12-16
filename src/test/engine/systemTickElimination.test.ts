@@ -60,32 +60,40 @@ describe("SYSTEM_TICK elimination", () => {
     expect(twice.studio.achievements?.filter((a) => a === "first-release")).toHaveLength(1);
   });
 
-  it("achievement unlocks during ticks arrive as typed ACHIEVEMENT_UNLOCKED impacts", { timeout: 240000 }, () => {
-    // Force an unlockable state: the first-release achievement fires when a
-    // project exists. Whatever unlocks occur must be typed, never SYSTEM_TICK.
-    let state = initializeGame("Achievement Studios", "major", 777);
-    for (let i = 0; i < 3; i++) {
-      const result = advanceWeek(state);
-      for (const imp of result.impacts) {
-        expect(imp.type as string).not.toBe("SYSTEM_TICK");
+  it(
+    "achievement unlocks during ticks arrive as typed ACHIEVEMENT_UNLOCKED impacts",
+    { timeout: 240000 },
+    () => {
+      // Force an unlockable state: the first-release achievement fires when a
+      // project exists. Whatever unlocks occur must be typed, never SYSTEM_TICK.
+      let state = initializeGame("Achievement Studios", "major", 777);
+      for (let i = 0; i < 3; i++) {
+        const result = advanceWeek(state);
+        for (const imp of result.impacts) {
+          expect(imp.type as string).not.toBe("SYSTEM_TICK");
+        }
+        state = result.newState;
       }
-      state = result.newState;
     }
-  });
+  );
 
-  it("death and retirement telemetry payloads are not emitted into the void", { timeout: 240000 }, () => {
-    // deathEvents/deathCount/retiredCount had no consumer — canonical history
-    // lives in news events. No impact may carry those payload keys.
-    let state = initializeGame("Mortality Studios", "indie", 31337);
-    for (let i = 0; i < 5; i++) {
-      const result = advanceWeek(state);
-      for (const imp of result.impacts) {
-        const payload = (imp as { payload?: Record<string, unknown> }).payload ?? {};
-        expect(payload).not.toHaveProperty("deathEvents");
-        expect(payload).not.toHaveProperty("deathCount");
-        expect(payload).not.toHaveProperty("retiredCount");
+  it(
+    "death and retirement telemetry payloads are not emitted into the void",
+    { timeout: 240000 },
+    () => {
+      // deathEvents/deathCount/retiredCount had no consumer — canonical history
+      // lives in news events. No impact may carry those payload keys.
+      let state = initializeGame("Mortality Studios", "indie", 31337);
+      for (let i = 0; i < 5; i++) {
+        const result = advanceWeek(state);
+        for (const imp of result.impacts) {
+          const payload = (imp as { payload?: Record<string, unknown> }).payload ?? {};
+          expect(payload).not.toHaveProperty("deathEvents");
+          expect(payload).not.toHaveProperty("deathCount");
+          expect(payload).not.toHaveProperty("retiredCount");
+        }
+        state = result.newState;
       }
-      state = result.newState;
     }
-  });
+  );
 });

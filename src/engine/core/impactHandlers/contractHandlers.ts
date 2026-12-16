@@ -17,7 +17,10 @@ export function handleContractAdded(
   const { contract } = impact.payload as { contract: import("@/engine/types").Contract };
   const contracts = { ...state.entities.contracts, [contract.id]: contract };
   const newContracts = [contract];
-  const contractsByProjectId = addContractsToIndex(state.entities.contractsByProjectId, newContracts);
+  const contractsByProjectId = addContractsToIndex(
+    state.entities.contractsByProjectId,
+    newContracts
+  );
   const contractsByTalentId = addContractsToTalentIndex(
     state.entities.contractsByTalentId,
     newContracts

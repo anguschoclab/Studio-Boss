@@ -13,7 +13,8 @@ import {
   CharacterArchetype,
   FilmProject,
   SeriesProject,
-  NewsEvent } from "@/engine/types";
+  NewsEvent,
+} from "@/engine/types";
 import {
   type ContractId,
   type StudioId,
@@ -93,7 +94,8 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
           talent.accessLevel === "dynasty" || talent.prestige > 85 ? true : undefined,
         sequelOption: talent.accessLevel === "dynasty" || talent.prestige > 75 ? true : undefined,
         backendEscalator: talent.accessLevel === "dynasty" ? 5 : undefined,
-        role: (talent.role || "actor") as TalentRole };
+        role: (talent.role || "actor") as TalentRole,
+      };
 
       const estimatedWeeks = 40;
       const role: string = contract.role || "actor";
@@ -103,11 +105,13 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         startWeek: state.week,
         endWeek: state.week + (p.productionWeeks || estimatedWeeks),
         role,
-        format: p.format === "film" ? "feature" : p.format === "tv" ? "series" : "unscripted" };
+        format: p.format === "film" ? "feature" : p.format === "tv" ? "series" : "unscripted",
+      };
 
       const updatedTalent: Talent = {
         ...talent,
-        commitments: [...(talent.commitments || []), commitment] };
+        commitments: [...(talent.commitments || []), commitment],
+      };
 
       const updatedRelationships = { ...state.talentAgentRelationships };
       if (talent.agentId) {
@@ -135,7 +139,9 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         gameState: {
           ...next,
           talentAgentRelationships: updatedRelationships,
-          rngState: rng.getState() } };
+          rngState: rng.getState(),
+        },
+      };
     });
   },
 
@@ -167,14 +173,16 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
           endDate: state.week + duration,
           weeklyOverhead: Math.floor(lockFee * 0.05),
           exclusivity: true,
-          status: "active" };
+          status: "active",
+        };
         collectedNews.push({
           id: rng.uuid("NWS") as NewsId,
           week: state.week,
           type: "STUDIO_EVENT" as const,
           headline: `${talent.name} signs first-look pact with ${state.studio.name}.`,
           description: `${talent.name} has signed an exclusive first-look deal.`,
-          talentId });
+          talentId,
+        });
 
         // Single typed write path: pact addition and the lock-fee deduction
         // reduce through shared handlers.
@@ -182,7 +190,9 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         return {
           gameState: {
             ...applyImpacts(state, impacts),
-            rngState: rng.getState() } };
+            rngState: rng.getState(),
+          },
+        };
       } else {
         collectedNews.push({
           id: rng.uuid("NWS") as NewsId,
@@ -190,12 +200,15 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
           type: "STUDIO_EVENT" as const,
           headline: `${talent.name} passes on first-look deal with ${state.studio.name}.`,
           description: `${talent.name} has declined an exclusive first-look pact.`,
-          talentId });
+          talentId,
+        });
 
         return {
           gameState: {
             ...state,
-            rngState: rng.getState() } };
+            rngState: rng.getState(),
+          },
+        };
       }
     });
     if (collectedNews.length > 0) {
@@ -236,7 +249,8 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       }
 
       return {
-        gameState: applyImpacts(state, impacts) };
+        gameState: applyImpacts(state, impacts),
+      };
     });
   },
 
@@ -258,14 +272,16 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         endDate: state.week + 52,
         weeklyOverhead: Math.floor(premiumFee * 0.02),
         exclusivity: true,
-        status: "active" };
+        status: "active",
+      };
       const newsEntry = {
         id: rng.uuid("NWS"),
         week: state.week,
         type: "STUDIO_EVENT" as const,
         headline: `${state.studio.name} wins bidding war, signs breakout star ${talent.name}.`,
         description: `${talent.name} signed amid heavy rival interest.`,
-        talentId };
+        talentId,
+      };
       collectedNews.push(newsEntry);
       // Single typed write path: pact addition, talent fee update, and the
       // premium deduction all reduce through shared handlers.
@@ -277,7 +293,9 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       return {
         gameState: {
           ...applyImpacts(state, impacts),
-          rngState: rng.getState() } };
+          rngState: rng.getState(),
+        },
+      };
     });
     if (collectedNews.length > 0) {
       get().appendNewsEvents(collectedNews);
@@ -322,7 +340,8 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         unscriptedFormat: opp.unscriptedFormat,
         episodes: opp.episodes,
         releaseModel: opp.releaseModel,
-        initialBuzzBonus: opp.qualityBonus };
+        initialBuzzBonus: opp.qualityBonus,
+      };
 
       const { project, newContracts, talentFees } = buildProjectAndContracts(state, params, rng);
 
@@ -366,7 +385,9 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       return {
         gameState: {
           ...next,
-          rngState: rng.getState() } };
+          rngState: rng.getState(),
+        },
+      };
     });
   },
 
@@ -394,7 +415,9 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
           ...state.market,
           opportunities: state.market.opportunities.map((o) =>
             o.id === oppId ? { ...o, bids: updatedBids, highestBidderId: studioId, bidHistory } : o
-          ) } };
+          ),
+        },
+      };
 
       const rng = new RandomGenerator(state.rngState);
       const aggressiveRivals: RivalStudio[] = [];
@@ -437,7 +460,8 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       careerGross: talent.careerGross || 0,
       highestSalaryMovie: talent.highestSalaryMovie,
       highestSalaryTv: talent.highestSalaryTv,
-      starMeter: talent.starMeter || 50 };
+      starMeter: talent.starMeter || 50,
+    };
   },
 
   acceptTVRecommendation: (recommendationId) => {
@@ -460,8 +484,7 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
       // same constructor the manual project flow uses, with the concrete
       // tvFormat/episodes/releaseModel the recommendation carries.
       const formatData = TV_FORMATS[rec.format];
-      const title =
-        rec.suggestedShowTitles[0] ?? `Untitled ${talent.name} Series`;
+      const title = rec.suggestedShowTitles[0] ?? `Untitled ${talent.name} Series`;
       const params: CreateProjectParams = {
         title,
         format: "tv",
@@ -475,12 +498,9 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         releaseModel: rec.releaseModel,
       };
 
-      const { project, newContracts, talentFees } = buildProjectAndContracts(
-        state,
-        params,
-        rng,
-        { [rec.talentId]: validation.role! }
-      );
+      const { project, newContracts, talentFees } = buildProjectAndContracts(state, params, rng, {
+        [rec.talentId]: validation.role!,
+      });
 
       // All five effects as explicit typed impacts in one atomic batch (item 5):
       // project creation, contract addition, fee deduction, recommendation
@@ -554,4 +574,5 @@ export const createTalentSlice: StateCreator<GameStore, [], [], TalentSlice> = (
         : 50;
 
     return Math.floor(talent.prestige * 0.4 + talent.draw * 0.4 + momentum * 0.2);
-  } });
+  },
+});

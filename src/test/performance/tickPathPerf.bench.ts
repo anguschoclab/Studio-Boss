@@ -84,23 +84,24 @@ const shingleState = makeShingleState();
 const rng = new RandomGenerator(42);
 
 describe("Tick-path hot loops", () => {
-  test(`generateWeeklyFinancialReport (${PROJECTS} projects, ${RELEASED} released)`, async ({ bench }) => {
-    await bench(`generateWeeklyFinancialReport (${PROJECTS} projects, ${RELEASED} released)`, () => {
-    generateWeeklyFinancialReport(financeState);
-  }).run();
+  test(`generateWeeklyFinancialReport (${PROJECTS} projects, ${RELEASED} released)`, async ({
+    bench,
+  }) => {
+    await bench(
+      `generateWeeklyFinancialReport (${PROJECTS} projects, ${RELEASED} released)`,
+      () => {
+        generateWeeklyFinancialReport(financeState);
+      }
+    ).run();
   });
   test("tickPlatforms (2 streamers)", async ({ bench }) => {
-
     await bench("tickPlatforms (2 streamers)", () => {
-    tickPlatforms(platformState, rng);
-  }).run();
-
+      tickPlatforms(platformState, rng);
+    }).run();
   });
   test(`tickShingleSystem (${TALENTS} talents)`, async ({ bench }) => {
-
     await bench(`tickShingleSystem (${TALENTS} talents)`, () => {
-    tickShingleSystem(shingleState, rng);
-  }).run();
-
+      tickShingleSystem(shingleState, rng);
+    }).run();
   });
 });

@@ -536,9 +536,7 @@ describe("tickBiographyGenerator", () => {
     // Both updates ride a single batched impact — the amplification fix.
     expect(impacts.length).toBe(1);
     expect(impacts[0].type).toBe("TALENTS_BATCH_UPDATED");
-    const updatedIds = ((impacts[0] as any).payload?.updates ?? []).map(
-      (u: any) => u.talentId
-    );
+    const updatedIds = ((impacts[0] as any).payload?.updates ?? []).map((u: any) => u.talentId);
     expect(updatedIds).toContain("t1");
     // t2 is triggered (recent relationship) but slice-ineligible at week 10 —
     // time-slicing defers its regeneration to its own slice week by design.

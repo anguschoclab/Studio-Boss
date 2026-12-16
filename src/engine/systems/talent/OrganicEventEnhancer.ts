@@ -65,36 +65,36 @@ export function checkRelationshipCrises(
           priority: severity === "high" ? 90 : 70,
           createdWeek: state.week,
           payload: {
-          projectId: project.id,
-          crisis: {
-            crisisId,
-            triggeredWeek: state.week,
-            haltedProduction: severity === "high",
-            description: `On-set tension between ${talentA.name} and ${talentB.name} has escalated due to their ongoing feud. The production environment is becoming toxic.`,
-            resolved: false,
-            severity,
-            options: [
-              {
-                text: "Mediate",
-                effectDescription:
-                  "Hire a conflict resolution specialist. Costs $200k, 1 week delay.",
-                cashPenalty: 200000,
-                weeksDelay: 1,
-              },
-              {
-                text: "Separate Schedules",
-                effectDescription:
-                  "Shoot their scenes separately. Adds 2 weeks, reduces buzz by 10.",
-                weeksDelay: 2,
-              },
-              {
-                text: "Replace One",
-                effectDescription: `Fire ${rng.next() < 0.5 ? talentA.name : talentB.name}. Immediate replacement, lose 15 buzz.`,
-                removeTalentId: rng.next() < 0.5 ? talentA.id : talentB.id,
-                buzzPenalty: 15,
-              },
-            ],
-          },
+            projectId: project.id,
+            crisis: {
+              crisisId,
+              triggeredWeek: state.week,
+              haltedProduction: severity === "high",
+              description: `On-set tension between ${talentA.name} and ${talentB.name} has escalated due to their ongoing feud. The production environment is becoming toxic.`,
+              resolved: false,
+              severity,
+              options: [
+                {
+                  text: "Mediate",
+                  effectDescription:
+                    "Hire a conflict resolution specialist. Costs $200k, 1 week delay.",
+                  cashPenalty: 200000,
+                  weeksDelay: 1,
+                },
+                {
+                  text: "Separate Schedules",
+                  effectDescription:
+                    "Shoot their scenes separately. Adds 2 weeks, reduces buzz by 10.",
+                  weeksDelay: 2,
+                },
+                {
+                  text: "Replace One",
+                  effectDescription: `Fire ${rng.next() < 0.5 ? talentA.name : talentB.name}. Immediate replacement, lose 15 buzz.`,
+                  removeTalentId: rng.next() < 0.5 ? talentA.id : talentB.id,
+                  buzzPenalty: 15,
+                },
+              ],
+            },
           } as never,
         },
       },

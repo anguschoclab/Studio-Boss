@@ -58,17 +58,20 @@ export function advanceBuyers(state: GameState): StateImpact[] {
       update.strength = Math.max(10, Math.min(100, currentStrength + performance));
 
       if (rand() < 0.02) {
-        impacts.push({ type: "NEWS_ADDED", payload: {
-          id: generateId("HL"),
-          week: currWeek,
-          category: "market",
-          headline: pick(performance > 0 ? STREAMER_GROWTH_EVENTS : STREAMER_DECLINE_EVENTS)(
-            buyer.name
-          ),
-          description: "",
-          type: "STUDIO_EVENT",
-          buyerId: buyer.id,
-        } });
+        impacts.push({
+          type: "NEWS_ADDED",
+          payload: {
+            id: generateId("HL"),
+            week: currWeek,
+            category: "market",
+            headline: pick(performance > 0 ? STREAMER_GROWTH_EVENTS : STREAMER_DECLINE_EVENTS)(
+              buyer.name
+            ),
+            description: "",
+            type: "STUDIO_EVENT",
+            buyerId: buyer.id,
+          },
+        });
       }
     } else {
       const cashDelta = randRange(-2_000_000, 5_000_000);
@@ -83,15 +86,18 @@ export function advanceBuyers(state: GameState): StateImpact[] {
     if (finalCash < 10_000_000 && finalStrength < 35) {
       if (!buyer.isAcquirable) {
         update.isAcquirable = true;
-        impacts.push({ type: "NEWS_ADDED", payload: {
-          id: generateId("HL"),
-          week: currWeek,
-          category: "market",
-          headline: pick(VULNERABILITY_HEADLINES)(buyer.name),
-          description: "",
-          type: "STUDIO_EVENT",
-          buyerId: buyer.id,
-        } });
+        impacts.push({
+          type: "NEWS_ADDED",
+          payload: {
+            id: generateId("HL"),
+            week: currWeek,
+            category: "market",
+            headline: pick(VULNERABILITY_HEADLINES)(buyer.name),
+            description: "",
+            type: "STUDIO_EVENT",
+            buyerId: buyer.id,
+          },
+        });
       }
     } else {
       update.isAcquirable = false;
@@ -117,32 +123,41 @@ export function advanceBuyers(state: GameState): StateImpact[] {
           value: target.cash, // Using cash as proxy for valuation
         });
 
-        impacts.push({ type: "BUYER_UPDATED", payload: {
-          buyerId: target.id,
-          update: {
-            acquiredBy: acquirer.id,
-            parentCompany: acquirer.name,
-            maHistory,
+        impacts.push({
+          type: "BUYER_UPDATED",
+          payload: {
+            buyerId: target.id,
+            update: {
+              acquiredBy: acquirer.id,
+              parentCompany: acquirer.name,
+              maHistory,
+            },
           },
-        } });
+        });
 
-        impacts.push({ type: "BUYER_UPDATED", payload: {
-          buyerId: acquirer.id,
-          update: {
-            ownedPlatforms: [...(acquirer.ownedPlatforms || []), target.id],
-            strength: Math.min(100, (acquirer.strength ?? 60) + 12),
+        impacts.push({
+          type: "BUYER_UPDATED",
+          payload: {
+            buyerId: acquirer.id,
+            update: {
+              ownedPlatforms: [...(acquirer.ownedPlatforms || []), target.id],
+              strength: Math.min(100, (acquirer.strength ?? 60) + 12),
+            },
           },
-        } });
+        });
 
-        impacts.push({ type: "NEWS_ADDED", payload: {
-          id: generateId("HL"),
-          week: currWeek,
-          category: "market",
-          headline: pick(MERGER_HEADLINES)(acquirer.name, target.name),
-          description: "",
-          type: "STUDIO_EVENT",
-          buyerId: acquirer.id,
-        } });
+        impacts.push({
+          type: "NEWS_ADDED",
+          payload: {
+            id: generateId("HL"),
+            week: currWeek,
+            category: "market",
+            headline: pick(MERGER_HEADLINES)(acquirer.name, target.name),
+            description: "",
+            type: "STUDIO_EVENT",
+            buyerId: acquirer.id,
+          },
+        });
       }
     }
   }

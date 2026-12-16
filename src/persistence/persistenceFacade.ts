@@ -5,12 +5,7 @@ import {
   PersistenceUnavailableError,
   type PersistenceBackend,
 } from "./backends";
-import {
-  ENVELOPE_VERSION,
-  SAVE_FORMAT,
-  parseAndValidate,
-  validateSaveData,
-} from "./saveSchema";
+import { ENVELOPE_VERSION, SAVE_FORMAT, parseAndValidate, validateSaveData } from "./saveSchema";
 
 /** Consistent across both backends (Phase 8 item 6) — enforced at the
  * facade so Electron and OPFS behave identically. Electron main also enforces
@@ -98,7 +93,8 @@ export async function saveGameToSlot(slot: number, state: GameState): Promise<Sa
     await backend.save(slot, envelopeJson);
     return { ok: true };
   } catch (e) {
-    if (e instanceof PersistenceUnavailableError) return { ok: false, reason: "unavailable", error: e };
+    if (e instanceof PersistenceUnavailableError)
+      return { ok: false, reason: "unavailable", error: e };
     if (e instanceof SaveValidationError) return { ok: false, reason: "invalid-state", error: e };
     console.error("[Persistence] save failed", e);
     return { ok: false, reason: "backend-error", error: e };
@@ -172,7 +168,15 @@ export async function listSaveSlots(): Promise<SaveSlotInfo[]> {
     const infos = await Promise.all(
       [0, 1, 2].map(async (slot) => {
         if (!occupied.has(slot))
-          return { slot, occupied: false, savedAt: null, studioName: null, week: null, cash: null, corrupt: false };
+          return {
+            slot,
+            occupied: false,
+            savedAt: null,
+            studioName: null,
+            week: null,
+            cash: null,
+            corrupt: false,
+          };
         return loadSlotMetadata(slot);
       })
     );
@@ -225,7 +229,11 @@ export async function exportSlotToFile(slot: number): Promise<SaveResult> {
   }
   const api = typeof window !== "undefined" ? window.electronAPI : undefined;
   if (!api || api.apiVersion !== 2) {
-    return { ok: false, reason: "unavailable", error: new Error("export requires the Electron backend") };
+    return {
+      ok: false,
+      reason: "unavailable",
+      error: new Error("export requires the Electron backend"),
+    };
   }
   try {
     const ok = await api.exportSave(slot);
@@ -237,18 +245,30 @@ export async function exportSlotToFile(slot: number): Promise<SaveResult> {
 
 export type ImportResult =
   | { ok: true; state: GameState }
-  | { ok: false; reason: "unavailable" | "cancelled" | "invalid-state" | "backend-error"; error?: unknown };
+  | {
+      ok: false;
+      reason: "unavailable" | "cancelled" | "invalid-state" | "backend-error";
+      error?: unknown;
+    };
 
 export async function importSaveFromFile(): Promise<ImportResult> {
   const api = typeof window !== "undefined" ? window.electronAPI : undefined;
   if (!api || api.apiVersion !== 2) {
-    return { ok: false, reason: "unavailable", error: new Error("import requires the Electron backend") };
+    return {
+      ok: false,
+      reason: "unavailable",
+      error: new Error("import requires the Electron backend"),
+    };
   }
   try {
     const json = await api.importSave();
     if (json === null) return { ok: false, reason: "cancelled" };
     if (json.length > MAX_SAVE_BYTES) {
-      return { ok: false, reason: "invalid-state", error: new Error(`save exceeds ${MAX_SAVE_BYTES} bytes`) };
+      return {
+        ok: false,
+        reason: "invalid-state",
+        error: new Error(`save exceeds ${MAX_SAVE_BYTES} bytes`),
+      };
     }
     // Canonical schema gate — identical validation to slot loads.
     const state = parseValidatedState(json);

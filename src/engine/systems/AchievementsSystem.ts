@@ -155,7 +155,6 @@ function buildUnlockImpacts(
     },
   } as StateImpact);
 
-
   // Carry the achievement ID as a typed impact so the reducer can persist it;
   // `major` tells the store adapter whether to surface the unlock modal.
   impacts.push({

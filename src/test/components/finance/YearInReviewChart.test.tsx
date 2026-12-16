@@ -9,10 +9,10 @@ vi.mock("../../../../src/store/gameStore");
 // Provide a basic ResizeObserver mock for Recharts
 global.ResizeObserver = vi.fn().mockImplementation(function () {
   return {
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-};
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+  };
 });
 
 describe("YearInReviewChart", () => {

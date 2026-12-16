@@ -1,6 +1,10 @@
 import type { GameState } from "@/engine/types";
 import type { StateImpact } from "@/engine/types/state.types";
-import { PROMOTION_MEMORY_WEEKS, WEEK_SUMMARIES_RETAINED, SUMMARY_FULL_FIDELITY_WEEKS } from "./retentionPolicy";
+import {
+  PROMOTION_MEMORY_WEEKS,
+  WEEK_SUMMARIES_RETAINED,
+  SUMMARY_FULL_FIDELITY_WEEKS,
+} from "./retentionPolicy";
 
 /**
  * RetentionSystem — the single enforcement pass for the documented retention

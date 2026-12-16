@@ -39,7 +39,10 @@ function stateWithScandalFuel(
 }
 
 // Scan seeds for one that actually triggers a scandal for TAL-1.
-function seedWithScandal(state: GameState): { seed: number; impacts: ReturnType<typeof generateScandals> } {
+function seedWithScandal(state: GameState): {
+  seed: number;
+  impacts: ReturnType<typeof generateScandals>;
+} {
   for (let seed = 1; seed < 2000; seed++) {
     const impacts = generateScandals(state, new RandomGenerator(seed));
     if (impacts.some((i) => i.type === "SCANDAL_ADDED")) {
@@ -97,7 +100,13 @@ describe("canonical advanceScandals", () => {
       ...extra,
     } as Partial<GameState>);
 
-  const scandal: Scandal = { id: "s1", talentId: "t1", severity: 50, type: "legal", weeksRemaining: 3 };
+  const scandal: Scandal = {
+    id: "s1",
+    talentId: "t1",
+    severity: 50,
+    type: "legal",
+    weeksRemaining: 3,
+  };
 
   it("decrements weeksRemaining through a batched SCANDAL_UPDATED impact", () => {
     const impacts = advanceScandals(makeState([scandal]));

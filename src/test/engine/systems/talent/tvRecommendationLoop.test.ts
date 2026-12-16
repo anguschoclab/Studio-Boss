@@ -93,7 +93,11 @@ describe("validateTVRecommendationAcceptance", () => {
   });
 
   it("rejects talent on medical leave", () => {
-    state.entities.talents.t1 = createMockTalent({ id: "t1", onMedicalLeave: true, roles: ["actor"] });
+    state.entities.talents.t1 = createMockTalent({
+      id: "t1",
+      onMedicalLeave: true,
+      roles: ["actor"],
+    });
     const v = validateTVRecommendationAcceptance(stateWithRec(state, makeRec()), "rec-1");
     expect(v.blocker).toBe("talent-medical-leave");
   });
@@ -173,8 +177,18 @@ describe("generation canonical vocabulary (item 2)", () => {
     const state = createMockGameState();
     state.week = 4;
     const talent = createMockTalent({ id: "t1", tier: "A_LIST", prestige: 80 });
-    const a = generateTVRecommendationsForTalent(talent, state, undefined as never, new RandomGenerator(7));
-    const b = generateTVRecommendationsForTalent(talent, state, undefined as never, new RandomGenerator(7));
+    const a = generateTVRecommendationsForTalent(
+      talent,
+      state,
+      undefined as never,
+      new RandomGenerator(7)
+    );
+    const b = generateTVRecommendationsForTalent(
+      talent,
+      state,
+      undefined as never,
+      new RandomGenerator(7)
+    );
     expect(a).toEqual(b);
   });
 });

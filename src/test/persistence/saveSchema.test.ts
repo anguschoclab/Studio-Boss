@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { safeJsonParse, validateSaveData, parseAndValidate, ENVELOPE_VERSION } from "../../persistence/saveSchema";
+import {
+  safeJsonParse,
+  validateSaveData,
+  parseAndValidate,
+  ENVELOPE_VERSION,
+} from "../../persistence/saveSchema";
 import { initializeGame } from "../../engine/core/gameInit";
 
 describe("saveSchema", () => {
@@ -61,7 +66,9 @@ describe("saveSchema", () => {
   describe("validateSaveData", () => {
     const validState = initializeGame("Test Studio", "major");
     // The schema validates the persistence envelope; state fixtures are wrapped.
-    const wrap = (state: unknown, overrides: Record<string, unknown> = {}) => ({ format: "studio-boss-save", saveVersion: ENVELOPE_VERSION,
+    const wrap = (state: unknown, overrides: Record<string, unknown> = {}) => ({
+      format: "studio-boss-save",
+      saveVersion: ENVELOPE_VERSION,
       savedAt: 1713552000000,
       state,
       ...overrides,
@@ -305,7 +312,12 @@ describe("saveSchema", () => {
     const validState = initializeGame("Test Studio", "major");
 
     it("valid JSON string with __proto__ pollution attempt — stripped, validated, passes", () => {
-      const envelope = { format: "studio-boss-save", saveVersion: ENVELOPE_VERSION, savedAt: 1, state: validState };
+      const envelope = {
+        format: "studio-boss-save",
+        saveVersion: ENVELOPE_VERSION,
+        savedAt: 1,
+        state: validState,
+      };
       const jsonStr = JSON.stringify({ ...envelope, __proto__: { polluted: true } });
       const result = parseAndValidate(jsonStr);
       expect(result.success).toBe(true);
@@ -315,7 +327,12 @@ describe("saveSchema", () => {
     it("constructor.prototype pollution — REJECTED, never stripped-accepted", () => {
       // Phase 8 parity semantics: silently stripping the key would accept an
       // altered shape; both backends must reject the original payload.
-      const envelope = { format: "studio-boss-save", saveVersion: ENVELOPE_VERSION, savedAt: 1, state: validState };
+      const envelope = {
+        format: "studio-boss-save",
+        saveVersion: ENVELOPE_VERSION,
+        savedAt: 1,
+        state: validState,
+      };
       const jsonStr = JSON.stringify({ ...envelope, constructor: { prototype: { evil: true } } });
       const result = parseAndValidate(jsonStr);
       expect(result.success).toBe(false);

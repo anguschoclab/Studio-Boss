@@ -6,7 +6,10 @@ import { createMockGameState, createMockProject } from "@/test/factories";
 import { ContentFlag, GameState, Project } from "@/engine/types";
 import { evaluateRegionalRatings } from "@/engine/systems/ratings/regionalRatings";
 
-function seedWithProject(projectOverrides: Partial<Project>): { state: GameState; project: Project } {
+function seedWithProject(projectOverrides: Partial<Project>): {
+  state: GameState;
+  project: Project;
+} {
   const state = createMockGameState({ week: 20 });
   const merged = {
     ...createMockProject({

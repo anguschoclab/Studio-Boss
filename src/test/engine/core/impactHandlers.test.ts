@@ -206,5 +206,3 @@ describe("typed handler: CONTRACT_REMOVED", () => {
     expect(result.entities.contractsByTalentId["t2"]).toContain("c2");
   });
 });
-
-

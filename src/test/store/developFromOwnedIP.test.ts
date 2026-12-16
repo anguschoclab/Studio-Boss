@@ -25,11 +25,11 @@ function applySingleImpact(state: any, impact: any): any {
 vi.mock("@/engine/utils/rng", () => ({
   RandomGenerator: vi.fn().mockImplementation(function () {
     return {
-    next: vi.fn(() => 0.5),
-    uuid: vi.fn(() => "mock-uuid"),
-    pick: vi.fn((arr: any[]) => arr[0]),
-    getState: vi.fn(() => 12345),
-  };
+      next: vi.fn(() => 0.5),
+      uuid: vi.fn(() => "mock-uuid"),
+      pick: vi.fn((arr: any[]) => arr[0]),
+      getState: vi.fn(() => 12345),
+    };
   }),
 }));
 

@@ -55,9 +55,7 @@ describe("state growth invariant", () => {
       state = WeekCoordinator.execute(state).newState;
     }
     const recs = Object.values(state.tvRecommendations.recommendations);
-    const expiredUnaccepted = recs.filter(
-      (r) => state.week > r.expiresWeek && !r.accepted
-    );
+    const expiredUnaccepted = recs.filter((r) => state.week > r.expiresWeek && !r.accepted);
     expect(expiredUnaccepted).toEqual([]);
   }, 120_000);
 

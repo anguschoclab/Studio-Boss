@@ -125,8 +125,9 @@ export function advanceRumors(state: GameState, week: number, rng: RandomGenerat
       type: "INDUSTRY_RUMORS_UPDATED",
       payload: { rumors: updatedRumors },
     },
-    ...newsEvents.map(
-      (payload): import("../../types/state.types").StateImpact => ({ type: "NEWS_ADDED", payload })
-    ),
+    ...newsEvents.map((payload): import("../../types/state.types").StateImpact => ({
+      type: "NEWS_ADDED",
+      payload,
+    })),
   ];
 }

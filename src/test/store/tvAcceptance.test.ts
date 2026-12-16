@@ -37,7 +37,13 @@ function seedStore(rec?: TVShowRecommendation) {
   const state = createMockGameState();
   state.week = 5;
   state.entities.talents = {
-    t1: createMockTalent({ id: "t1", name: "Test Star", fee: 50_000, roles: ["actor"], prestige: 60 }),
+    t1: createMockTalent({
+      id: "t1",
+      name: "Test Star",
+      fee: 50_000,
+      roles: ["actor"],
+      prestige: 60,
+    }),
   };
   state.finance.cash = 10_000_000;
   if (rec) {
@@ -128,7 +134,9 @@ describe("acceptTVRecommendation store integration", () => {
     expect(second.ok).toBe(false);
     expect(second.blocker).toBe("already-accepted");
     // no duplicate project
-    expect(Object.keys(useGameStore.getState().gameState!.entities.projects).length).toBe(projectCount);
+    expect(Object.keys(useGameStore.getState().gameState!.entities.projects).length).toBe(
+      projectCount
+    );
   });
 
   it("deterministic: identical seeds produce identical outcomes", () => {
@@ -140,8 +148,12 @@ describe("acceptTVRecommendation store integration", () => {
     useGameStore.getState().acceptTVRecommendation("rec-1");
     const secondRun = useGameStore.getState().gameState!;
 
-    expect(Object.keys(secondRun.entities.projects)).toEqual(Object.keys(firstRun.entities.projects));
-    expect(Object.keys(secondRun.entities.contracts)).toEqual(Object.keys(firstRun.entities.contracts));
+    expect(Object.keys(secondRun.entities.projects)).toEqual(
+      Object.keys(firstRun.entities.projects)
+    );
+    expect(Object.keys(secondRun.entities.contracts)).toEqual(
+      Object.keys(firstRun.entities.contracts)
+    );
   });
 
   it("episodes come from the canonical format data", () => {

@@ -35,7 +35,12 @@ function findPackagedExecutable() {
   if (process.platform === "darwin" && fs.existsSync(releaseDir)) {
     for (const dir of fs.readdirSync(releaseDir)) {
       const candidate = path.join(
-        releaseDir, dir, "Studio Boss.app", "Contents", "MacOS", "Studio Boss"
+        releaseDir,
+        dir,
+        "Studio Boss.app",
+        "Contents",
+        "MacOS",
+        "Studio Boss"
       );
       if (fs.existsSync(candidate)) return candidate;
     }
@@ -116,7 +121,9 @@ class Cdp {
       returnByValue: true,
     });
     if (result.exceptionDetails) {
-      throw new Error("evaluate exception: " + JSON.stringify(result.exceptionDetails).slice(0, 200));
+      throw new Error(
+        "evaluate exception: " + JSON.stringify(result.exceptionDetails).slice(0, 200)
+      );
     }
     return result.result.value;
   }
@@ -174,16 +181,29 @@ try {
 
   // 1. shell renders — real asset proof
   const title = await cdp.evaluate(`document.querySelector("h1")?.textContent ?? null`);
-  check("app shell renders (title h1)", typeof title === "string" && title.includes("STUDIO"), String(title).slice(0, 40));
+  check(
+    "app shell renders (title h1)",
+    typeof title === "string" && title.includes("STUDIO"),
+    String(title).slice(0, 40)
+  );
 
   // collect network evidence from events since boot
   const events = cdp.drainEvents();
-  const responses = events.filter((e) => e.method === "Network.responseReceived").map((e) => e.params.response);
+  const responses = events
+    .filter((e) => e.method === "Network.responseReceived")
+    .map((e) => e.params.response);
   const appAssetResponses = responses.filter((r) => r.url.startsWith("app://"));
   const okAssets = appAssetResponses.filter((r) => r.status === 200).length;
   const failedAssets = appAssetResponses.filter((r) => r.status >= 400);
   check("app:// assets loaded (>=2)", okAssets >= 2, `${okAssets} assets`);
-  check("no failed app:// asset responses", failedAssets.length === 0, failedAssets.map((f) => `${f.status}:${f.url}`).slice(0, 2).join(", "));
+  check(
+    "no failed app:// asset responses",
+    failedAssets.length === 0,
+    failedAssets
+      .map((f) => `${f.status}:${f.url}`)
+      .slice(0, 2)
+      .join(", ")
+  );
 
   // 2. console errors — from Log domain + Runtime exceptions
   const logErrors = events
@@ -193,8 +213,11 @@ try {
   const exceptions = events
     .filter((e) => e.method === "Runtime.exceptionThrown")
     .map((e) => e.params.exceptionDetails.text);
-  check("no console errors on boot", logErrors.length === 0 && exceptions.length === 0,
-    [...logErrors, ...exceptions].slice(0, 2).join(" | ").slice(0, 140));
+  check(
+    "no console errors on boot",
+    logErrors.length === 0 && exceptions.length === 0,
+    [...logErrors, ...exceptions].slice(0, 2).join(" | ").slice(0, 140)
+  );
 
   // 3. persistence roundtrip through the real IPC contract
   const persistenceProbe = await cdp.evaluate(`(async () => {
@@ -207,7 +230,11 @@ try {
     await window.electronAPI.deleteSave(1);
     return { roundtrip: loaded === probeJson };
   })()`);
-  check("save/load IPC roundtrip", persistenceProbe?.roundtrip === true, persistenceProbe?.error ?? "ok");
+  check(
+    "save/load IPC roundtrip",
+    persistenceProbe?.roundtrip === true,
+    persistenceProbe?.error ?? "ok"
+  );
 
   // 4. strict slots
   const badSlot = await cdp.evaluate(`(async () => {
@@ -220,7 +247,11 @@ try {
   await cdp.evaluate(`window.location.href = "https://example.com"`).catch(() => {});
   await sleep(1500);
   const afterNav = await cdp.evaluate("window.location.href");
-  check("external navigation denied", String(afterNav).startsWith("app://"), `${String(beforeNav).slice(0, 30)} → ${String(afterNav).slice(0, 40)}`);
+  check(
+    "external navigation denied",
+    String(afterNav).startsWith("app://"),
+    `${String(beforeNav).slice(0, 30)} → ${String(afterNav).slice(0, 40)}`
+  );
 
   // 6. protocol behavior probes
   const protocolProbe = await cdp.evaluate(`(async () => {
@@ -233,12 +264,26 @@ try {
       traversal: await probe("app://studio-boss/..%2F..%2Fetc%2Fpasswd"),
     };
   })()`);
-  check("SPA fallback serves shell (200)", protocolProbe?.routeFallback === 200, JSON.stringify(protocolProbe));
-  check("foreign host rejected", protocolProbe?.foreignHost === 404 || protocolProbe?.foreignHost === "error", String(protocolProbe?.foreignHost));
-  check("path traversal rejected", protocolProbe?.traversal === 400 || protocolProbe?.traversal === "error", String(protocolProbe?.traversal));
+  check(
+    "SPA fallback serves shell (200)",
+    protocolProbe?.routeFallback === 200,
+    JSON.stringify(protocolProbe)
+  );
+  check(
+    "foreign host rejected",
+    protocolProbe?.foreignHost === 404 || protocolProbe?.foreignHost === "error",
+    String(protocolProbe?.foreignHost)
+  );
+  check(
+    "path traversal rejected",
+    protocolProbe?.traversal === 400 || protocolProbe?.traversal === "error",
+    String(protocolProbe?.traversal)
+  );
 
   const failed = results.filter((r) => !r.ok);
-  console.log(`\nSMOKE ${failed.length === 0 ? "PASS" : "FAIL"} — ${results.length - failed.length}/${results.length} checks green`);
+  console.log(
+    `\nSMOKE ${failed.length === 0 ? "PASS" : "FAIL"} — ${results.length - failed.length}/${results.length} checks green`
+  );
   process.exitCode = failed.length === 0 ? 0 : 1;
 } catch (e) {
   console.error("SMOKE ERROR:", String(e).slice(0, 300));

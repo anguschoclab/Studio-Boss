@@ -54,7 +54,7 @@ const rng = { uuid: (prefix: string) => `${prefix}-${Math.random()}` } as any;
 describe("SchedulingEngine Performance", () => {
   test("SchedulingEngine.tick", async ({ bench }) => {
     await bench("SchedulingEngine.tick", () => {
-    SchedulingEngine.tick(state, rng);
-  }).run();
+      SchedulingEngine.tick(state, rng);
+    }).run();
   });
 });

@@ -74,4 +74,3 @@ describe("OpportunitySystem impact processing", () => {
     expect(result.entities.contractsByTalentId["t1"]).toContain("c1");
   });
 });
-

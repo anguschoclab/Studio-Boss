@@ -59,7 +59,6 @@ export interface RelationshipsState {
   };
 }
 
-
 /** Canonical empty defaults for every relationships subsection. */
 export function emptyRelationshipsState(): RelationshipsState {
   return {

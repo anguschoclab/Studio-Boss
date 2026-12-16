@@ -209,7 +209,10 @@ export function calculateOpeningWeekend(
   // wide-release floor because it does not get a wide release.
   const effectiveRating =
     project.rating ??
-    evaluateRatingForProject(project.contentFlags ?? [], project.type === "SERIES" ? "SERIES" : "FILM");
+    evaluateRatingForProject(
+      project.contentFlags ?? [],
+      project.type === "SERIES" ? "SERIES" : "FILM"
+    );
   const ratingEcon = getRatingEconomics(effectiveRating);
   effectiveGross *= ratingEcon.theaterAccessPct * ratingEcon.audienceReachMultiplier;
   effectiveGross *= calculateRegionalPenalties(project);

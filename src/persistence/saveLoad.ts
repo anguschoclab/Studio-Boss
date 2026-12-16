@@ -17,7 +17,11 @@ import { AUTOSAVE_SLOT, MANUAL_SLOTS } from "./backends";
 
 export type SaveResult =
   | { ok: true }
-  | { ok: false; reason: "unavailable" | "invalid-state" | "backend-error" | "wrong-slot"; error?: unknown };
+  | {
+      ok: false;
+      reason: "unavailable" | "invalid-state" | "backend-error" | "wrong-slot";
+      error?: unknown;
+    };
 
 export interface SaveSlotInfo extends FacadeSaveSlotInfo {
   /** Ownership label for honest UI display. */

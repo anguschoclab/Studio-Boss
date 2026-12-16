@@ -133,10 +133,7 @@ export function runAwardsCeremony(
               ),
               psychology: {
                 ...talent.psychology,
-                ego: Math.max(
-                  1,
-                  Math.min(100, (talent.psychology?.ego || 50) + boosts.egoBoost)
-                ),
+                ego: Math.max(1, Math.min(100, (talent.psychology?.ego || 50) + boosts.egoBoost)),
               },
               ...(nextPrestige > (talent.legacyPrestige || 0) && {
                 legacyPrestige: Math.min(90, nextPrestige),

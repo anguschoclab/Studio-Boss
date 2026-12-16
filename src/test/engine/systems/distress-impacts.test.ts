@@ -352,8 +352,7 @@ describe("DistressCascade impact types", () => {
 
       const impacts = tickDistressCascade(state);
       const industryImpact = impacts.find(
-        (i) =>
-          i.type === "RIVALS_MERGED" && (i.payload as { mergedRivalId?: string }).mergedRivalId
+        (i) => i.type === "RIVALS_MERGED" && (i.payload as { mergedRivalId?: string }).mergedRivalId
       );
       expect(industryImpact).toBeDefined();
       const payload = industryImpact!.payload as { mergedRivalId: string; acquirerId: string };

@@ -299,7 +299,8 @@ describe("AnnualScans — reboot proposal", () => {
     // or the rng roll was >= 0.2 (which means no impact, which is also valid behavior)
     AnnualScans.execute(mockState, mockContext);
     const modalImpact = mockContext.impacts.find(
-      (i) => i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
+      (i) =>
+        i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
     );
     // If the rng roll was < 0.2, we should have the impact
     // If not, that's fine — we just skip this assertion
@@ -323,7 +324,8 @@ describe("AnnualScans — reboot proposal", () => {
     AnnualScans.execute(mockState, mockContext);
 
     const modalImpact = mockContext.impacts.find(
-      (i) => i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
+      (i) =>
+        i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
     );
     expect(modalImpact).toBeDefined();
     // The canonical decision carries the full proposal in decision.payload.
@@ -350,7 +352,8 @@ describe("AnnualScans — reboot proposal", () => {
     AnnualScans.execute(mockState, mockContext);
 
     const modalImpact = mockContext.impacts.find(
-      (i) => i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
+      (i) =>
+        i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
     );
     expect(modalImpact).toBeUndefined();
   });
@@ -368,7 +371,8 @@ describe("AnnualScans — reboot proposal", () => {
     AnnualScans.execute(mockState, mockContext);
 
     const modalImpact = mockContext.impacts.find(
-      (i) => i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
+      (i) =>
+        i.type === "DECISION_CREATED" && (i.payload as any)?.decision?.type === "REBOOT_OPPORTUNITY"
     );
     expect(modalImpact).toBeUndefined();
   });

@@ -12,15 +12,24 @@ import { createOpfsBackend } from "@/persistence/backends/opfsBackend";
 class MockWorker {
   onmessage: ((e: { data: unknown }) => void) | null = null;
   posted: unknown[] = [];
-  postMessage = vi.fn((data: { type: string; requestId: number; slotId?: number; envelopeJson?: string }) => {
-    this.posted.push(data);
-    // respond out of order: higher requestIds first — correlation must hold
-    setTimeout(() => {
-      this.onmessage?.({
-        data: { type: "SUCCESS", requestId: data.requestId, payload: data.type === "LOAD_GAME" ? `json-for-slot-${data.slotId}` : true },
-      });
-    }, data.requestId % 2 === 0 ? 1 : 10);
-  });
+  postMessage = vi.fn(
+    (data: { type: string; requestId: number; slotId?: number; envelopeJson?: string }) => {
+      this.posted.push(data);
+      // respond out of order: higher requestIds first — correlation must hold
+      setTimeout(
+        () => {
+          this.onmessage?.({
+            data: {
+              type: "SUCCESS",
+              requestId: data.requestId,
+              payload: data.type === "LOAD_GAME" ? `json-for-slot-${data.slotId}` : true,
+            },
+          });
+        },
+        data.requestId % 2 === 0 ? 1 : 10
+      );
+    }
+  );
 }
 
 describe("OPFS backend request correlation", () => {

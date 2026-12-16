@@ -31,9 +31,7 @@ describe("stage1IPFireSale player offer", () => {
       )
     ).toBe(true);
     // Offer appended to industry.distressedOffers via typed DISTRESSED_OFFERS_UPDATED.
-    const upd = impacts.find(
-      (i) => i.type === "DISTRESSED_OFFERS_UPDATED"
-    ) as any;
+    const upd = impacts.find((i) => i.type === "DISTRESSED_OFFERS_UPDATED") as any;
     expect(upd.payload.offers).toHaveLength(1);
     // No ownership transfer yet.
     expect(impacts.some((i) => i.type === "FRANCHISE_UPDATED")).toBe(false);
@@ -55,18 +53,14 @@ describe("stage1IPFireSale player offer", () => {
     ];
     const seller = state.entities.rivals.r1;
     const impacts = stage1IPFireSale(state, seller as any);
-    const upd = impacts.find(
-      (i) => i.type === "DISTRESSED_OFFERS_UPDATED"
-    ) as any;
+    const upd = impacts.find((i) => i.type === "DISTRESSED_OFFERS_UPDATED") as any;
     expect(upd).toBeDefined();
     const offer = upd.payload.offers[0];
     expect(offer.assetKind).toBe("vault");
     expect(offer.assetId).toBe("v1");
     expect(impacts.some((i) => i.type === "DECISION_CREATED")).toBe(true);
     // No vault transfer yet
-    expect(
-      impacts.some((i) => i.type === "VAULT_UPDATED")
-    ).toBe(false);
+    expect(impacts.some((i) => i.type === "VAULT_UPDATED")).toBe(false);
   });
 
   it("no buyers available (all rivals < $500M): returns empty impacts, no offer created", () => {
@@ -90,9 +84,7 @@ describe("stage1IPFireSale player offer", () => {
     const state = makeState(2_000_000_000);
     const seller = state.entities.rivals.r1;
     const impacts = stage1IPFireSale(state, seller as any);
-    const upd = impacts.find(
-      (i) => i.type === "DISTRESSED_OFFERS_UPDATED"
-    ) as any;
+    const upd = impacts.find((i) => i.type === "DISTRESSED_OFFERS_UPDATED") as any;
     const offer = upd.payload.offers[0];
     expect(offer.id).toBe("distress-r1-10");
   });

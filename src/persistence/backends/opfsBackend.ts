@@ -41,7 +41,11 @@ export function createOpfsBackend(workerFactory?: WorkerFactory): PersistenceBac
   let requestCounter = 0;
   const pending = new Map<
     number,
-    { resolve: (data: unknown) => void; reject: (err: Error) => void; timer: ReturnType<typeof setTimeout> }
+    {
+      resolve: (data: unknown) => void;
+      reject: (err: Error) => void;
+      timer: ReturnType<typeof setTimeout>;
+    }
   >();
 
   worker.onmessage = (e: MessageEvent<WorkerResponse>) => {

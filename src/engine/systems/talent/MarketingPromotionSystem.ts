@@ -271,7 +271,8 @@ export function tickMarketingPromotionSystem(
   rng: RandomGenerator
 ): StateImpact[] {
   const impacts: StateImpact[] = [];
-  const talentUpdates: { talentId: string; update: Partial<import("@/engine/types").Talent> }[] = [];
+  const talentUpdates: { talentId: string; update: Partial<import("@/engine/types").Talent> }[] =
+    [];
   const talentsRecord = state.entities.talents || {};
 
   // 1 & 2. Individual talk show appearances & photoshoots
@@ -294,14 +295,14 @@ export function tickMarketingPromotionSystem(
         // Apply star meter boost
         if (appearance.starMeterBoost !== 0) {
           talentUpdates.push({
-              talentId: talent.id,
-              update: {
-                starMeter: Math.max(
-                  0,
-                  Math.min(100, (talent.starMeter || 50) + appearance.starMeterBoost)
-                ),
-              },
-            });
+            talentId: talent.id,
+            update: {
+              starMeter: Math.max(
+                0,
+                Math.min(100, (talent.starMeter || 50) + appearance.starMeterBoost)
+              ),
+            },
+          });
         }
 
         // Viral moment news
@@ -358,15 +359,15 @@ export function tickMarketingPromotionSystem(
         // Apply boosts when published
         if (photoshoot.publicationWeek === state.week) {
           talentUpdates.push({
-              talentId: talent.id,
-              update: {
-                starMeter: Math.max(
-                  0,
-                  Math.min(100, (talent.starMeter || 50) + photoshoot.starMeterBoost)
-                ),
-                prestige: (talent.prestige || 50) + photoshoot.prestigeChange,
-              },
-            });
+            talentId: talent.id,
+            update: {
+              starMeter: Math.max(
+                0,
+                Math.min(100, (talent.starMeter || 50) + photoshoot.starMeterBoost)
+              ),
+              prestige: (talent.prestige || 50) + photoshoot.prestigeChange,
+            },
+          });
 
           // News about cover
           if (photoshoot.shootType === "magazine_cover") {

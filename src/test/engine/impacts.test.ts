@@ -89,8 +89,6 @@ describe("typed impact constructors", () => {
     expect(i.payload.update.ownerId).toBe("PLAYER");
   });
 
-
-
   // ── decisionCreated / decisionResolved ──
   it("decisionCreated builds a canonical decision with stable id and priority", () => {
     const i = impacts.decisionCreated("crisis-c1", "CRISIS", { projectId: "p1" }, 3, 100);

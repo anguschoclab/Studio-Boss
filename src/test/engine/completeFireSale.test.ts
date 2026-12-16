@@ -84,9 +84,7 @@ describe("completeFireSale", () => {
     const state = makeState();
     (state.ip as any).vault = [{ id: "v1", ownerStudioId: "r1", rightsOwner: "RIVAL" }];
     const impacts = completeFireSale(state, vaultOffer, "r2");
-    const vaultUpd = impacts.find(
-      (i) => i.type === "VAULT_UPDATED"
-    ) as any;
+    const vaultUpd = impacts.find((i) => i.type === "VAULT_UPDATED") as any;
     const newVault = vaultUpd.payload.vault;
     const asset = newVault.find((a: any) => a.id === "v1");
     expect(asset.ownerStudioId).toBe("r2");
@@ -103,9 +101,7 @@ describe("completeFireSale", () => {
     const state = makeState();
     (state.ip as any).vault = [{ id: "v1", ownerStudioId: "r1", rightsOwner: "RIVAL" }];
     const impacts = completeFireSale(state, vaultOffer, "PLAYER_STUDIO");
-    const vaultUpd = impacts.find(
-      (i) => i.type === "VAULT_UPDATED"
-    ) as any;
+    const vaultUpd = impacts.find((i) => i.type === "VAULT_UPDATED") as any;
     const newVault = vaultUpd.payload.vault;
     const asset = newVault.find((a: any) => a.id === "v1");
     expect(asset.ownerStudioId).toBe("PLAYER_STUDIO");

@@ -21,7 +21,10 @@ export function handleDecisionCreated(state: GameState, impact: DecisionCreatedI
   };
 }
 
-export function handleDecisionResolved(state: GameState, impact: DecisionResolvedImpact): GameState {
+export function handleDecisionResolved(
+  state: GameState,
+  impact: DecisionResolvedImpact
+): GameState {
   const decisionId = impact.payload?.decisionId;
   if (!decisionId) return state;
   const existing = state.pendingDecisions ?? [];

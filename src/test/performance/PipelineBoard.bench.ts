@@ -39,31 +39,27 @@ const COLUMNS: { status: ProjectStatus[]; title: string; color: string }[] = [
 describe("PipelineBoard Grouping Performance", () => {
   test("Baseline (O(C * P))", async ({ bench }) => {
     await bench("Baseline (O(C * P))", () => {
-    COLUMNS.map((col) => {
-      const colProjects = projects10000.filter((p) => col.status.includes(p.state));
-      return colProjects;
-    });
-  }).run();
+      COLUMNS.map((col) => {
+        const colProjects = projects10000.filter((p) => col.status.includes(p.state));
+        return colProjects;
+      });
+    }).run();
   });
 
   test("Optimized (reduce)", async ({ bench }) => {
-
-
     await bench("Optimized (reduce)", () => {
-    const grouped = projects10000.reduce(
-      (acc, project) => {
-        const s = project.state;
-        if (!acc[s]) acc[s] = [];
-        acc[s].push(project);
-        return acc;
-      },
-      {} as Partial<Record<ProjectStatus, Project[]>>
-    ) as Record<ProjectStatus, Project[]>;
-    COLUMNS.map((col) => {
-      return col.status.flatMap((status) => grouped[status] || []);
-    });
-  }).run();
-
-
+      const grouped = projects10000.reduce(
+        (acc, project) => {
+          const s = project.state;
+          if (!acc[s]) acc[s] = [];
+          acc[s].push(project);
+          return acc;
+        },
+        {} as Partial<Record<ProjectStatus, Project[]>>
+      ) as Record<ProjectStatus, Project[]>;
+      COLUMNS.map((col) => {
+        return col.status.flatMap((status) => grouped[status] || []);
+      });
+    }).run();
   });
 });

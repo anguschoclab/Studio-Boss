@@ -17,7 +17,12 @@ import { parseAndValidate } from "@/persistence/saveSchema";
 
 function validEnvelopeJson(): string {
   const state = initializeGame("Parity Studios", "major", 42);
-  return JSON.stringify({ format: "studio-boss-save", saveVersion: 4, savedAt: 1713552000000, state });
+  return JSON.stringify({
+    format: "studio-boss-save",
+    saveVersion: 4,
+    savedAt: 1713552000000,
+    state,
+  });
 }
 
 const fixtures: { name: string; build: () => string; expectAccept: boolean }[] = [
@@ -87,8 +92,20 @@ describe("backend parity fixtures — canonical accept/reject outcomes", () => {
     // with no backend-dependent inputs — same bytes in, same verdict out.
     for (const fixture of fixtures) {
       const json = fixture.build();
-      const first = (() => { try { return parseAndValidate(json).success; } catch { return false; } })();
-      const second = (() => { try { return parseAndValidate(json).success; } catch { return false; } })();
+      const first = (() => {
+        try {
+          return parseAndValidate(json).success;
+        } catch {
+          return false;
+        }
+      })();
+      const second = (() => {
+        try {
+          return parseAndValidate(json).success;
+        } catch {
+          return false;
+        }
+      })();
       expect(first).toBe(second);
     }
   });

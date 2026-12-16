@@ -49,7 +49,6 @@ export function handleVaultAssetUpdated(
   };
 }
 
-
 export function handleIpUpdated(state: GameState, impact: StateImpact): GameState {
   const { assetId, update } = impact.payload as {
     assetId: string;
