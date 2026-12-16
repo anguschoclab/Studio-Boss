@@ -55,7 +55,8 @@ function prepareTalentAndContracts(
   state: GameState,
   attachedTalentIds: string[] | undefined,
   projectId: string,
-  rng: RandomGenerator
+  rng: RandomGenerator,
+  roleOverrides?: Record<string, import("@/engine/types").TalentRole>
 ) {
   const ids = attachedTalentIds || [];
   const talentPool = state.entities.talents;
@@ -74,6 +75,10 @@ function prepareTalentAndContracts(
         projectId,
         fee: t.fee,
         backendPercent: t.prestige > 80 ? 10 : 0,
+        // honest craft role when the caller knows it (TV recommendation
+        // acceptance maps showrunner→writer/producer etc.) — otherwise the
+        // contract is craft-agnostic as before
+        ...(roleOverrides?.[t.id] ? { role: roleOverrides[t.id] } : {}),
       });
     }
   }
@@ -84,7 +89,8 @@ function prepareTalentAndContracts(
 export function buildProjectAndContracts(
   state: GameState,
   params: CreateProjectParams,
-  rng: RandomGenerator
+  rng: RandomGenerator,
+  roleOverrides?: Record<string, import("@/engine/types").TalentRole>
 ): { project: Project; newContracts: Contract[]; talentFees: number } {
   const tier = BUDGET_TIERS[params.budgetTier];
   const stats = getProjectStats(params, tier);
@@ -95,7 +101,8 @@ export function buildProjectAndContracts(
     state,
     params.attachedTalentIds,
     projectId,
-    rng
+    rng,
+    roleOverrides
   );
 
   const totalBudget = budget + talentFees;

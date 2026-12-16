@@ -5,7 +5,7 @@ import { formatMoney } from "@/engine/utils";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Clapperboard, Trophy, History, Star, MapPin, Calendar } from "lucide-react";
+import { BarChart3, Clapperboard, Trophy, History, Star, MapPin, Calendar, Tv } from "lucide-react";
 import { TalentAvatar } from "./TalentAvatar";
 import { getTalentVisualAge, getCountryFlag } from "@/engine/generators/avatarGenerator";
 
@@ -14,6 +14,7 @@ import { BioTab } from "./tabs/BioTab";
 import { StatsTab } from "./tabs/StatsTab";
 import { KnownForTab } from "./tabs/KnownForTab";
 import { FilmographyTab } from "./tabs/FilmographyTab";
+import { TVOpportunitiesTab } from "./tabs/TVOpportunitiesTab";
 
 /**
  * A comprehensive cinematic modal component for viewing a talent's detailed profile.
@@ -172,7 +173,7 @@ export const TalentModal = () => {
 
         <div className="flex-1 overflow-y-auto px-10 pt-8 pb-10 custom-scrollbar">
           <Tabs defaultValue="bio" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 bg-black/40 p-1.5 border border-white/5/50 rounded-none mb-10 shadow-inner">
+            <TabsList className="grid w-full grid-cols-5 bg-black/40 p-1.5 border border-white/5/50 rounded-none mb-10 shadow-inner">
               <TabsTrigger
                 value="bio"
                 className="rounded-none data-[state=active]:bg-primary data-[state=active]:text-black uppercase text-[11px] font-black tracking-widest transition-all duration-300"
@@ -197,6 +198,12 @@ export const TalentModal = () => {
               >
                 <Clapperboard className="h-4 w-4 mr-2" /> Filmography
               </TabsTrigger>
+              <TabsTrigger
+                value="tv"
+                className="rounded-none data-[state=active]:bg-primary data-[state=active]:text-black uppercase text-[11px] font-black tracking-widest transition-all duration-300"
+              >
+                <Tv className="h-4 w-4 mr-2" /> TV
+              </TabsTrigger>
             </TabsList>
 
             <BioTab
@@ -213,6 +220,8 @@ export const TalentModal = () => {
             <KnownForTab talent={talent} />
 
             <FilmographyTab talent={talent} />
+
+            <TVOpportunitiesTab talent={talent} />
           </Tabs>
         </div>
 

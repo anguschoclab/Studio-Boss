@@ -31,11 +31,11 @@ function generateTVRecommendationsSection(talent: Talent, state: GameState): str
   const parts: string[] = [];
 
   parts.push(
-    `Considered a strong fit for ${topRecommendation.roleType.replace("_", " ")} roles in ${topRecommendation.genre} series.`
+    `Considered a strong fit for ${topRecommendation.roleType.replace("_", " ")} roles in ${topRecommendation.family.replace(/_/g, " ")} series.`
   );
 
   if (topRecommendation.matchScore > 75) {
-    parts.push(`Excellent match with ${topRecommendation.platform.replace("_", "-")} platforms.`);
+    parts.push(`Excellent match for ${topRecommendation.releaseModel} release series.`);
   }
 
   if (topRecommendation.suggestedShowTitles.length > 0) {

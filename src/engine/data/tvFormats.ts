@@ -216,6 +216,26 @@ export const TV_FORMAT_TAXONOMY: TvFormatTaxonomyItem[] = [
   },
 ];
 
+/** Canonical bridge: which project genre a series in each taxonomy family
+ * belongs to. Project genres use the GENRE_TAXONOMY display names (see
+ * src/engine/data/genres.ts) — this is the single mapping point so series
+ * projects participate correctly in genre-popularity economics instead of
+ * carrying unmatchable family-id strings. */
+export const TV_FAMILY_TO_PROJECT_GENRE: Record<string, string> = {
+  comedy: "Comedy",
+  drama: "Drama",
+  thriller_crime: "Thriller",
+  scifi_fantasy: "Sci-Fi",
+  horror_supernatural: "Horror",
+  action_military: "Action",
+  animation: "Comedy",
+  anthology_limited: "Drama",
+  variety_talk: "Talk Show",
+  sports: "Drama",
+  historical: "Historical",
+  trending_niche: "Drama",
+};
+
 export const TV_FORMATS: Record<TvFormatKey, TvFormatData> = {
   sitcom: {
     key: "sitcom",

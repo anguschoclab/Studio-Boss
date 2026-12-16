@@ -1,26 +1,53 @@
 import { GameState, StateImpact, Talent } from "../../types";
 import { TIER_TO_NUMBER } from "./CareerProgression";
 import { RandomGenerator } from "../../utils/rng";
+import type { TvFormatKey, ReleaseModelKey } from "../../types/project.types";
+import { TV_FORMAT_TAXONOMY, TV_FORMATS } from "../../data/tvFormats";
 import {
   TVShowRecommendation,
   TVRecommendationCriteria,
   TVRecommendationConfig,
   TVRoleType,
-  TVGenre,
-  TVPlatform,
   DEFAULT_TV_RECOMMENDATION_CONFIG,
-  PLATFORM_PRESTIGE,
+  RELEASE_MODEL_PRESTIGE,
   ROLE_PRESTIGE_MULTIPLIERS,
-  TV_SHOW_TEMPLATES,
+  FAMILY_TITLE_TEMPLATES,
 } from "../../types/tv-recommendations.types";
-
-// TIER_TO_NUMBER consolidated into CareerProgression (Phase 7 item 9)
 
 /**
  * TV Show Recommendation System
- * Generates intelligent TV role recommendations for talents based on their attributes,
-  career trajectory, and market conditions.
+ *
+ * Phase 10: speaks exclusively the canonical TV vocabulary — taxonomy families
+ * and concrete TvFormatKeys from src/engine/data/tvFormats.ts, plus canonical
+ * ReleaseModelKeys. There is no parallel genre/platform model.
  */
+
+const RELEASE_MODELS: ReleaseModelKey[] = ["weekly", "split", "binge"];
+
+/** Map a talent's film-style genre preference onto the canonical taxonomy
+ * family it best overlaps — keyword matching against family ids and format
+ * key names, deterministic (first match in taxonomy order). */
+export function mapGenreToFamily(genrePreference: string): string | null {
+  const g = genrePreference.toLowerCase().replace(/[^a-z]+/g, "_");
+  for (const family of TV_FORMAT_TAXONOMY) {
+    if (g.includes(family.id) || family.id.includes(g)) return family.id;
+    // keyword overlap: e.g. "sci-fi" → scifi_fantasy, "crime" → thriller_crime
+    for (const token of family.id.split("_")) {
+      if (token.length > 3 && g.includes(token)) return family.id;
+    }
+    for (const format of family.formats) {
+      for (const token of format.split("_")) {
+        if (token.length > 3 && g.includes(token)) return family.id;
+      }
+    }
+  }
+  // well-known aliases the keyword pass can't see
+  if (g.includes("sci") || g.includes("science")) return "scifi_fantasy";
+  if (g.includes("romance") || g.includes("romantic")) return "drama";
+  if (g.includes("crime") || g.includes("mystery")) return "thriller_crime";
+  if (g.includes("western") || g.includes("period")) return "historical";
+  return null;
+}
 
 /**
  * Calculate match score between talent and TV role
@@ -28,8 +55,8 @@ import {
 function calculateMatchScore(
   criteria: TVRecommendationCriteria,
   roleType: TVRoleType,
-  genre: TVGenre,
-  platform: TVPlatform,
+  family: string,
+  releaseModel: ReleaseModelKey,
   config: TVRecommendationConfig
 ): number {
   let score = 50; // Base score
@@ -49,28 +76,30 @@ function calculateMatchScore(
     score -= 15;
   }
 
-  // Genre preference alignment
-  if (criteria.preferredGenres.some((g) => g.toLowerCase().includes(genre))) {
+  // Genre preference alignment — through the canonical family mapping
+  if (
+    criteria.preferredGenres.some((g) => mapGenreToFamily(g) === family)
+  ) {
     score += 15;
   }
 
-  // Platform prestige alignment with talent prestige
-  const platformPrestige = PLATFORM_PRESTIGE[platform];
-  if (Math.abs(platformPrestige - criteria.currentPrestige) < 20) {
+  // Release-model prestige alignment with talent prestige
+  const modelPrestige = RELEASE_MODEL_PRESTIGE[releaseModel];
+  if (Math.abs(modelPrestige - criteria.currentPrestige) < 20) {
     score += 10;
-  } else if (platformPrestige > criteria.currentPrestige + 30) {
-    score -= 10; // Platform too prestigious
+  } else if (modelPrestige > criteria.currentPrestige + 30) {
+    score -= 10; // exposure class above their current heat
   }
 
   // Personality fit
-  const personalityGenreMap: Record<string, TVGenre[]> = {
-    charismatic: ["comedy", "romance", "action"],
-    difficult: ["drama", "thriller"],
-    perfectionist: ["drama", "thriller", "sci-fi"],
+  const personalityFamilyMap: Record<string, string[]> = {
+    charismatic: ["comedy", "drama", "action_military"],
+    difficult: ["drama", "thriller_crime"],
+    perfectionist: ["drama", "thriller_crime", "scifi_fantasy"],
     collaborative: ["comedy", "drama"],
   };
 
-  if (criteria.personality && personalityGenreMap[criteria.personality]?.includes(genre)) {
+  if (criteria.personality && personalityFamilyMap[criteria.personality]?.includes(family)) {
     score += 10;
   }
 
@@ -99,9 +128,9 @@ function calculateMatchScore(
     score += 10; // Veteran guest stars
   }
 
-  // Apply genre and platform weights
-  score *= config.genreWeights[genre] || 1.0;
-  score *= config.platformWeights[platform] || 1.0;
+  // Apply family and release-model weights
+  score *= config.familyWeights[family] ?? 1.0;
+  score *= config.releaseModelWeights[releaseModel] ?? 1.0;
 
   return Math.max(0, Math.min(100, score));
 }
@@ -112,26 +141,28 @@ function calculateMatchScore(
 function generateReasoning(
   criteria: TVRecommendationCriteria,
   roleType: TVRoleType,
-  genre: TVGenre,
-  platform: TVPlatform,
+  family: string,
+  format: TvFormatKey,
+  releaseModel: ReleaseModelKey,
   matchScore: number
 ): string[] {
   const reasons: string[] = [];
+  const formatName = TV_FORMATS[format]?.name ?? format;
 
   if (matchScore > 75) {
     reasons.push(`Strong match based on ${criteria.preferredGenres[0] || "genre"} preference`);
   }
 
-  if (criteria.preferredGenres.some((g) => g.toLowerCase().includes(genre))) {
-    reasons.push(`Aligns with preferred genre: ${genre}`);
+  if (criteria.preferredGenres.some((g) => mapGenreToFamily(g) === family)) {
+    reasons.push(`Aligns with preferred genre family`);
   }
 
-  if (PLATFORM_PRESTIGE[platform] > 60 && criteria.currentPrestige > 60) {
-    reasons.push(`High-prestige platform matches talent's current status`);
+  if (RELEASE_MODEL_PRESTIGE[releaseModel] > 60 && criteria.currentPrestige > 60) {
+    reasons.push(`High-prestige release pattern matches talent's current status`);
   }
 
   if (criteria.personality) {
-    reasons.push(`${criteria.personality} personality suits ${genre} content`);
+    reasons.push(`${criteria.personality} personality suits this format family`);
   }
 
   if (criteria.careerTrajectory === "rising" && roleType === "series_regular") {
@@ -148,9 +179,7 @@ function generateReasoning(
     );
   }
 
-  if (reasons.length === 0) {
-    reasons.push(`Based on overall talent profile and market fit`);
-  }
+  reasons.unshift(`Fit for ${formatName} (${releaseModel} release)`);
 
   return reasons;
 }
@@ -158,8 +187,8 @@ function generateReasoning(
 /**
  * Generate suggested show titles
  */
-function generateShowTitles(genre: TVGenre, platform: TVPlatform, rng: RandomGenerator): string[] {
-  const templates = TV_SHOW_TEMPLATES[genre]?.[platform] || ["Untitled Series"];
+function generateShowTitles(family: string, rng: RandomGenerator): string[] {
+  const templates = FAMILY_TITLE_TEMPLATES[family] ?? ["Untitled Series"];
   const titles: string[] = [];
 
   for (let i = 0; i < 3; i++) {
@@ -226,45 +255,38 @@ function generateRecommendation(
 
   const roleType = rng.pick(eligibleRoles);
 
-  // Select genre (weighted by preferences)
-  const genres: TVGenre[] = [
-    "drama",
-    "comedy",
-    "thriller",
-    "sci-fi",
-    "horror",
-    "action",
-    "romance",
-    "reality",
-    "documentary",
-  ];
-  let genre = rng.pick(genres);
-
-  // Prefer talent's preferred genres
+  // Select a taxonomy family — prefer the talent's genre preferences
+  const families = TV_FORMAT_TAXONOMY.map((f) => f.id);
+  let family = rng.pick(families);
   if (criteria.preferredGenres.length > 0 && rng.next() < 0.6) {
     const preferredGenre = rng.pick(criteria.preferredGenres);
-    const matchedGenre = genres.find((g) => preferredGenre.toLowerCase().includes(g));
-    if (matchedGenre) genre = matchedGenre;
+    const matched = mapGenreToFamily(preferredGenre);
+    if (matched) family = matched;
   }
 
-  // Select platform
-  const platforms: TVPlatform[] = ["broadcast", "cable", "streaming", "premium_cable"];
-  const platform = rng.pick(platforms);
+  // Select the concrete canonical format within the family
+  const familyEntry = TV_FORMAT_TAXONOMY.find((f) => f.id === family);
+  if (!familyEntry || familyEntry.formats.length === 0) return null;
+  const format: TvFormatKey = rng.pick(familyEntry.formats);
+
+  // Select release model
+  const releaseModel = rng.pick(RELEASE_MODELS);
 
   // Calculate match score
-  const matchScore = calculateMatchScore(criteria, roleType, genre, platform, config);
+  const matchScore = calculateMatchScore(criteria, roleType, family, releaseModel, config);
 
   if (matchScore < config.minMatchScore) {
     return null;
   }
 
   // Generate reasoning
-  const reasoning = generateReasoning(criteria, roleType, genre, platform, matchScore);
+  const reasoning = generateReasoning(criteria, roleType, family, format, releaseModel, matchScore);
 
   // Generate show titles
-  const suggestedShowTitles = generateShowTitles(genre, platform, rng);
+  const suggestedShowTitles = generateShowTitles(family, rng);
 
-  // Calculate estimated fee and boosts
+  // Calculate estimated fee and boosts — format economics influence cost
+  const formatData = TV_FORMATS[format];
   const baseFee =
     criteria.currentTier === 1
       ? 500000
@@ -274,18 +296,20 @@ function generateRecommendation(
           ? 50000
           : 10000;
   const roleMultiplier = ROLE_PRESTIGE_MULTIPLIERS[roleType];
-  const platformMultiplier = PLATFORM_PRESTIGE[platform] / 50;
-  const estimatedFee = Math.floor(baseFee * roleMultiplier * platformMultiplier);
+  const modelMultiplier = RELEASE_MODEL_PRESTIGE[releaseModel] / 50;
+  const formatCostMultiplier = formatData?.productionCostMultiplier ?? 1;
+  const estimatedFee = Math.floor(baseFee * roleMultiplier * modelMultiplier * formatCostMultiplier);
 
-  const prestigeBoost = Math.floor((PLATFORM_PRESTIGE[platform] * roleMultiplier) / 10);
-  const starMeterBoost = Math.floor(platformMultiplier * 10 + matchScore / 10);
+  const prestigeBoost = Math.floor((RELEASE_MODEL_PRESTIGE[releaseModel] * roleMultiplier) / 10);
+  const starMeterBoost = Math.floor(modelMultiplier * 10 + matchScore / 10);
 
   return {
     id: rng.uuid("TVR"),
     talentId: criteria.talentId,
     roleType,
-    genre,
-    platform,
+    family,
+    format,
+    releaseModel,
     matchScore,
     reasoning,
     suggestedShowTitles,
@@ -306,50 +330,52 @@ export function generateTVRecommendationsForTalent(
   config: TVRecommendationConfig = DEFAULT_TV_RECOMMENDATION_CONFIG,
   rng: RandomGenerator
 ): TVShowRecommendation[] {
-  const recommendations: TVShowRecommendation[] = [];
-
-  // Build criteria from talent
   const criteria: TVRecommendationCriteria = {
     talentId: talent.id,
     currentWeek: state.week,
-    currentTier: TIER_TO_NUMBER[talent.tier] || 4,
-    currentPrestige: talent.prestige || 50,
-    starMeter: talent.starMeter || 50,
-    preferredGenres: talent.preferredGenres || [],
-    personality: talent.personality || "",
-    careerTrajectory: talent.careerTrajectory || "plateau",
-    skills: talent.skills || { acting: 50, writing: 50, directing: 50, stardom: 50 },
+    currentTier: TIER_TO_NUMBER[talent.tier] ?? 5,
+    currentPrestige: talent.prestige,
+    starMeter: talent.starMeter ?? 50,
+    preferredGenres: talent.preferredGenres ?? [],
+    personality: talent.personality ?? "",
+    careerTrajectory: talent.careerTrajectory ?? "plateau",
+    skills: {
+      acting: talent.skills?.acting ?? 50,
+      writing: talent.skills?.writing ?? 50,
+      directing: talent.skills?.directing ?? 50,
+      stardom: talent.skills?.stardom ?? 50,
+    },
     recentProjectTypes: [],
-    age: talent.demographics?.age || 30,
-    gender: talent.demographics?.gender || "MALE",
+    age: talent.demographics?.age ?? 35,
+    gender: talent.demographics?.gender ?? "",
   };
 
-  // Generate multiple recommendations
-  const attempts = config.maxRecommendationsPerTalent * 3;
-  for (let i = 0; i < attempts; i++) {
-    if (recommendations.length >= config.maxRecommendationsPerTalent) break;
+  const recommendations: TVShowRecommendation[] = [];
+  const maxAttempts = config.maxRecommendationsPerTalent * 3; // Allow some failures
 
-    const recommendation = generateRecommendation(criteria, config, rng);
-    if (recommendation) {
-      // Check for duplicates
+  for (
+    let i = 0;
+    i < maxAttempts && recommendations.length < config.maxRecommendationsPerTalent;
+    i++
+  ) {
+    const rec = generateRecommendation(criteria, config, rng);
+    if (rec) {
+      // Avoid duplicate family+role combinations
       const isDuplicate = recommendations.some(
-        (r) => r.roleType === recommendation.roleType && r.genre === recommendation.genre
+        (r) => r.family === rec.family && r.roleType === rec.roleType
       );
-
       if (!isDuplicate) {
-        recommendations.push(recommendation);
+        recommendations.push(rec);
       }
     }
   }
-
-  // Sort by match score
-  recommendations.sort((a, b) => b.matchScore - a.matchScore);
 
   return recommendations;
 }
 
 /**
- * Main tick function for TV recommendation system
+ * Weekly tick — quad-weekly generation pass, batched for performance.
+ * Expiry is enforced by the retention system (Phase 7), not here.
  */
 export function tickTVRecommendationSystem(
   state: GameState,
@@ -370,7 +396,7 @@ export function tickTVRecommendationSystem(
   // recommendations in a single quad-weekly pass, and per-recommendation
   // impacts each cloned the full recommendations record (measured ~111ms
   // spike ticks pre-batching). One batch impact amortizes the clone.
-  const created: import("../../types/tv-recommendations.types").TVShowRecommendation[] = [];
+  const created: TVShowRecommendation[] = [];
 
   for (const tid in talents) {
     const talent = talents[tid];
@@ -421,37 +447,4 @@ export function getTVRecommendationsForTalent(
   }
 
   return result;
-}
-
-/**
- * Accept a TV recommendation (would trigger a project creation or contract)
- */
-export function acceptTVRecommendation(
-  recommendationId: string,
-  state: GameState,
-  _rng: RandomGenerator
-): StateImpact[] {
-  const impacts: StateImpact[] = [];
-
-  const recommendations = state.tvRecommendations?.recommendations || {};
-  const recommendation = recommendations[recommendationId];
-
-  if (!recommendation) {
-    return impacts;
-  }
-
-  // Mark as accepted
-  impacts.push({
-    type: "TV_RECOMMENDATION_ACCEPTED",
-    payload: {
-      recommendationId,
-      talentId: recommendation.talentId,
-      notification: `${recommendation.talentId} accepted TV role recommendation`,
-    },
-  });
-
-  // This would typically trigger project creation or contract signing
-  // For now, we just mark it as accepted
-
-  return impacts;
 }

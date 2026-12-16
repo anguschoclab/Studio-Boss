@@ -16,6 +16,7 @@ import type {
   RivalUpdateImpact,
   FranchiseUpdatedImpact,
   FinanceTransactionImpact,
+  TVRecommendationAcceptedImpact,
 } from "@/engine/types/state.types";
 
 /**
@@ -47,6 +48,17 @@ export const impacts = {
 
   fundsDeducted(amount: number): FundsDeductedImpact {
     return { type: "FUNDS_DEDUCTED", payload: { amount } };
+  },
+
+  tvRecommendationAccepted(
+    recommendationId: string,
+    talentId: string,
+    notification: string
+  ): TVRecommendationAcceptedImpact {
+    return {
+      type: "TV_RECOMMENDATION_ACCEPTED",
+      payload: { recommendationId, talentId, notification },
+    };
   },
 
   financeTransaction(
