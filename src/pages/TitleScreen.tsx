@@ -5,6 +5,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useGameStore } from "@/store/gameStore";
 import { formatMoney, getWeekDisplay } from "@/engine/utils";
 import { SaveSlotInfo } from "@/persistence/saveLoad";
+import { exportSlotToFile, importSaveFromFile } from "@/persistence/persistenceFacade";
+import { saveGameManual } from "@/persistence/saveLoad";
+import { toast } from "sonner";
 import { Play, Database, Terminal, Shield, Zap, Target } from "lucide-react";
 
 const TitleScreen = () => {
@@ -41,6 +44,52 @@ const TitleScreen = () => {
     const success = await loadFromSlot(slot);
     if (success) {
       navigate({ to: "/dashboard" });
+    }
+  };
+
+  const refreshSlots = async () => {
+    const result = await getSaveSlots();
+    setSlots(result);
+    setHasSaves(result.some((s) => s.occupied));
+  };
+
+  // Explicit export/import (Phase 9): Electron-native file dialogs, validated
+  // through the canonical schema; unavailable in browsers — surfaced honestly.
+  const handleExport = async (slot: number) => {
+    const result = await exportSlotToFile(slot);
+    if (!result.ok) {
+      toast.error(
+        result.reason === "unavailable"
+          ? "Export requires the desktop app"
+          : "Export failed"
+      );
+    } else {
+      toast.success("Save exported");
+    }
+  };
+
+  const handleImport = async () => {
+    const result = await importSaveFromFile();
+    if (!result.ok) {
+      if (result.reason === "cancelled") return;
+      toast.error(
+        result.reason === "unavailable"
+          ? "Import requires the desktop app"
+          : result.reason === "invalid-state"
+            ? "That file is not a valid Studio Boss save"
+            : "Import failed"
+      );
+      return;
+    }
+    // write the validated import into the first vacant manual slot, else slot 2
+    const current = await getSaveSlots();
+    const target = current.find((s) => !s.occupied && s.ownership === "manual")?.slot ?? 2;
+    const write = await saveGameManual(target, result.state);
+    if (write.ok) {
+      toast.success(`Imported into slot ${target}`);
+      await refreshSlots();
+    } else {
+      toast.error("Could not store the imported save");
     }
   };
 
@@ -130,12 +179,24 @@ const TitleScreen = () => {
 
           <div className="p-10 grid grid-cols-2 gap-8">
             {slots.map((slot) => (
-              <button
+              <div
                 key={slot.slot}
-                disabled={!slot.occupied}
-                onClick={() => handleLoad(slot.slot)}
-                className="group relative flex flex-col gap-6 p-8 bg-white/[0.01] border border-white/5 hover:border-primary/40 hover:bg-primary/[0.02] transition-all duration-700 disabled:opacity-20 disabled:cursor-not-allowed text-left rounded-none overflow-hidden"
+                onClick={() => slot.occupied && handleLoad(slot.slot)}
+                className={`group relative flex flex-col gap-6 p-8 bg-white/[0.01] border border-white/5 hover:border-primary/40 hover:bg-primary/[0.02] transition-all duration-700 text-left rounded-none overflow-hidden ${
+                  slot.occupied ? "cursor-pointer" : "opacity-20 cursor-not-allowed"
+                }`}
               >
+                {slot.occupied && !slot.corrupt && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleExport(slot.slot);
+                    }}
+                    className="absolute bottom-3 right-3 z-20 text-[8px] font-black uppercase tracking-[0.2em] text-muted-foreground/30 hover:text-primary transition-colors"
+                  >
+                    EXPORT
+                  </button>
+                )}
                 {slot.occupied && (
                   <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-100 transition-opacity">
                     <Zap className="w-12 h-12 text-primary" strokeWidth={1} />
@@ -181,11 +242,18 @@ const TitleScreen = () => {
                     </p>
                   </div>
                 )}
-              </button>
+              </div>
             ))}
           </div>
 
-          <div className="p-6 bg-white/[0.02] border-t border-white/5 flex justify-end">
+          <div className="p-6 bg-white/[0.02] border-t border-white/5 flex justify-between">
+            <Button
+              variant="ghost"
+              onClick={handleImport}
+              className="text-[9px] font-black uppercase tracking-[0.4em] italic text-muted-foreground/40 hover:text-white transition-colors"
+            >
+              IMPORT SAVE FILE
+            </Button>
             <Button
               variant="ghost"
               onClick={() => setShowLoad(false)}

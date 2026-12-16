@@ -211,3 +211,50 @@ export async function importValidatedState(envelopeJson: string): Promise<GameSt
     return null;
   }
 }
+
+/**
+ * Explicit user-driven export/import (Phase 8 item 6 / Phase 9 item 5).
+ * Electron-only — the native file dialogs live in main; browsers report
+ * honest unavailability rather than faking file access. Import re-validates
+ * through the canonical schema before anything is written, and the imported
+ * envelope is persisted through the same validated write path as any save.
+ */
+export async function exportSlotToFile(slot: number): Promise<SaveResult> {
+  if (!isValidSlot(slot)) {
+    return { ok: false, reason: "invalid-state", error: new Error(`invalid slot ${slot}`) };
+  }
+  const api = typeof window !== "undefined" ? window.electronAPI : undefined;
+  if (!api || api.apiVersion !== 2) {
+    return { ok: false, reason: "unavailable", error: new Error("export requires the Electron backend") };
+  }
+  try {
+    const ok = await api.exportSave(slot);
+    return ok ? { ok: true } : { ok: false, reason: "backend-error" };
+  } catch (e) {
+    return { ok: false, reason: "backend-error", error: e };
+  }
+}
+
+export type ImportResult =
+  | { ok: true; state: GameState }
+  | { ok: false; reason: "unavailable" | "cancelled" | "invalid-state" | "backend-error"; error?: unknown };
+
+export async function importSaveFromFile(): Promise<ImportResult> {
+  const api = typeof window !== "undefined" ? window.electronAPI : undefined;
+  if (!api || api.apiVersion !== 2) {
+    return { ok: false, reason: "unavailable", error: new Error("import requires the Electron backend") };
+  }
+  try {
+    const json = await api.importSave();
+    if (json === null) return { ok: false, reason: "cancelled" };
+    if (json.length > MAX_SAVE_BYTES) {
+      return { ok: false, reason: "invalid-state", error: new Error(`save exceeds ${MAX_SAVE_BYTES} bytes`) };
+    }
+    // Canonical schema gate — identical validation to slot loads.
+    const state = parseValidatedState(json);
+    return { ok: true, state };
+  } catch (e) {
+    if (e instanceof SaveValidationError) return { ok: false, reason: "invalid-state", error: e };
+    return { ok: false, reason: "backend-error", error: e };
+  }
+}

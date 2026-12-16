@@ -1,33 +1,20 @@
 export interface ElectronAPI {
-  /** Versioned API contract — renderer probes before backend selection. */
+  /** Versioned API contract — the renderer probes this before selecting the
+   * Electron persistence backend. Version 2: transport-only, serialized
+   * envelope JSON crosses the bridge, never raw state. */
   apiVersion: number;
-  // File system operations — transport-only contract: pre-validated
-  // serialized envelope JSON strings cross the bridge, never raw state.
+
+  // Persistence — transport-only contract.
   saveGame: (slot: number, envelopeJson: string) => Promise<boolean>;
   loadGame: (slot: number) => Promise<string | null>;
   listSaves: () => Promise<number[]>;
   deleteSave: (slot: number) => Promise<boolean>;
+
+  // Explicit user-driven export/import through native file dialogs.
+  // importSave returns the transport-validated envelope JSON for the renderer
+  // to schema-validate (the canonical gate never moves into main).
   exportSave: (slot: number) => Promise<boolean>;
   importSave: () => Promise<string | null>;
-
-  // electron-store operations
-  store: {
-    get: (key: string) => Promise<unknown>;
-    set: (key: string, value: unknown) => Promise<boolean>;
-    delete: (key: string) => Promise<boolean>;
-  };
-
-  // Native notifications
-  showNotification: (options: NotificationOptions) => Promise<boolean>;
-
-  // Window controls
-  minimizeWindow: () => void;
-  maximizeWindow: () => void;
-  closeWindow: () => void;
-
-  // App info
-  getVersion: () => Promise<string>;
-  getPlatform: () => Promise<string>;
 }
 
 declare global {
