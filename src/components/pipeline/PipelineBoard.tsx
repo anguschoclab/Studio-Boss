@@ -52,16 +52,16 @@ export const PipelineBoard = () => {
     <div className="space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-1000 h-full flex flex-col">
       {/* Executive Slate Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 bg-white/[0.02] p-10 rounded-none border border-white/5 backdrop-blur-3xl relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-none blur-[120px] pointer-events-none -mr-48 -mt-48 opacity-40" />
+        {" "}
         <div className="flex items-center gap-8 relative z-10">
           <div className="w-20 h-20 rounded-none bg-primary/5 border border-primary/20 flex items-center justify-center shadow-[0_0_40px_rgba(var(--primary),0.15)]">
             <Layers className="h-10 w-10 text-primary" strokeWidth={1} aria-hidden="true" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-5xl font-display font-black tracking-tighter uppercase italic leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.05)]">
+            <h2 className="text-5xl font-display font-black tracking-tighter uppercase leading-none">
               PRODUCTION SLATE
             </h2>
-            <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.4em] flex items-center gap-4 italic">
+            <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.15em] flex items-center gap-4">
               OPERATIONAL OVERVIEW
               <span className="w-1.5 h-1.5 bg-white/10" />
               <span className="text-foreground/40 font-display">
@@ -70,7 +70,6 @@ export const PipelineBoard = () => {
             </p>
           </div>
         </div>
-
         <div className="flex items-center gap-6 relative z-10">
           <div className="relative w-80 hidden lg:block group">
             <Search
@@ -78,7 +77,7 @@ export const PipelineBoard = () => {
               aria-hidden="true"
             />
             <Input
-              className="h-12 pl-12 text-[10px] bg-black/40 border-white/5 focus-visible:border-primary/40 focus-visible:ring-0 transition-all font-black uppercase tracking-[0.3em] rounded-none italic"
+              className="h-12 pl-12 text-[10px] bg-black/40 border-white/5 focus-visible:border-primary/40 focus-visible:ring-0 transition-all font-black uppercase tracking-[0.15em] rounded-none"
               placeholder="SEARCH PROPERTY..."
               aria-label="Search properties"
               maxLength={100}
@@ -110,7 +109,7 @@ export const PipelineBoard = () => {
           </button>
           <Button
             onClick={openCreateProject}
-            className="h-12 px-10 font-display font-black uppercase tracking-[0.3em] text-[10px] gap-4 bg-primary text-black hover:bg-white transition-all duration-700 rounded-none shadow-[0_0_30px_rgba(var(--primary),0.2)] hover:shadow-[0_0_40px_rgba(255,255,255,0.2)]"
+            className="h-12 px-10 font-display font-black uppercase tracking-[0.15em] text-[10px] gap-4 bg-primary text-black hover:bg-white transition-all duration-700 rounded-none shadow-[0_0_30px_rgba(var(--primary),0.2)] hover:shadow-[0_0_40px_rgba(255,255,255,0.2)]"
           >
             <Plus className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
             NEW IP VENTURE
@@ -145,15 +144,15 @@ export const PipelineBoard = () => {
                   />
                   <div className="flex items-center gap-4 pl-4">
                     <div className="space-y-1">
-                      <h3 className="text-[12px] font-display font-black uppercase tracking-[0.3em] text-foreground italic">
+                      <h3 className="text-[12px] font-display font-black uppercase tracking-[0.15em] text-foreground">
                         {col.title}
                       </h3>
-                      <p className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.3em] italic">
+                      <p className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.15em]">
                         {col.description}
                       </p>
                     </div>
                   </div>
-                  <div className="font-display text-[12px] font-black bg-black/60 border border-white/5 px-3 h-7 flex items-center justify-center rounded-none text-muted-foreground/60 shadow-inner italic">
+                  <div className="font-display text-[12px] font-black bg-black/60 border border-white/5 px-3 h-7 flex items-center justify-center rounded-none text-muted-foreground/60 shadow-inner">
                     {colProjects.length}
                   </div>
                 </div>

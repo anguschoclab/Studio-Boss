@@ -31,19 +31,17 @@ export const IPVault = () => {
     <div className="h-full flex flex-col space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-1000 pb-20">
       {/* Vault Command Header */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-10 bg-white/[0.02] p-10 rounded-none border border-white/5 backdrop-blur-3xl shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/5 blur-[120px] -mr-32 -mt-32" />
-
         <div className="relative z-10">
           <div className="flex items-center gap-6 mb-6">
             <div className="w-16 h-16 rounded-none bg-secondary/5 border border-secondary/20 flex items-center justify-center shadow-[0_0_30px_rgba(var(--secondary),0.1)]">
               <Archive className="h-8 w-8 text-secondary" strokeWidth={1} />
             </div>
             <div>
-              <h2 className="text-6xl font-display font-black tracking-tighter uppercase italic leading-none mb-3 drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+              <h2 className="text-4xl font-display font-black tracking-tighter uppercase leading-none mb-3">
                 IP VAULT & CATALOG
               </h2>
-              <p className="text-[10px] font-black uppercase text-muted-foreground/30 tracking-[0.5em] italic flex items-center gap-4">
-                INTELLECTUAL PROPERTY SURVEILLANCE
+              <p className="text-[10px] font-black uppercase text-muted-foreground/30 tracking-[0.15em] flex items-center gap-4">
+                VAULT ASSETS & CATALOG
                 <span className="w-1.5 h-1.5 bg-white/10" />
                 {ipState.vault.length} ASSETS REGISTERED
               </p>
@@ -53,18 +51,18 @@ export const IPVault = () => {
 
         <div className="flex gap-4 relative z-10">
           <div className="bg-primary/5 border border-primary/20 text-primary px-8 py-4 rounded-none flex flex-col gap-1 shadow-[0_0_20px_rgba(var(--primary),0.05)] min-w-[200px]">
-            <span className="text-[8px] font-black uppercase tracking-[0.3em] opacity-40">
+            <span className="text-[8px] font-black uppercase tracking-[0.15em] opacity-40">
               UNIVERSES
             </span>
-            <span className="text-2xl font-display font-black italic leading-none">
+            <span className="text-2xl font-display font-black leading-none">
               {franchises.length} SHARED
             </span>
           </div>
           <div className="bg-secondary/5 border border-secondary/20 text-secondary px-8 py-4 rounded-none flex flex-col gap-1 shadow-[0_0_20px_rgba(var(--secondary),0.05)] min-w-[200px]">
-            <span className="text-[8px] font-black uppercase tracking-[0.3em] opacity-40">
+            <span className="text-[8px] font-black uppercase tracking-[0.15em] opacity-40">
               INVENTORY
             </span>
-            <span className="text-2xl font-display font-black italic leading-none">
+            <span className="text-2xl font-display font-black leading-none">
               {ownedIP.length} OWNED
             </span>
           </div>
@@ -75,25 +73,25 @@ export const IPVault = () => {
         <TabsList className="bg-white/[0.02] border border-white/10 p-1 self-start mb-10 rounded-none h-14">
           <TabsTrigger
             value="franchises"
-            className="text-[10px] uppercase font-black tracking-[0.3em] italic px-10 h-12 rounded-none data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700"
+            className="text-[10px] uppercase font-black tracking-[0.15em] px-10 h-12 rounded-none data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700"
           >
             FRANCHISE HUB
           </TabsTrigger>
           <TabsTrigger
             value="owned"
-            className="text-[10px] uppercase font-black tracking-[0.3em] italic px-10 h-12 rounded-none data-[state=active]:bg-white/10 data-[state=active]:text-white transition-all duration-700"
+            className="text-[10px] uppercase font-black tracking-[0.15em] px-10 h-12 rounded-none data-[state=active]:bg-white/10 data-[state=active]:text-white transition-all duration-700"
           >
             OWNED INVENTORY
           </TabsTrigger>
           <TabsTrigger
             value="market"
-            className="text-[10px] uppercase font-black tracking-[0.3em] italic px-10 h-12 rounded-none data-[state=active]:bg-secondary data-[state=active]:text-black transition-all duration-700"
+            className="text-[10px] uppercase font-black tracking-[0.15em] px-10 h-12 rounded-none data-[state=active]:bg-secondary data-[state=active]:text-black transition-all duration-700"
           >
             MARKET RIGHTS
           </TabsTrigger>
           <TabsTrigger
             value="syndicated"
-            className="text-[10px] uppercase font-black tracking-[0.3em] italic px-10 h-12 rounded-none data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700"
+            className="text-[10px] uppercase font-black tracking-[0.15em] px-10 h-12 rounded-none data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700"
           >
             SYNDICATION
           </TabsTrigger>
@@ -157,10 +155,10 @@ const EmptyVault = ({ message }: { message: string }) => (
       <Library className="w-12 h-12 text-muted-foreground" strokeWidth={1} />
     </div>
     <div className="space-y-4 px-12">
-      <p className="text-sm font-black text-muted-foreground uppercase tracking-[0.6em] italic">
+      <p className="text-sm font-black text-muted-foreground uppercase tracking-[0.15em]">
         VAULT EMPTY
       </p>
-      <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em] max-w-[400px] mx-auto leading-relaxed italic">
+      <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.15em] max-w-[400px] mx-auto leading-relaxed">
         {message}
       </p>
     </div>

@@ -168,7 +168,7 @@ export const RivalIntelModal: React.FC = () => {
           )}
 
           {!intel && (
-            <p className="text-xs text-muted-foreground/60 italic">
+            <p className="text-xs text-muted-foreground/60">
               No field intelligence on file yet — this studio's planning cycle hasn't been observed.
             </p>
           )}

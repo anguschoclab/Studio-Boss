@@ -59,7 +59,8 @@ export const TalentHub = () => {
           const tier = calculateTalentTier(Math.max(t.prestige ?? 0, t.legacyPrestige ?? 0));
           if (tierFilter === "a-list") matchesTier = tier === "A_LIST";
           else if (tierFilter === "b-list") matchesTier = tier === "B_LIST";
-          else if (tierFilter === "rising") matchesTier = tier === "C_LIST" || tier === "RISING_STAR";
+          else if (tierFilter === "rising")
+            matchesTier = tier === "C_LIST" || tier === "RISING_STAR";
           else if (tierFilter === "undiscovered") matchesTier = tier === "NEWCOMER";
         }
         const matchesBookmark = !showBookmarksOnly || isBookmarked(t.id, "talent");
@@ -78,10 +79,10 @@ export const TalentHub = () => {
           <Users className="h-10 w-10 text-secondary" strokeWidth={1} />
         </div>
         <div className="space-y-3">
-          <h2 className="text-7xl font-display font-black tracking-tighter uppercase italic leading-none drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+          <h2 className="text-4xl font-display font-black tracking-tighter uppercase leading-none">
             HUMAN CAPITAL
           </h2>
-          <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.5em] italic flex items-center gap-4">
+          <p className="text-[10px] font-black uppercase text-muted-foreground/20 tracking-[0.15em] flex items-center gap-4">
             GLOBAL ROSTER
             <span className="w-1.5 h-1.5 bg-white/10" />
             STUDIO STABLE MANAGEMENT
@@ -93,13 +94,13 @@ export const TalentHub = () => {
         <TabsList className="w-fit bg-white/[0.02] border border-white/5 mb-12 p-1 h-16 rounded-none">
           <TabsTrigger
             value="roster"
-            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.3em] text-[10px] data-[state=active]:bg-secondary data-[state=active]:text-black transition-all duration-700 rounded-none italic"
+            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.15em] text-[10px] data-[state=active]:bg-secondary data-[state=active]:text-black transition-all duration-700 rounded-none"
           >
             <Star className="h-4 w-4" /> YOUR ROSTER
           </TabsTrigger>
           <TabsTrigger
             value="sbdb"
-            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.3em] text-[10px] data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none italic"
+            className="gap-6 h-14 px-12 font-display font-black uppercase tracking-[0.15em] text-[10px] data-[state=active]:bg-primary data-[state=active]:text-black transition-all duration-700 rounded-none"
           >
             <Database className="h-4 w-4" /> INDUSTRY SBDB
           </TabsTrigger>
@@ -119,7 +120,7 @@ export const TalentHub = () => {
                   aria-pressed={rosterFilter === type}
                   onClick={() => setRosterFilter(type)}
                   className={cn(
-                    "px-8 h-12 text-[10px] uppercase font-black tracking-[0.3em] border transition-all duration-700 rounded-none italic flex items-center justify-center min-w-[140px]",
+                    "px-8 h-12 text-[10px] uppercase font-black tracking-[0.15em] border transition-all duration-700 rounded-none flex items-center justify-center min-w-[140px]",
                     rosterFilter === type
                       ? "bg-secondary text-black border-secondary shadow-[0_0_30px_rgba(var(--secondary),0.2)]"
                       : "bg-white/[0.02] text-muted-foreground/30 border-white/5 hover:bg-white/[0.05] hover:text-foreground hover:border-white/20"
@@ -176,7 +177,7 @@ export const TalentHub = () => {
               <Input
                 aria-label="Search global database"
                 placeholder="SEARCH GLOBAL DATABASE..."
-                className="pl-14 h-14 bg-black/60 border-white/10 focus-visible:border-primary/40 focus-visible:ring-0 text-[10px] font-black uppercase tracking-[0.3em] rounded-none italic"
+                className="pl-14 h-14 bg-black/60 border-white/10 focus-visible:border-primary/40 focus-visible:ring-0 text-[10px] font-black uppercase tracking-[0.15em] rounded-none"
                 maxLength={100}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -186,38 +187,38 @@ export const TalentHub = () => {
               <Select value={roleFilter} onValueChange={setRoleFilter}>
                 <SelectTrigger
                   aria-label="Filter by role"
-                  className="w-[200px] h-14 bg-black/60 border-white/10 text-[10px] font-black uppercase tracking-[0.3em] rounded-none italic focus:ring-0 focus:border-primary/40 transition-all duration-700"
+                  className="w-[200px] h-14 bg-black/60 border-white/10 text-[10px] font-black uppercase tracking-[0.15em] rounded-none focus:ring-0 focus:border-primary/40 transition-all duration-700"
                 >
                   <SelectValue placeholder="ALL ROLES" />
                 </SelectTrigger>
                 <SelectContent className="bg-black/95 backdrop-blur-3xl border-white/10 rounded-none">
                   <SelectItem
                     value="all"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     ALL ROLES
                   </SelectItem>
                   <SelectItem
                     value="actor"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     ACTORS
                   </SelectItem>
                   <SelectItem
                     value="director"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     DIRECTORS
                   </SelectItem>
                   <SelectItem
                     value="writer"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     WRITERS
                   </SelectItem>
                   <SelectItem
                     value="producer"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     PRODUCERS
                   </SelectItem>
@@ -226,38 +227,38 @@ export const TalentHub = () => {
               <Select value={tierFilter} onValueChange={setTierFilter}>
                 <SelectTrigger
                   aria-label="Filter by tier"
-                  className="w-[200px] h-14 bg-black/60 border-white/10 text-[10px] font-black uppercase tracking-[0.3em] rounded-none italic focus:ring-0 focus:border-primary/40 transition-all duration-700"
+                  className="w-[200px] h-14 bg-black/60 border-white/10 text-[10px] font-black uppercase tracking-[0.15em] rounded-none focus:ring-0 focus:border-primary/40 transition-all duration-700"
                 >
                   <SelectValue placeholder="ALL TIERS" />
                 </SelectTrigger>
                 <SelectContent className="bg-black/95 backdrop-blur-3xl border-white/10 rounded-none">
                   <SelectItem
                     value="all"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     ALL TIERS
                   </SelectItem>
                   <SelectItem
                     value="a-list"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     A-LIST (80+)
                   </SelectItem>
                   <SelectItem
                     value="b-list"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     B-LIST (60-79)
                   </SelectItem>
                   <SelectItem
                     value="rising"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     RISING STAR (40-59)
                   </SelectItem>
                   <SelectItem
                     value="undiscovered"
-                    className="text-[10px] font-black uppercase tracking-[0.3em] italic focus:bg-primary focus:text-black"
+                    className="text-[10px] font-black uppercase tracking-[0.15em] focus:bg-primary focus:text-black"
                   >
                     NEW TALENT (&lt;40)
                   </SelectItem>
@@ -291,11 +292,9 @@ export const TalentHub = () => {
               <div className="py-48 flex flex-col items-center text-center space-y-10 opacity-20">
                 <Database className="w-20 h-20 text-muted-foreground" strokeWidth={1} />
                 <div className="space-y-4 px-12">
-                  <p className="text-sm font-black uppercase tracking-[0.6em] italic">
-                    NO RECORDS FOUND
-                  </p>
-                  <p className="text-xs font-black uppercase tracking-[0.3em] leading-relaxed max-w-[400px]">
-                    YOUR SURVEILLANCE FILTERS RETURNED ZERO MATCHES FROM THE INDUSTRY DATABASE.
+                  <p className="text-sm font-black uppercase tracking-[0.15em]">NO RECORDS FOUND</p>
+                  <p className="text-xs font-medium tracking-wide leading-relaxed max-w-[400px] text-muted-foreground/70">
+                    No talent match the current filters. Adjust the filters or scout new talent.
                   </p>
                 </div>
               </div>

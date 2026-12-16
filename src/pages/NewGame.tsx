@@ -16,9 +16,12 @@ const NewGame = () => {
   const [selectedArchetype, setSelectedArchetype] = useState<ArchetypeKey | null>(null);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("autoStart") === "true") {
-      navigate({ to: "/dashboard" });
+    // dev/e2e-only test hook — statically eliminated from production builds
+    if (import.meta.env.DEV) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("autoStart") === "true") {
+        navigate({ to: "/dashboard" });
+      }
     }
   }, [navigate]);
 
@@ -36,13 +39,13 @@ const NewGame = () => {
       <div className="w-full max-w-6xl space-y-20 animate-in fade-in slide-in-from-bottom-8 duration-1000 relative z-10">
         {/* Executive Header */}
         <div className="text-center space-y-6">
-          <div className="inline-flex items-center gap-4 px-6 py-2 bg-primary/5 border border-primary/20 text-[10px] font-black uppercase tracking-[0.5em] italic text-primary mb-2 shadow-[0_0_20px_rgba(var(--primary),0.1)]">
+          <div className="inline-flex items-center gap-4 px-6 py-2 bg-primary/5 border border-primary/20 text-[10px] font-black uppercase tracking-[0.15em] text-primary mb-2 shadow-[0_0_20px_rgba(var(--primary),0.1)]">
             <Shield className="w-4 h-4" /> SECURE INITIALIZATION
           </div>
-          <h1 className="text-7xl font-black tracking-tighter uppercase italic text-foreground leading-none drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]">
-            STUDIO <span className="text-primary italic">SETUP</span>
+          <h1 className="text-7xl font-black tracking-tighter uppercase text-foreground leading-none">
+            STUDIO <span className="text-primary">SETUP</span>
           </h1>
-          <p className="text-muted-foreground/40 text-xs font-black uppercase tracking-[0.4em] italic">
+          <p className="text-muted-foreground/40 text-xs font-black uppercase tracking-[0.15em]">
             ESTABLISH YOUR CORPORATE IDENTITY AND MARKET POSITIONING.
           </p>
         </div>
@@ -53,7 +56,7 @@ const NewGame = () => {
             <div className="w-2 h-4 bg-primary shadow-[0_0_10px_rgba(var(--primary),0.5)]" />
             <label
               htmlFor="studioName"
-              className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.3em] italic"
+              className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.15em]"
             >
               CORPORATE DESIGNATION
             </label>
@@ -65,7 +68,7 @@ const NewGame = () => {
                 value={studioName}
                 onChange={(e) => setStudioName(e.target.value)}
                 placeholder="ENTER STUDIO NAME..."
-                className="h-20 text-2xl text-center font-black bg-white/[0.02] border-white/10 focus:border-primary/40 focus:ring-primary/10 rounded-none uppercase italic tracking-[0.1em] transition-all duration-700 placeholder:text-muted-foreground/5"
+                className="h-20 text-2xl text-center font-black bg-white/[0.02] border-white/10 focus:border-primary/40 focus:ring-primary/10 rounded-none uppercase tracking-[0.1em] transition-all duration-700 placeholder:text-muted-foreground/5"
                 maxLength={30}
               />
             </div>
@@ -85,7 +88,7 @@ const NewGame = () => {
             </Button>
           </div>
           <div className="flex justify-end px-2">
-            <span className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-widest italic">
+            <span className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-widest">
               {studioName.length} / 30 CHARACTER LIMIT
             </span>
           </div>
@@ -95,7 +98,7 @@ const NewGame = () => {
         <div className="space-y-10">
           <div className="flex items-center gap-4 px-2">
             <div className="w-2 h-4 bg-secondary shadow-[0_0_10px_rgba(var(--secondary),0.5)]" />
-            <label className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.3em] italic">
+            <label className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.15em]">
               OPERATIONAL ARCHETYPE
             </label>
           </div>
@@ -117,14 +120,14 @@ const NewGame = () => {
             <Button
               variant="outline"
               onClick={() => navigate({ to: "/" })}
-              className="h-16 px-10 text-[10px] font-black uppercase tracking-[0.4em] italic rounded-none border-white/10 bg-white/[0.01] hover:bg-white/[0.05] hover:border-white/20 transition-all duration-700 flex-1"
+              className="h-16 px-10 text-[10px] font-black uppercase tracking-[0.15em] rounded-none border-white/10 bg-white/[0.01] hover:bg-white/[0.05] hover:border-white/20 transition-all duration-700 flex-1"
             >
               ABORT SESSION
             </Button>
             <Button
               onClick={handleLaunch}
               disabled={!studioName.trim() || !selectedArchetype}
-              className="h-16 px-16 text-[10px] font-black uppercase tracking-[0.4em] italic rounded-none bg-primary text-black hover:bg-primary/90 shadow-[0_0_30px_rgba(var(--primary),0.2)] flex-[2] group transition-all duration-700 active:scale-95"
+              className="h-16 px-16 text-[10px] font-black uppercase tracking-[0.15em] rounded-none bg-primary text-black hover:bg-primary/90 shadow-[0_0_30px_rgba(var(--primary),0.2)] flex-[2] group transition-all duration-700 active:scale-95"
             >
               INITIALIZE STUDIO{" "}
               <ArrowRight

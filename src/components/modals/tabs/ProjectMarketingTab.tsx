@@ -425,7 +425,7 @@ export const ProjectMarketingTab: React.FC<ProjectMarketingTabProps> = ({
       {/* ── Lock / locked status ───────────────────────────────────────── */}
       {!isLocked ? (
         <Button
-          className="w-full h-16 bg-primary text-black hover:bg-primary/90 font-black text-sm uppercase tracking-[0.3em] rounded-none shadow-2xl transition-all active:scale-[0.98]"
+          className="w-full h-16 bg-primary text-black hover:bg-primary/90 font-black text-sm uppercase tracking-[0.15em] rounded-none shadow-2xl transition-all active:scale-[0.98]"
           disabled={
             !selectedTier ||
             cash <

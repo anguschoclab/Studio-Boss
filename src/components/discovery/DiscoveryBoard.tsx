@@ -15,8 +15,6 @@ import { OpportunityCard } from "./OpportunityCard";
 
 const DiscoveryHeader = ({ openCreateProject }: { openCreateProject: () => void }) => (
   <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 bg-white/[0.02] p-10 rounded-none border border-white/5 backdrop-blur-3xl relative overflow-hidden group shadow-2xl">
-    <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/5 blur-[120px] -mr-32 -mt-32" />
-
     <div className="relative z-10">
       <div className="flex items-center gap-6 mb-3">
         <div className="w-16 h-16 rounded-none bg-secondary/5 border border-secondary/20 flex items-center justify-center shadow-xl group-hover:bg-secondary/10 transition-all duration-700">
@@ -27,10 +25,10 @@ const DiscoveryHeader = ({ openCreateProject }: { openCreateProject: () => void 
           />
         </div>
         <div>
-          <h2 className="text-5xl font-display font-black tracking-tighter uppercase italic leading-none mb-3 drop-shadow-[0_0_30px_rgba(var(--secondary),0.1)]">
+          <h2 className="text-5xl font-display font-black tracking-tighter uppercase leading-none mb-3">
             THE TRADES
           </h2>
-          <p className="text-[10px] font-black uppercase text-muted-foreground/30 tracking-[0.4em] italic flex items-center gap-4">
+          <p className="text-[10px] font-black uppercase text-muted-foreground/30 tracking-[0.15em] flex items-center gap-4">
             GLOBAL IP MARKETPLACE
             <span className="w-1.5 h-1.5 bg-white/10" />
             VENTURE CAPITAL SCOUTING
@@ -49,7 +47,7 @@ const DiscoveryHeader = ({ openCreateProject }: { openCreateProject: () => void 
           <Input
             disabled
             aria-label="SEARCH LISTINGS"
-            className="h-12 pl-12 text-[10px] bg-black/40 border-white/5 uppercase font-black tracking-[0.2em] rounded-none focus:ring-secondary/20 italic placeholder:text-muted-foreground/10"
+            className="h-12 pl-12 text-[10px] bg-black/40 border-white/5 uppercase font-black tracking-[0.15em] rounded-none focus:ring-secondary/20 placeholder:text-muted-foreground/10"
             placeholder="SEARCH LISTINGS (COMING SOON)..."
             maxLength={100}
           />
@@ -57,7 +55,7 @@ const DiscoveryHeader = ({ openCreateProject }: { openCreateProject: () => void 
       </div>
       <Button
         onClick={openCreateProject}
-        className="h-12 px-8 text-[10px] font-black uppercase tracking-[0.3em] gap-4 bg-primary text-black hover:bg-primary/90 shadow-2xl shadow-primary/10 transition-all duration-700 rounded-none italic active:scale-95"
+        className="h-12 px-8 text-[10px] font-black uppercase tracking-[0.15em] gap-4 bg-primary text-black hover:bg-primary/90 shadow-2xl shadow-primary/10 transition-all duration-700 rounded-none active:scale-95"
       >
         <Plus className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
         ORIGINAL IP CONCEPT
@@ -72,10 +70,10 @@ const DiscoveryEmptyState = () => (
       <Sparkles className="h-12 w-12" strokeWidth={1} aria-hidden="true" />
     </div>
     <div className="space-y-3">
-      <p className="text-xl font-display font-black uppercase tracking-[0.4em] text-muted-foreground/20 italic">
+      <p className="text-xl font-display font-black uppercase tracking-[0.15em] text-muted-foreground/20">
         MARKET SATURATION PEAK
       </p>
-      <p className="text-[10px] uppercase font-black text-muted-foreground/10 italic tracking-[0.3em]">
+      <p className="text-[10px] uppercase font-black text-muted-foreground/10 tracking-[0.15em]">
         NO ACTIVE SCRIPTS OR HIGH-VALUE PACKAGES CURRENTLY CIRCULATING.
       </p>
     </div>
@@ -87,7 +85,7 @@ const DiscoverySidebar = () => (
     <div className="h-[40%] flex flex-col">
       <div className="flex items-center gap-4 px-2 mb-6">
         <div className="w-2 h-6 rounded-none bg-secondary shadow-[0_0_15px_rgba(var(--secondary),0.5)]" />
-        <h3 className="text-xs font-black uppercase tracking-[0.3em] text-muted-foreground/40 italic flex items-center gap-3">
+        <h3 className="text-xs font-black uppercase tracking-[0.15em] text-muted-foreground/40 flex items-center gap-3">
           <TrendingUp className="w-4 h-4" aria-hidden="true" /> MARKET TRENDS
         </h3>
       </div>
@@ -96,9 +94,9 @@ const DiscoverySidebar = () => (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <div className="flex items-center gap-4 px-2 mb-6">
         <div className="w-2 h-6 rounded-none bg-primary shadow-[0_0_15px_rgba(var(--primary),0.5)]" />
-        <h3 className="text-xs font-black uppercase tracking-[0.3em] text-muted-foreground/40 italic flex items-center justify-between flex-1">
+        <h3 className="text-xs font-black uppercase tracking-[0.15em] text-muted-foreground/40 flex items-center justify-between flex-1">
           TOWN FEED
-          <div className="h-6 px-4 text-[8px] bg-primary/5 border border-primary/20 text-primary animate-pulse uppercase tracking-[0.3em] font-black flex items-center justify-center rounded-none italic shadow-[0_0_15px_rgba(var(--primary),0.1)]">
+          <div className="h-6 px-4 text-[8px] bg-primary/5 border border-primary/20 text-primary animate-pulse uppercase tracking-[0.15em] font-black flex items-center justify-center rounded-none shadow-[0_0_15px_rgba(var(--primary),0.1)]">
             LIVE WIRE
           </div>
         </h3>

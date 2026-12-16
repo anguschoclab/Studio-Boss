@@ -26,7 +26,7 @@ export const ProjectCardActions = ({
       <Button
         variant="destructive"
         size="sm"
-        className="w-full h-12 text-[10px] font-black uppercase tracking-[0.3em] animate-pulse border border-red-400/30 bg-red-400/10 hover:bg-red-400 text-red-400 hover:text-white transition-all duration-700 rounded-none italic"
+        className="w-full h-12 text-[10px] font-black uppercase tracking-[0.15em] animate-pulse border border-red-400/30 bg-red-400/10 hover:bg-red-400 text-red-400 hover:text-white transition-all duration-700 rounded-none"
         onClick={(e) => {
           e.stopPropagation();
           onCrisis();
@@ -41,7 +41,7 @@ export const ProjectCardActions = ({
       <Button
         variant="default"
         size="sm"
-        className="w-full h-12 text-[10px] font-black uppercase tracking-[0.3em] bg-primary text-black hover:bg-white transition-all duration-700 rounded-none italic shadow-[0_0_20px_rgba(var(--primary),0.2)]"
+        className="w-full h-12 text-[10px] font-black uppercase tracking-[0.15em] bg-primary text-black hover:bg-white transition-all duration-700 rounded-none shadow-[0_0_20px_rgba(var(--primary),0.2)]"
         onClick={(e) => {
           e.stopPropagation();
           onGreenlight();
@@ -55,7 +55,7 @@ export const ProjectCardActions = ({
     {project.state === "pitching" && (
       <Button
         size="sm"
-        className="w-full h-12 text-[10px] font-black uppercase tracking-[0.3em] bg-amber-400 text-black hover:bg-white transition-all duration-700 rounded-none italic shadow-[0_0_20px_rgba(251,191,36,0.2)]"
+        className="w-full h-12 text-[10px] font-black uppercase tracking-[0.15em] bg-amber-400 text-black hover:bg-white transition-all duration-700 rounded-none shadow-[0_0_20px_rgba(251,191,36,0.2)]"
         onClick={(e) => {
           e.stopPropagation();
           onPitch();

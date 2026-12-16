@@ -76,7 +76,7 @@ describe("DemographicsWidget", () => {
     render(<DemographicsWidget />);
 
     expect(
-      screen.getByText((c) => c.includes("Audience Vector") || c.includes("AUDIENCE"))
+      screen.getByText((c) => c.includes("Audience Demographics") || c.includes("AUDIENCE"))
     ).toBeInTheDocument();
 
     const chart = screen.getByTestId("mock-barchart");

@@ -23,13 +23,13 @@ export const CastingFeedback: React.FC<CastingFeedbackProps> = ({ talent, projec
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Brain className="w-4 h-4 text-primary" strokeWidth={3} />
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/30 italic">
+          <span className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/30">
             PSYCHOLOGICAL FIT ANALYSIS
           </span>
         </div>
         <div
           className={cn(
-            "px-4 py-1.5 rounded-none text-[9px] font-black uppercase tracking-[0.2em] shadow-2xl italic border",
+            "px-4 py-1.5 rounded-none text-[9px] font-black uppercase tracking-[0.15em] shadow-2xl border",
             score >= 70
               ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
               : score >= 40
@@ -51,7 +51,7 @@ export const CastingFeedback: React.FC<CastingFeedbackProps> = ({ talent, projec
                 aria-hidden="true"
               />
             </div>
-            <p className="text-[11px] font-black text-muted-foreground/60 leading-relaxed italic group-hover:text-foreground transition-colors uppercase tracking-tight">
+            <p className="text-[11px] font-black text-muted-foreground/60 leading-relaxed group-hover:text-foreground transition-colors uppercase tracking-tight">
               {reason.toUpperCase()}
             </p>
           </div>
@@ -60,7 +60,7 @@ export const CastingFeedback: React.FC<CastingFeedbackProps> = ({ talent, projec
 
       <div
         className={cn(
-          "p-6 rounded-none border text-[10px] font-black uppercase tracking-[0.3em] flex items-center gap-4 italic shadow-2xl transition-all duration-700",
+          "p-6 rounded-none border text-[10px] font-black uppercase tracking-[0.15em] flex items-center gap-4 shadow-2xl transition-all duration-700",
           feedback.finalVerdict === "willing"
             ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-500"
             : feedback.finalVerdict === "hesitant"

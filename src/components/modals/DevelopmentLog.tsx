@@ -35,16 +35,11 @@ export const DevelopmentLog: React.FC<DevelopmentLogProps> = ({ project }) => {
       {/* Script Heat Meter */}
       <div className="glass-panel p-5 rounded-none border border-white/5 bg-gradient-to-br from-violet-500/10 via-black/20 to-transparent">
         <div className="flex justify-between items-center mb-3">
-          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-white/60 flex items-center gap-2">
+          <h3 className="text-xs font-black uppercase tracking-[0.15em] text-white/60 flex items-center gap-2">
             <Zap className="w-4 h-4 text-primary" /> Executive Package Heat
           </h3>
           <span
-            className={cn(
-              "text-xl font-black italic",
-              heat >= 75
-                ? "text-primary drop-shadow-[0_0_10px_rgba(var(--primary),0.3)]"
-                : "text-foreground"
-            )}
+            className={cn("text-xl font-black ", heat >= 75 ? "text-primary" : "text-foreground")}
           >
             {Math.round(heat)}%
           </span>
@@ -70,7 +65,7 @@ export const DevelopmentLog: React.FC<DevelopmentLogProps> = ({ project }) => {
         <div className="flex items-center gap-2 mb-2">
           <Type className="w-4 h-4 text-primary" />
           <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
-            Character Matrix
+            Characters
           </span>
         </div>
         <div className="flex flex-wrap gap-2">

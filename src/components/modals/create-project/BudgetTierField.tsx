@@ -29,13 +29,13 @@ interface BudgetTierFieldProps {
  */
 export const BudgetTierField = ({ value, onChange, estimates }: BudgetTierFieldProps) => (
   <div className="space-y-2">
-    <Label className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 font-black italic">
+    <Label className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 font-black">
       Budget Tier
     </Label>
     <Select value={value} onValueChange={(v) => onChange(v as BudgetTierKey)}>
       <SelectTrigger
         aria-label="Budget Tier"
-        className="h-14 bg-black/40 border-white/5 rounded-none font-display font-black italic uppercase tracking-tight text-xs"
+        className="h-14 bg-black/40 border-white/5 rounded-none font-display font-black uppercase tracking-tight text-xs"
       >
         <SelectValue />
       </SelectTrigger>
@@ -44,11 +44,11 @@ export const BudgetTierField = ({ value, onChange, estimates }: BudgetTierFieldP
           <SelectItem
             key={key}
             value={key}
-            className="rounded-none font-display font-black italic uppercase text-[10px] tracking-widest py-3"
+            className="rounded-none font-display font-black uppercase text-[10px] tracking-widest py-3"
           >
             <div className="flex flex-col items-start gap-0.5">
               <span>{tier.label}</span>
-              <span className="text-[9px] text-muted-foreground/40 tracking-[0.2em] font-medium">
+              <span className="text-[9px] text-muted-foreground/40 tracking-[0.15em] font-medium">
                 {tier.name}
               </span>
             </div>
@@ -59,7 +59,7 @@ export const BudgetTierField = ({ value, onChange, estimates }: BudgetTierFieldP
 
     {/* Estimates Panel */}
     <div className="p-4 bg-black/40 border border-white/5 space-y-2">
-      <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-[10px] font-black uppercase tracking-[0.2em] italic">
+      <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-[10px] font-black uppercase tracking-[0.15em]">
         <div className="flex justify-between border-b border-white/5 pb-1">
           <span className="text-muted-foreground/40">Weekly Cost</span>
           <span className="text-foreground/80 font-display">

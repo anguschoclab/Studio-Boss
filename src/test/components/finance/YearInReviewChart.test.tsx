@@ -16,13 +16,13 @@ global.ResizeObserver = vi.fn().mockImplementation(function () {
 });
 
 describe("YearInReviewChart", () => {
-  it("renders initializing state message when ledger is empty", () => {
+  it("renders honest empty-state message when ledger is empty", () => {
     vi.spyOn(gameStore, "useGameStore").mockImplementation((selector: unknown) =>
       (selector as (state: unknown) => unknown)({ gameState: { finance: { ledger: [], cash: 0 } } })
     );
 
     render(<YearInReviewChart />);
-    expect(screen.getByText(/Initializing Financial Ledger/i)).toBeInTheDocument();
+    expect(screen.getByText(/No financial data yet/i)).toBeInTheDocument();
   });
 
   it("renders chart data when ledger has entries", () => {

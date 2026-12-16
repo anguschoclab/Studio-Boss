@@ -25,10 +25,10 @@ export const MarketRatesWidget: React.FC = () => {
             <Landmark className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h3 className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.3em] italic leading-none mb-3">
+            <h3 className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.15em] leading-none mb-3">
               EXCHANGE PROTOCOL // MARKET
             </h3>
-            <p className="text-4xl font-display font-black text-foreground flex items-center gap-4 tracking-tighter italic leading-none">
+            <p className="text-4xl font-display font-black text-foreground flex items-center gap-4 tracking-tighter leading-none">
               {formatRate(market.baseRate)}
               {isRising ? (
                 <TrendingUp className="w-6 h-6 text-red-400 animate-pulse" />
@@ -42,7 +42,7 @@ export const MarketRatesWidget: React.FC = () => {
         <div className="text-right">
           <span
             className={cn(
-              "text-[9px] px-4 py-1.5 font-black uppercase tracking-[0.2em] italic rounded-none border leading-none transition-all duration-700",
+              "text-[9px] px-4 py-1.5 font-black uppercase tracking-[0.15em] rounded-none border leading-none transition-all duration-700",
               isRising
                 ? "bg-red-400/10 text-red-400 border-red-400/20"
                 : "bg-emerald-400/10 text-emerald-400 border-emerald-400/20"
@@ -57,11 +57,11 @@ export const MarketRatesWidget: React.FC = () => {
         <div className="bg-white/[0.01] p-6 border border-white/5 rounded-none group-hover:bg-white/[0.02] transition-all duration-700">
           <div className="flex items-center gap-3 mb-3">
             <Wallet className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.3em] italic leading-none">
+            <span className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.15em] leading-none">
               SAVINGS APY
             </span>
           </div>
-          <p className="text-2xl font-display font-black text-emerald-400 italic leading-none tracking-tighter">
+          <p className="text-2xl font-display font-black text-emerald-400 leading-none tracking-tighter">
             {formatRate(market.savingsYield)}
           </p>
         </div>
@@ -69,11 +69,11 @@ export const MarketRatesWidget: React.FC = () => {
         <div className="bg-white/[0.01] p-6 border border-white/5 rounded-none group-hover:bg-white/[0.02] transition-all duration-700">
           <div className="flex items-center gap-3 mb-3">
             <AlertCircle className="w-3.5 h-3.5 text-red-400" />
-            <span className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.3em] italic leading-none">
+            <span className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.15em] leading-none">
               DEBT PENALTY
             </span>
           </div>
-          <p className="text-2xl font-display font-black text-red-400 italic leading-none tracking-tighter">
+          <p className="text-2xl font-display font-black text-red-400 leading-none tracking-tighter">
             {formatRate(market.debtRate)}
           </p>
         </div>
@@ -95,7 +95,7 @@ export const MarketRatesWidget: React.FC = () => {
           );
         })}
       </div>
-      <div className="flex justify-between mt-3 text-[8px] font-black text-muted-foreground/20 uppercase tracking-[0.4em] px-0.5 relative z-10 italic">
+      <div className="flex justify-between mt-3 text-[8px] font-black text-muted-foreground/20 uppercase tracking-[0.15em] px-0.5 relative z-10">
         <span>12W HISTORY audit</span>
         <Percent className="w-2.5 h-2.5 text-primary/40" />
       </div>

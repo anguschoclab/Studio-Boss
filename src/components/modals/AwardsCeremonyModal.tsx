@@ -74,7 +74,7 @@ export const AwardsCeremonyModal = () => {
                 <h2 className="text-4xl font-serif font-black tracking-widest text-amber-500 uppercase">
                   {body || "Annual Industry Awards"}
                 </h2>
-                <p className="text-stone-400 font-medium tracking-[0.2em] uppercase text-sm">
+                <p className="text-stone-400 font-medium tracking-[0.15em] uppercase text-sm">
                   Class of {year} • Official Nominees
                 </p>
               </div>
@@ -118,7 +118,7 @@ export const AwardsCeremonyModal = () => {
                 transition={{ repeat: Infinity, duration: 4 }}
                 className="absolute top-10"
               >
-                <Trophy className="h-24 w-24 text-amber-500 drop-shadow-[0_0_20px_rgba(212,175,55,0.5)]" />
+                <Trophy className="h-24 w-24 text-amber-500" />
               </motion.div>
 
               <div className="space-y-6 pt-20">
@@ -127,10 +127,10 @@ export const AwardsCeremonyModal = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
                 >
-                  <span className="text-sm font-black text-amber-500/60 uppercase tracking-[0.3em] mb-2 block">
+                  <span className="text-sm font-black text-amber-500/60 uppercase tracking-[0.15em] mb-2 block">
                     The Category is
                   </span>
-                  <h3 className="text-3xl font-serif font-black text-white uppercase italic">
+                  <h3 className="text-3xl font-serif font-black text-white uppercase">
                     {currentAward.category}
                   </h3>
                 </motion.div>

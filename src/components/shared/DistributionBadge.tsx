@@ -31,7 +31,7 @@ export const DistributionBadge: React.FC<DistributionBadgeProps> = ({ status, cl
 
   return (
     <div
-      className={`flex items-center gap-2 px-3 py-1 rounded-none border text-[9px] font-black tracking-[0.2em] uppercase italic ${color} ${className}`}
+      className={`flex items-center gap-2 px-3 py-1 rounded-none border text-[9px] font-black tracking-[0.15em] uppercase ${color} ${className}`}
     >
       <Icon size={10} strokeWidth={3} />
       <span>{label}</span>

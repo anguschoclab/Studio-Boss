@@ -32,7 +32,7 @@ export const DistributionDealRow = ({ project, buyer }: DistributionDealRowProps
             status={project.distributionStatus}
             className="rounded-none shadow-[0_0_15px_rgba(255,255,255,0.05)]"
           />
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40 truncate max-w-[120px] italic">
+          <span className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/40 truncate max-w-[120px]">
             {buyer.name.toUpperCase()}
           </span>
         </div>
@@ -40,7 +40,7 @@ export const DistributionDealRow = ({ project, buyer }: DistributionDealRowProps
           <TooltipWrapper tooltip="PROJECTED WEEKLY FISCAL FLOW" side="top">
             <div className="flex items-center gap-2 bg-emerald-400/5 px-3 py-1.5 border border-emerald-400/20 shadow-[0_0_20px_rgba(16,185,129,0.1)]">
               <DollarSign className="w-3.5 h-3.5 text-emerald-400" strokeWidth={3} />
-              <span className="text-[11px] font-display font-black italic text-emerald-400 tracking-tighter">
+              <span className="text-[11px] font-display font-black text-emerald-400 tracking-tighter">
                 {formatMoney(weeklyRevenueForecast).toUpperCase()}/WK
               </span>
             </div>

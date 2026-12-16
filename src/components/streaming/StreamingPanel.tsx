@@ -70,13 +70,13 @@ export const StreamingPanel: React.FC = () => {
               <Globe className="w-8 h-8 text-primary animate-pulse-slow" strokeWidth={1} />
             </div>
             <div>
-              <h1 className="text-5xl font-display font-black tracking-tighter uppercase italic leading-none mb-3 drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+              <h1 className="text-5xl font-display font-black tracking-tighter uppercase leading-none mb-3">
                 GLOBAL DISTRIBUTION INTEL
               </h1>
-              <p className="text-[10px] font-black uppercase text-muted-foreground/30 tracking-[0.4em] italic flex items-center gap-4 mt-1">
+              <p className="text-[10px] font-black uppercase text-muted-foreground/30 tracking-[0.15em] flex items-center gap-4 mt-1">
                 LIVE INDUSTRY M&A TRACKING
                 <span className="w-1.5 h-1.5 bg-white/10" />
-                NETWORK REACH ANALYTICS
+                NETWORK REACH
               </p>
             </div>
           </div>
@@ -88,12 +88,12 @@ export const StreamingPanel: React.FC = () => {
             side="top"
           >
             <div className="text-right cursor-help space-y-2">
-              <div className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/40 italic">
+              <div className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
                 WEEKLY GROWTH
               </div>
               <div
                 className={cn(
-                  "text-3xl font-display font-black tabular-nums leading-none italic",
+                  "text-3xl font-display font-black tabular-nums leading-none ",
                   stats.totalWeeklyGrowth >= 0 ? "text-emerald-400" : "text-red-500"
                 )}
               >
@@ -108,14 +108,12 @@ export const StreamingPanel: React.FC = () => {
             side="top"
           >
             <div className="text-right cursor-help space-y-2">
-              <div className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/40 italic">
+              <div className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
                 ACTIVE CONGLOMERATES
               </div>
-              <div className="text-3xl font-display font-black text-foreground/90 leading-none italic">
+              <div className="text-3xl font-display font-black text-foreground/90 leading-none">
                 {stats.activeCount}{" "}
-                <span className="text-[12px] text-muted-foreground/20 italic tracking-widest">
-                  GLOBAL
-                </span>
+                <span className="text-[12px] text-muted-foreground/20 tracking-widest">GLOBAL</span>
               </div>
             </div>
           </TooltipWrapper>
@@ -126,10 +124,10 @@ export const StreamingPanel: React.FC = () => {
         {/* Left Column: Platform Grid */}
         <div className="flex-1 flex flex-col space-y-6">
           <div className="flex items-center justify-between px-2">
-            <h2 className="text-xs font-black uppercase tracking-[0.3em] text-muted-foreground/40 italic flex items-center gap-3">
+            <h2 className="text-xs font-black uppercase tracking-[0.15em] text-muted-foreground/40 flex items-center gap-3">
               <Activity className="w-5 h-5 text-primary" /> ACTIVE PLATFORMS
             </h2>
-            <div className="text-[9px] font-black uppercase tracking-[0.3em] bg-emerald-400/5 text-emerald-400 border border-emerald-400/20 px-4 h-6 flex items-center justify-center rounded-none italic shadow-[0_0_15px_rgba(52,211,153,0.1)]">
+            <div className="text-[9px] font-black uppercase tracking-[0.15em] bg-emerald-400/5 text-emerald-400 border border-emerald-400/20 px-4 h-6 flex items-center justify-center rounded-none shadow-[0_0_15px_rgba(52,211,153,0.1)]">
               MARKET OPEN
             </div>
           </div>
@@ -159,10 +157,10 @@ export const StreamingPanel: React.FC = () => {
                 side="left"
               >
                 <div className="cursor-help">
-                  <h3 className="text-xs font-black uppercase tracking-[0.3em] text-foreground/80 leading-none mb-3 flex items-center gap-3 italic">
+                  <h3 className="text-xs font-black uppercase tracking-[0.15em] text-foreground/80 leading-none mb-3 flex items-center gap-3">
                     <History className="w-5 h-5 text-primary" /> INDUSTRY INTELLIGENCE
                   </h3>
-                  <p className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.3em] italic">
+                  <p className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.15em]">
                     CONSOLIDATION HISTORY
                   </p>
                 </div>
@@ -172,7 +170,7 @@ export const StreamingPanel: React.FC = () => {
                   variant="ghost"
                   size="sm"
                   onClick={() => setSelectedBuyerForHistory(null)}
-                  className="h-8 text-[9px] font-black uppercase tracking-[0.2em] hover:bg-white/5 px-4 rounded-none italic border border-white/10"
+                  className="h-8 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/5 px-4 rounded-none border border-white/10"
                 >
                   CLEAR FILTER
                 </Button>
@@ -188,18 +186,18 @@ export const StreamingPanel: React.FC = () => {
                     {/* Summary of acquisitions */}
                     <div className="grid grid-cols-2 gap-6">
                       <div className="p-6 rounded-none bg-black/40 border border-white/5 text-center group-hover/intel:border-red-500/20 transition-all duration-700 shadow-xl">
-                        <div className="text-3xl font-display font-black text-red-500 italic leading-none mb-2">
+                        <div className="text-3xl font-display font-black text-red-500 leading-none mb-2">
                           {stats.mergers}
                         </div>
-                        <div className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/40 italic">
+                        <div className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
                           MERGERS
                         </div>
                       </div>
                       <div className="p-6 rounded-none bg-black/40 border border-white/5 text-center group-hover/intel:border-violet-500/20 transition-all duration-700 shadow-xl">
-                        <div className="text-3xl font-display font-black text-violet-500 italic leading-none mb-2">
+                        <div className="text-3xl font-display font-black text-violet-500 leading-none mb-2">
                           {acquiredPlatforms.length}
                         </div>
-                        <div className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/40 italic">
+                        <div className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
                           ABSORBED
                         </div>
                       </div>
@@ -213,10 +211,10 @@ export const StreamingPanel: React.FC = () => {
                             className="flex items-center justify-between p-6 rounded-none bg-white/[0.02] border border-white/5 group/plat hover:border-primary/20 transition-all duration-700 shadow-lg"
                           >
                             <div className="min-w-0">
-                              <div className="text-xs font-black uppercase tracking-[0.2em] text-foreground/90 truncate italic mb-1">
+                              <div className="text-xs font-black uppercase tracking-[0.15em] text-foreground/90 truncate mb-1">
                                 {p.name}
                               </div>
-                              <div className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.3em] italic">
+                              <div className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-[0.15em]">
                                 ABSORBED BY {p.parentCompany?.toUpperCase()}
                               </div>
                             </div>
@@ -234,7 +232,7 @@ export const StreamingPanel: React.FC = () => {
                     ) : (
                       <div className="flex flex-col items-center justify-center py-32 text-center opacity-20 space-y-6">
                         <ArrowRightLeft className="w-12 h-12" strokeWidth={1} />
-                        <p className="text-[10px] font-black uppercase tracking-[0.4em] italic">
+                        <p className="text-[10px] font-black uppercase tracking-[0.15em]">
                           NO MERGERS TO REPORT
                         </p>
                       </div>
@@ -245,7 +243,7 @@ export const StreamingPanel: React.FC = () => {
             </ScrollArea>
 
             <div className="p-6 border-t border-white/5 bg-white/[0.01] text-center">
-              <p className="text-[8px] font-black text-muted-foreground/20 uppercase tracking-[0.5em] italic">
+              <p className="text-[8px] font-black text-muted-foreground/20 uppercase tracking-[0.15em]">
                 INSTITUTIONAL GRADE DATA FEED
               </p>
             </div>

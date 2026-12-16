@@ -47,10 +47,10 @@ export const MADashboard: React.FC = () => {
     <div className="p-0 space-y-12 animate-in fade-in duration-700">
       <header className="flex justify-between items-end pb-8 border-b border-white/5">
         <div>
-          <h1 className="text-4xl font-display font-black text-foreground uppercase tracking-tighter italic leading-none">
+          <h1 className="text-4xl font-display font-black text-foreground uppercase tracking-tighter leading-none">
             Consolidation Intelligence
           </h1>
-          <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/40 mt-4">
+          <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/40 mt-4">
             MARKET SHARE ANALYSIS & ANTI-TRUST RISK MONITORING
           </p>
         </div>
@@ -58,10 +58,10 @@ export const MADashboard: React.FC = () => {
           <div className="bg-white/[0.02] border border-white/5 p-4 px-8 flex items-center gap-4">
             <Users className="text-primary w-5 h-5" />
             <div>
-              <div className="text-[9px] text-muted-foreground/40 uppercase tracking-[0.2em] font-black">
+              <div className="text-[9px] text-muted-foreground/40 uppercase tracking-[0.15em] font-black">
                 Active Studios
               </div>
-              <div className="text-xl font-display font-black italic text-foreground leading-none mt-1">
+              <div className="text-xl font-display font-black text-foreground leading-none mt-1">
                 {industryData.allStudios.length}
               </div>
             </div>
@@ -74,8 +74,8 @@ export const MADashboard: React.FC = () => {
         <div className="lg:col-span-2 space-y-8">
           <div className="flex items-center gap-3 mb-4">
             <Activity className="text-primary w-5 h-5" />
-            <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/60 italic">
-              Market Share Matrix
+            <h2 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/60">
+              Market Share by Studio
             </h2>
           </div>
 
@@ -94,7 +94,7 @@ export const MADashboard: React.FC = () => {
                   <div className="flex justify-between items-start">
                     <span
                       className={cn(
-                        "text-[9px] uppercase font-black tracking-[0.2em] px-3 py-1 rounded-none border",
+                        "text-[9px] uppercase font-black tracking-[0.15em] px-3 py-1 rounded-none border",
                         studio.archetype === "major"
                           ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
                           : studio.archetype === "mid-tier"
@@ -104,24 +104,26 @@ export const MADashboard: React.FC = () => {
                     >
                       {studio.archetype}
                     </span>
-                    <span className="text-4xl font-display font-black italic text-foreground tracking-tighter leading-none">
+                    <span className="text-4xl font-display font-black text-foreground tracking-tighter leading-none">
                       {studio.share.toFixed(1)}%
                     </span>
                   </div>
                   <h3
                     className={cn(
-                      "font-display font-black uppercase italic tracking-tighter text-xl truncate leading-none",
+                      "font-display font-black uppercase tracking-tighter text-xl truncate leading-none",
                       studio.isPlayer ? "text-primary" : "text-foreground/80"
                     )}
                   >
                     {studio.name} {studio.isPlayer && "(HQ)"}
                   </h3>
 
-                  {/* Danger Zone Indicator */}
-                  {studio.share > 25 && (
-                    <div className="flex items-center gap-2 text-[9px] text-destructive font-black uppercase tracking-widest animate-pulse border-t border-destructive/20 pt-4">
+                  {/* Regulatory scrutiny indicator — mirrors RegulatorSystem.tick:
+                      the engine evaluates only the player's standing share and
+                      issues concern headlines above 30%. */}
+                  {studio.isPlayer && studio.share > 30 && (
+                    <div className="flex items-center gap-2 text-[9px] text-destructive font-black uppercase tracking-widest border-t border-destructive/20 pt-4">
                       <ShieldAlert className="w-3.5 h-3.5" />
-                      ANTI-TRUST VECTOR DETECTED
+                      Regulatory scrutiny — share above 30%
                     </div>
                   )}
                 </div>
@@ -149,7 +151,7 @@ export const MADashboard: React.FC = () => {
         <div className="space-y-8">
           <div className="flex items-center gap-3 mb-4">
             <History className="text-secondary w-5 h-5" />
-            <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/60 italic">
+            <h2 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/60">
               Consolidation History
             </h2>
           </div>
@@ -160,8 +162,8 @@ export const MADashboard: React.FC = () => {
                 <div className="w-16 h-16 bg-white/[0.02] border border-white/5 flex items-center justify-center">
                   <TrendingUp className="w-8 h-8 opacity-10" />
                 </div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/20 italic max-w-[200px]">
-                  NO RECENT CONSOLIDATION VECTORS DETECTED
+                <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/20 max-w-[200px]">
+                  No recent merger or acquisition activity
                 </p>
               </div>
             ) : (
@@ -169,10 +171,10 @@ export const MADashboard: React.FC = () => {
                 {industryData.mnaEvents.map((event) => (
                   <div key={event.id} className="relative pl-10 group">
                     <div className="absolute left-0 top-1.5 w-2 h-2 bg-secondary group-hover:shadow-[0_0_15px_rgba(var(--secondary),0.6)] transition-all" />
-                    <div className="text-[9px] font-display font-black text-muted-foreground/40 uppercase tracking-[0.2em] mb-2">
+                    <div className="text-[9px] font-display font-black text-muted-foreground/40 uppercase tracking-[0.15em] mb-2">
                       WEEK {event.week}
                     </div>
-                    <div className="text-sm font-display font-black uppercase italic tracking-tighter text-foreground/90 mb-2 leading-tight group-hover:text-primary transition-colors">
+                    <div className="text-sm font-display font-black uppercase tracking-tighter text-foreground/90 mb-2 leading-tight group-hover:text-primary transition-colors">
                       {event.headline}
                     </div>
                     <div className="text-[9px] font-black text-muted-foreground/20 uppercase tracking-widest">

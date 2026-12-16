@@ -35,7 +35,7 @@ export const BioTab = ({
             <h4 className="text-[11px] font-black text-primary uppercase tracking-widest mb-4 flex items-center gap-2">
               <Info className="h-4 w-4" /> Biography
             </h4>
-            <p className="text-base text-slate-300 leading-relaxed font-medium italic drop-shadow-sm">
+            <p className="text-base text-slate-300 leading-relaxed font-medium drop-shadow-sm">
               {talent.bio}
             </p>
           </div>
@@ -71,7 +71,7 @@ export const BioTab = ({
                   <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">
                     Current Agency
                   </p>
-                  <p className="font-black text-white text-lg tracking-tight uppercase italic">
+                  <p className="font-black text-white text-lg tracking-tight uppercase">
                     {agency.name}
                   </p>
                   <div className="flex gap-2 mt-2">
@@ -103,7 +103,7 @@ export const BioTab = ({
               </div>
             ) : (
               <div className="p-10 text-center border-2 border-dashed border-white/5 rounded-none">
-                <p className="text-xs italic text-slate-500 font-bold uppercase tracking-widest opacity-40">
+                <p className="text-xs text-slate-500 font-bold uppercase tracking-widest opacity-40">
                   Unrepresented
                 </p>
               </div>

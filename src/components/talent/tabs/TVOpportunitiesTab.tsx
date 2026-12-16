@@ -50,7 +50,7 @@ export const TVOpportunitiesTab = ({ talent }: { talent: Talent }) => {
       {cards.length === 0 ? (
         <div className="glass-panel p-10 rounded-none text-center space-y-3">
           <Tv className="w-8 h-8 mx-auto text-muted-foreground/30" strokeWidth={1} />
-          <p className="text-sm text-muted-foreground/60 font-medium italic">
+          <p className="text-sm text-muted-foreground/60 font-medium">
             No television development opportunities for {talent.name} right now.
           </p>
           <p className="text-[11px] text-muted-foreground/40">
@@ -66,8 +66,8 @@ export const TVOpportunitiesTab = ({ talent }: { talent: Talent }) => {
                   {rec.suggestedShowTitles[0] ?? "Untitled Series"}
                 </h4>
                 <p className="text-[11px] text-muted-foreground/70 uppercase tracking-wider">
-                  {TV_FORMATS[rec.format]?.name ?? rec.format} ·{" "}
-                  {rec.roleType.replace(/_/g, " ")} · {rec.releaseModel} release
+                  {TV_FORMATS[rec.format]?.name ?? rec.format} · {rec.roleType.replace(/_/g, " ")} ·{" "}
+                  {rec.releaseModel} release
                 </p>
               </div>
               <div className="text-right shrink-0">
@@ -81,7 +81,7 @@ export const TVOpportunitiesTab = ({ talent }: { talent: Talent }) => {
             {rec.reasoning.length > 0 && (
               <ul className="space-y-1">
                 {rec.reasoning.slice(0, 3).map((r, i) => (
-                  <li key={i} className="text-[12px] text-slate-400 italic">
+                  <li key={i} className="text-[12px] text-slate-400">
                     — {r}
                   </li>
                 ))}

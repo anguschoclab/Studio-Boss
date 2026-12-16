@@ -20,7 +20,7 @@ export const ProjectTitleField = ({ value, onChange, onGenerate }: ProjectTitleF
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Untitled Project"
-        className="bg-black/40 border-white/5 font-display font-black italic tracking-tight text-foreground/90 h-14 rounded-none focus-visible:ring-primary focus-visible:border-primary/40 transition-all duration-700 text-lg uppercase"
+        className="bg-black/40 border-white/5 font-display font-black tracking-tight text-foreground/90 h-14 rounded-none focus-visible:ring-primary focus-visible:border-primary/40 transition-all duration-700 text-lg uppercase"
       />
       <Button
         type="button"

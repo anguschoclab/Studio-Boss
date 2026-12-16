@@ -93,7 +93,7 @@ export const DealModal: React.FC<DealModalProps> = ({ buyer, open, onClose }) =>
               <Handshake className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h3 className="text-xl font-black uppercase tracking-tighter italic">
+              <h3 className="text-xl font-black uppercase tracking-tighter">
                 Studio Distribution Negotiation
               </h3>
               <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
@@ -126,7 +126,7 @@ export const DealModal: React.FC<DealModalProps> = ({ buyer, open, onClose }) =>
                   >
                     {dealResult.success ? "Deal Signed!" : "Pitch Rejected"}
                   </h4>
-                  <p className="text-sm text-muted-foreground leading-relaxed italic">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
                     "{dealResult.message}"
                   </p>
                   <Button
@@ -144,7 +144,7 @@ export const DealModal: React.FC<DealModalProps> = ({ buyer, open, onClose }) =>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Project Selection */}
                 <div className="space-y-3">
-                  <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground flex items-center gap-2">
                     <Film className="w-4 h-4" /> Available Slate
                   </h4>
                   <div className="space-y-2 max-h-[240px] overflow-y-auto pr-1">
@@ -187,7 +187,7 @@ export const DealModal: React.FC<DealModalProps> = ({ buyer, open, onClose }) =>
                       </TooltipWrapper>
                       <span
                         className={cn(
-                          "text-lg font-black italic",
+                          "text-lg font-black ",
                           fitScore >= 70
                             ? "text-emerald-400"
                             : fitScore >= 50
@@ -211,7 +211,7 @@ export const DealModal: React.FC<DealModalProps> = ({ buyer, open, onClose }) =>
                         style={{ width: `${fitScore}%` }}
                       />
                     </div>
-                    <p className="text-[10px] font-bold text-muted-foreground italic leading-snug">
+                    <p className="text-[10px] font-bold text-muted-foreground leading-snug">
                       {selectedProjectObj
                         ? fitScore >= 50
                           ? `${buyer.name} is showing positive early interest in this genre.`
@@ -257,7 +257,7 @@ export const DealModal: React.FC<DealModalProps> = ({ buyer, open, onClose }) =>
                   onClick={handlePitch}
                   disabled={!selectedProject || isPitching}
                   tooltip="Officially present the content package to the executive board for greenlight review"
-                  className="flex-1 h-12 bg-primary text-black hover:bg-primary/90 font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/10 relative overflow-hidden"
+                  className="flex-1 h-12 bg-primary text-black hover:bg-primary/90 font-black text-xs uppercase tracking-[0.15em] shadow-xl shadow-primary/10 relative overflow-hidden"
                 >
                   {isPitching ? (
                     <div className="flex items-center gap-2">

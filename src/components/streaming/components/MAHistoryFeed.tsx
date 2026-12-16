@@ -27,7 +27,7 @@ export const MAHistoryFeed: React.FC<MAHistoryFeedProps> = ({ buyer }) => {
     <div className="space-y-3">
       <div className="flex items-center gap-2 mb-4">
         <History className="w-4 h-4 text-primary" />
-        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+        <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground">
           Corporate Timeline
         </h4>
       </div>

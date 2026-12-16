@@ -111,7 +111,7 @@ const FranchiseCard = ({ franchise, assets }: { franchise: Franchise; assets: IP
             value={fatiguePercent}
             className={`h-2 border border-white/5 ${isDanger ? "bg-red-500" : isFatigued ? "bg-amber-500" : "bg-primary"}`}
           />
-          <p className="text-[9px] font-medium text-muted-foreground/60 leading-relaxed italic">
+          <p className="text-[9px] font-medium text-muted-foreground/60 leading-relaxed">
             {isDanger
               ? "CRITICAL: The audience is rejecting this brand. Market saturation is absolute. Reboot recommended."
               : isFatigued
@@ -122,7 +122,7 @@ const FranchiseCard = ({ franchise, assets }: { franchise: Franchise; assets: IP
 
         {/* Universe Assets Preview */}
         <div className="p-6 space-y-4">
-          <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
+          <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
             Component Properties
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

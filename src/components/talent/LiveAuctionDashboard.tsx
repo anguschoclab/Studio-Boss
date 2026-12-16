@@ -87,7 +87,7 @@ export const LiveAuctionDashboard: React.FC<LiveAuctionDashboardProps> = ({
               />
             </div>
             <div>
-              <h2 className="text-3xl font-black italic uppercase tracking-tighter text-white">
+              <h2 className="text-3xl font-black uppercase tracking-tighter text-white">
                 {opportunity.title}
               </h2>
               <div className="flex items-center gap-2 mt-1">
@@ -117,7 +117,7 @@ export const LiveAuctionDashboard: React.FC<LiveAuctionDashboardProps> = ({
           {/* Main Bid Area */}
           <div className="col-span-12 lg:col-span-7 p-8 space-y-8 overflow-y-auto">
             <div className="space-y-4">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-500">
                 Market Valuation
               </h3>
               <div className="grid grid-cols-2 gap-6">
@@ -135,7 +135,7 @@ export const LiveAuctionDashboard: React.FC<LiveAuctionDashboardProps> = ({
                   </span>
                   <div
                     className={cn(
-                      "text-xl font-black uppercase italic tracking-tighter flex items-center gap-2",
+                      "text-xl font-black uppercase tracking-tighter flex items-center gap-2",
                       isLeading ? "text-emerald-400" : "text-rose-400"
                     )}
                   >
@@ -152,7 +152,7 @@ export const LiveAuctionDashboard: React.FC<LiveAuctionDashboardProps> = ({
 
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
+                <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-500">
                   Your Action
                 </h3>
                 <span className="text-[9px] font-black text-slate-500 uppercase">
@@ -191,7 +191,7 @@ export const LiveAuctionDashboard: React.FC<LiveAuctionDashboardProps> = ({
                 </div>
 
                 <Button
-                  className="w-full h-16 bg-primary text-black hover:bg-primary/90 font-black text-sm uppercase tracking-[0.3em] rounded-none shadow-2xl shadow-primary/20 transition-all active:scale-95"
+                  className="w-full h-16 bg-primary text-black hover:bg-primary/90 font-black text-sm uppercase tracking-[0.15em] rounded-none shadow-2xl shadow-primary/20 transition-all active:scale-95"
                   onClick={handleBid}
                   disabled={
                     playerBid <= currentMaxBid ||
@@ -214,7 +214,7 @@ export const LiveAuctionDashboard: React.FC<LiveAuctionDashboardProps> = ({
           {/* Sidebar: History & Intel */}
           <div className="col-span-12 lg:col-span-5 bg-black/40 border-l border-white/5 p-8 space-y-8">
             <div className="space-y-4">
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 flex items-center gap-2">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-500 flex items-center gap-2">
                 <LucideHistory className="w-4 h-4" /> Bidding Tape
               </h4>
               <div className="space-y-3">
@@ -246,11 +246,11 @@ export const LiveAuctionDashboard: React.FC<LiveAuctionDashboardProps> = ({
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 flex items-center gap-2">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-500 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-amber-500" /> Executive Intel
               </h4>
               <div className="p-4 rounded-none bg-amber-500/5 border border-amber-500/10 space-y-3">
-                <p className="text-[11px] font-bold text-amber-200/60 leading-relaxed italic">
+                <p className="text-[11px] font-bold text-amber-200/60 leading-relaxed">
                   "Rival studios see high value in this {opportunity.genre} package. We expect
                   aggressive counter-plays. Closing bid estimate is{" "}
                   {formatMoney(opportunity.costToAcquire * 2.5)}."

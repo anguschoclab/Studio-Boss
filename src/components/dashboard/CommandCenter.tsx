@@ -120,7 +120,7 @@ export const CommandCenter: React.FC = () => {
           subLabel={`of ${totalStudios} studios`}
           icon={<PieChart className="h-5 w-5" strokeWidth={1.75} />}
           variant="success"
-          tooltip="Your share of total industry cash — the metric the engine's antitrust system uses to gauge market dominance."
+          tooltip="Your cash as a share of total industry cash. Note: the regulator's antitrust measure is a separate prestige-and-audience composite shown on the M&A screen."
         />
         <KPIStatCard
           label="Prestige"

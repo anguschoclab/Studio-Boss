@@ -33,7 +33,7 @@ export const AgencyStandings: React.FC = () => {
 
   if (sorted.length === 0) {
     return (
-      <div className="text-muted-foreground/40 text-[10px] uppercase font-black tracking-[0.2em] italic p-8">
+      <div className="text-muted-foreground/40 text-[10px] uppercase font-black tracking-[0.15em] p-8">
         No agencies active in the market.
       </div>
     );
@@ -43,7 +43,7 @@ export const AgencyStandings: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center gap-3 pb-6 border-b border-white/5">
         <Zap className="w-5 h-5 text-primary" />
-        <h3 className="font-display text-base font-black uppercase tracking-tighter italic text-foreground/90">
+        <h3 className="font-display text-base font-black uppercase tracking-tighter text-foreground/90">
           Agency Power Index
         </h3>
       </div>
@@ -56,11 +56,11 @@ export const AgencyStandings: React.FC = () => {
                 <div>
                   <h4
                     data-testid="agency-standings-name"
-                    className="font-display font-black text-base tracking-tighter uppercase italic leading-none"
+                    className="font-display font-black text-base tracking-tighter uppercase leading-none"
                   >
                     {agency.name}
                   </h4>
-                  <span className="text-[8px] uppercase font-black text-muted-foreground/40 tracking-[0.2em]">
+                  <span className="text-[8px] uppercase font-black text-muted-foreground/40 tracking-[0.15em]">
                     {agency.archetype} / {agency.culture}
                   </span>
                 </div>
@@ -72,7 +72,7 @@ export const AgencyStandings: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <div className="flex justify-between text-[8px] uppercase font-black tracking-[0.2em] text-muted-foreground/40">
+                <div className="flex justify-between text-[8px] uppercase font-black tracking-[0.15em] text-muted-foreground/40">
                   <span>Negotiation Leverage</span>
                   <span>{agency.leverage}</span>
                 </div>
@@ -84,7 +84,7 @@ export const AgencyStandings: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 text-[8px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
+              <div className="flex items-center gap-2 text-[8px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
                 <Users className="w-3 h-3 text-secondary" />
                 <span data-testid={`agency-roster-count-${agency.id}`}>
                   {rosterCounts[agency.id] || 0} agents

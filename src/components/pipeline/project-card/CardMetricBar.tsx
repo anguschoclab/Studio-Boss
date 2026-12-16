@@ -34,14 +34,12 @@ export const CardMetricBar = ({
 }: CardMetricBarProps) => (
   <TooltipWrapper tooltip={tooltip} side="top">
     <div className="space-y-3">
-      <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-all duration-700 italic">
+      <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-all duration-700">
         <span className="flex items-center gap-2">
           <Icon className={cn("h-3 w-3 transition-colors", iconClassName)} strokeWidth={3} />{" "}
           {label}
         </span>
-        <span
-          className={cn("font-display font-black italic tracking-tighter text-sm", valueClassName)}
-        >
+        <span className={cn("font-display font-black tracking-tighter text-sm", valueClassName)}>
           {value}
         </span>
       </div>

@@ -26,13 +26,13 @@ export const ProjectMetaFields = ({
 }: ProjectMetaFieldsProps) => (
   <div className="grid grid-cols-2 gap-6">
     <div className="space-y-2">
-      <Label className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 font-black italic">
+      <Label className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 font-black">
         Genre
       </Label>
       <Select value={genre} onValueChange={onGenreChange}>
         <SelectTrigger
           aria-label="Genre"
-          className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black italic uppercase tracking-tight text-xs"
+          className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black uppercase tracking-tight text-xs"
         >
           <SelectValue />
         </SelectTrigger>
@@ -41,7 +41,7 @@ export const ProjectMetaFields = ({
             <SelectItem
               key={g}
               value={g}
-              className="rounded-none font-display font-black italic uppercase text-[10px] tracking-widest py-3"
+              className="rounded-none font-display font-black uppercase text-[10px] tracking-widest py-3"
             >
               {g}
             </SelectItem>
@@ -51,13 +51,13 @@ export const ProjectMetaFields = ({
     </div>
 
     <div className="space-y-2">
-      <Label className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 font-black italic">
+      <Label className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 font-black">
         Target Audience
       </Label>
       <Select value={targetAudience} onValueChange={onTargetAudienceChange}>
         <SelectTrigger
           aria-label="Target Audience"
-          className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black italic uppercase tracking-tight text-xs"
+          className="h-12 bg-black/40 border-white/5 rounded-none font-display font-black uppercase tracking-tight text-xs"
         >
           <SelectValue />
         </SelectTrigger>
@@ -66,7 +66,7 @@ export const ProjectMetaFields = ({
             <SelectItem
               key={aud}
               value={aud}
-              className="rounded-none font-display font-black italic uppercase text-[10px] tracking-widest py-3"
+              className="rounded-none font-display font-black uppercase text-[10px] tracking-widest py-3"
             >
               {aud}
             </SelectItem>

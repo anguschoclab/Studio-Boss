@@ -140,7 +140,7 @@ export const StudioIdentityPanel: React.FC<StudioIdentityPanelProps> = ({ cultur
       {/* Talent attraction hint */}
       {hint && (
         <div className="pt-1 border-t border-white/10">
-          <p className="text-[11px] font-body text-secondary italic">{hint}</p>
+          <p className="text-[11px] font-body text-secondary">{hint}</p>
         </div>
       )}
     </div>

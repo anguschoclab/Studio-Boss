@@ -103,24 +103,23 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
   const difficulties: Difficulty[] = ["relaxed", "standard", "cutthroat"];
   const autosaveOptions: AutosaveFrequency[] = ["weekly", "off"];
 
-
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg bg-black/95 backdrop-blur-3xl border border-white/10 shadow-[0_0_100px_rgba(0,0,0,0.9)] p-0 rounded-none overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-primary/40 to-primary" />
         <div className="p-10 space-y-8">
           <DialogHeader>
-            <DialogTitle className="font-display text-3xl font-black tracking-tighter uppercase italic text-foreground flex items-center gap-3">
+            <DialogTitle className="font-display text-3xl font-black tracking-tighter uppercase text-foreground flex items-center gap-3">
               <SettingsIcon className="h-6 w-6 text-primary" /> Studio Configuration
             </DialogTitle>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">
+            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/40">
               Preferences & Policy
             </p>
           </DialogHeader>
 
           {/* UX preferences */}
           <section className="space-y-4">
-            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/50">
+            <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/50">
               Experience
             </h4>
             <div className="flex items-center justify-between border border-white/10 p-4">
@@ -155,7 +154,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
 
           {/* Difficulty */}
           <section className="space-y-4">
-            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/50">
+            <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/50">
               Difficulty
             </h4>
             <div className="flex gap-2">
@@ -174,7 +173,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
 
           {/* Policy toggles (Design Bible §30.29) */}
           <section className="space-y-3">
-            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/50">
+            <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/50">
               Studio Policy
             </h4>
             {POLICY_LABELS.map(({ key, label, hint }) => (

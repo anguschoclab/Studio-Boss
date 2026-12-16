@@ -53,7 +53,7 @@ export const FestivalMarketModal: React.FC = () => {
         <div className="p-6 border-b border-white/5 bg-gradient-to-r from-amber-500/10 to-transparent">
           <div className="flex items-center gap-3 mb-2">
             <Gavel className="w-5 h-5 text-amber-500" />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-500">
+            <span className="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500">
               Festival Market Results
             </span>
           </div>

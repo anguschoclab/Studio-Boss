@@ -10,7 +10,7 @@ interface FormatSelectorProps {
 
 export const FormatSelector = ({ value, onChange }: FormatSelectorProps) => (
   <div className="space-y-3">
-    <Label className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 font-black italic">
+    <Label className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 font-black">
       Format
     </Label>
     <div className="flex p-1 bg-black/60 rounded-none border border-white/5 w-full shadow-inner">
@@ -18,7 +18,7 @@ export const FormatSelector = ({ value, onChange }: FormatSelectorProps) => (
         type="button"
         onClick={() => onChange("film")}
         className={cn(
-          "flex-1 py-3 px-4 rounded-none text-[10px] font-black uppercase tracking-[0.3em] transition-all duration-700 flex items-center justify-center gap-3 italic",
+          "flex-1 py-3 px-4 rounded-none text-[10px] font-black uppercase tracking-[0.15em] transition-all duration-700 flex items-center justify-center gap-3 ",
           value === "film"
             ? "bg-primary/20 text-primary border border-primary/30 shadow-[0_0_15px_rgba(var(--primary),0.2)]"
             : "text-muted-foreground/40 hover:text-foreground/80 border border-transparent"
@@ -31,7 +31,7 @@ export const FormatSelector = ({ value, onChange }: FormatSelectorProps) => (
         type="button"
         onClick={() => onChange("tv")}
         className={cn(
-          "flex-1 py-3 px-4 rounded-none text-[10px] font-black uppercase tracking-[0.3em] transition-all duration-700 flex items-center justify-center gap-3 italic",
+          "flex-1 py-3 px-4 rounded-none text-[10px] font-black uppercase tracking-[0.15em] transition-all duration-700 flex items-center justify-center gap-3 ",
           value === "tv"
             ? "bg-primary/20 text-primary border border-primary/30 shadow-[0_0_15px_rgba(var(--primary),0.2)]"
             : "text-muted-foreground/40 hover:text-foreground/80 border border-transparent"
@@ -44,7 +44,7 @@ export const FormatSelector = ({ value, onChange }: FormatSelectorProps) => (
         type="button"
         onClick={() => onChange("unscripted")}
         className={cn(
-          "flex-1 py-3 px-4 rounded-none text-[10px] font-black uppercase tracking-[0.3em] transition-all duration-700 flex items-center justify-center gap-3 italic",
+          "flex-1 py-3 px-4 rounded-none text-[10px] font-black uppercase tracking-[0.15em] transition-all duration-700 flex items-center justify-center gap-3 ",
           value === "unscripted"
             ? "bg-primary/20 text-primary border border-primary/30 shadow-[0_0_15px_rgba(var(--primary),0.2)]"
             : "text-muted-foreground/40 hover:text-foreground/80 border border-transparent"

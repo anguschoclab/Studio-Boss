@@ -149,7 +149,7 @@ export const PlatformCard: React.FC<PlatformCardProps> = ({
             side="left"
           >
             <div className="flex flex-col items-end cursor-help">
-              <span className="text-[7px] font-black text-muted-foreground/40 uppercase tracking-[0.2em] mb-1">
+              <span className="text-[7px] font-black text-muted-foreground/40 uppercase tracking-[0.15em] mb-1">
                 Active Mandate
               </span>
               <Badge
@@ -256,14 +256,14 @@ export const PlatformCard: React.FC<PlatformCardProps> = ({
             variant="outline"
             size="sm"
             tooltip={`Initiate license negotiations with ${buyer.name}`}
-            className="flex-1 h-8 text-[9px] uppercase font-black tracking-[0.2em] bg-white/5 border-white/5 hover:bg-primary hover:text-black hover:border-primary transition-all group scale-100 active:scale-95"
+            className="flex-1 h-8 text-[9px] uppercase font-black tracking-[0.15em] bg-white/5 border-white/5 hover:bg-primary hover:text-black hover:border-primary transition-all group scale-100 active:scale-95"
             onClick={() => onDeal(buyer)}
           >
             <Handshake className="w-3.5 h-3.5 mr-2 group-hover:rotate-12 transition-transform" />
             Pitch Deal
           </Button>
         ) : (
-          <div className="flex-1 h-8 flex items-center justify-center text-[9px] uppercase font-black tracking-[0.2em] text-muted-foreground/40 bg-white/2 bg-dotted border border-white/5 rounded-none">
+          <div className="flex-1 h-8 flex items-center justify-center text-[9px] uppercase font-black tracking-[0.15em] text-muted-foreground/40 bg-white/2 bg-dotted border border-white/5 rounded-none">
             Controlled by {acquirer?.name}
           </div>
         )}

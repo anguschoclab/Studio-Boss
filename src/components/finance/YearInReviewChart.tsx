@@ -35,11 +35,11 @@ export const YearInReviewChart = () => {
           <BarChartIcon className="w-10 h-10 text-primary/60" />
         </div>
         <div className="text-center space-y-4">
-          <p className="text-xl font-display font-black uppercase tracking-tighter text-muted-foreground/40 italic">
-            Initializing Financial Ledger...
+          <p className="text-xl font-display font-black uppercase tracking-tighter text-muted-foreground/40">
+            No financial data yet
           </p>
-          <p className="text-[10px] text-muted-foreground/10 uppercase font-black tracking-[0.3em] italic">
-            Simulate one week to generate predictive fiscal data
+          <p className="text-[10px] text-muted-foreground/10 uppercase font-black tracking-[0.15em]">
+            Advance the week to start building a financial history
           </p>
         </div>
       </div>
@@ -53,16 +53,16 @@ export const YearInReviewChart = () => {
     <Card className="glass-card overflow-hidden group rounded-none p-4">
       <CardHeader className="p-10 flex flex-row items-center justify-between space-y-0 border-b border-white/5">
         <div>
-          <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/20 mb-4 italic">
+          <CardTitle className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/20 mb-4">
             EXECUTIVE PERFORMANCE AUDIT // ROLLING 52-WEEK DATA
           </CardTitle>
           <div className="flex items-center gap-8">
-            <span className="text-5xl font-black tracking-tighter font-display italic leading-none">
+            <span className="text-5xl font-black tracking-tighter font-display leading-none">
               {formatMoney(lastEntry.endingCash)}
             </span>
             <div
               className={cn(
-                "flex items-center gap-3 text-[10px] font-black px-4 py-2 rounded-none border italic",
+                "flex items-center gap-3 text-[10px] font-black px-4 py-2 rounded-none border ",
                 isProfitable
                   ? "bg-emerald-400/10 text-emerald-400 border-emerald-400/20"
                   : "bg-red-400/10 text-red-400 border-red-400/20"
@@ -78,10 +78,10 @@ export const YearInReviewChart = () => {
           </div>
         </div>
         <div className="text-right space-y-2">
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40 italic leading-none">
+          <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/40 leading-none">
             WEEK {lastEntry.week}
           </p>
-          <p className="text-[9px] font-black text-primary italic tracking-[0.2em] uppercase leading-none">
+          <p className="text-[9px] font-black text-primary tracking-[0.15em] uppercase leading-none">
             FISCAL BENCHMARK ACTIVE
           </p>
         </div>
@@ -143,7 +143,7 @@ export const YearInReviewChart = () => {
                 textTransform: "uppercase",
                 marginBottom: "12px",
                 letterSpacing: "0.2em",
-                fontStyle: "italic",
+                fontStyle: "",
               }}
               itemStyle={{
                 fontSize: "11px",

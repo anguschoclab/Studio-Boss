@@ -24,15 +24,15 @@ export const ProjectCardHeader = ({
 }: ProjectCardHeaderProps) => (
   <div className="flex items-start justify-between gap-6 relative z-10">
     <div className="min-w-0 space-y-2">
-      <h4 className="font-display font-black text-xl text-foreground/90 uppercase tracking-tighter italic truncate group-hover:text-primary transition-all duration-700 leading-none drop-shadow-[0_0_10px_rgba(255,255,255,0.05)]">
+      <h4 className="font-display font-black text-xl text-foreground/90 uppercase tracking-tighter truncate group-hover:text-primary transition-all duration-700 leading-none">
         {project.title}
       </h4>
       <div className="flex items-center gap-3">
-        <span className="text-[10px] font-black text-muted-foreground/20 uppercase tracking-[0.3em] group-hover:text-muted-foreground/60 transition-all duration-700 italic">
+        <span className="text-[10px] font-black text-muted-foreground/20 uppercase tracking-[0.15em] group-hover:text-muted-foreground/60 transition-all duration-700">
           {project.genre.toUpperCase()}
         </span>
         <span className="text-[10px] text-muted-foreground/10">•</span>
-        <span className="text-[10px] font-black text-muted-foreground/20 uppercase tracking-[0.3em] group-hover:text-muted-foreground/60 transition-all duration-700 italic">
+        <span className="text-[10px] font-black text-muted-foreground/20 uppercase tracking-[0.15em] group-hover:text-muted-foreground/60 transition-all duration-700">
           {tierLabel.toUpperCase()}
         </span>
       </div>
@@ -61,7 +61,7 @@ export const ProjectCardHeader = ({
           <Bookmark className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
         )}
       </button>
-      <div className="px-3 py-1 bg-white/5 border border-white/10 text-[9px] uppercase tracking-[0.3em] font-black h-fit rounded-none text-muted-foreground/60 group-hover:border-white/30 group-hover:text-foreground transition-all duration-700 italic">
+      <div className="px-3 py-1 bg-white/5 border border-white/10 text-[9px] uppercase tracking-[0.15em] font-black h-fit rounded-none text-muted-foreground/60 group-hover:border-white/30 group-hover:text-foreground transition-all duration-700">
         {displayFormat}
       </div>
     </div>
