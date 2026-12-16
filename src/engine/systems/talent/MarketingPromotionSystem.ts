@@ -1,3 +1,4 @@
+import { PROMOTION_MEMORY_WEEKS } from "../lifecycle/retentionPolicy";
 import { GameState, StateImpact, Talent, Project } from "../../types";
 import { RandomGenerator } from "../../utils/rng";
 import { getContractsByProjectId } from "../../utils";
@@ -515,6 +516,10 @@ export function calculateMarketingBuzz(
 
   for (const id in appearances) {
     const a = appearances[id];
+    // Marketing buzz is ephemeral by design — only appearances inside the
+    // retention memory window contribute. States migrated from pre-retention
+    // saves can hold older records until the next prune pass.
+    if (state.week - a.week > PROMOTION_MEMORY_WEEKS) continue;
     if (a.projectId === projectId) {
       if (a.viralMoment) {
         viralMoments++;

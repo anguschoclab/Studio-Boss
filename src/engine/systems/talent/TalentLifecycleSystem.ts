@@ -2,6 +2,7 @@ import { GameState, StateImpact, Talent, TalentTier } from "../../types";
 import { RandomGenerator } from "../../utils/rng";
 import { generateTalent } from "../../generators/talent/index";
 import { TalentDriftEngine, DEFAULT_DRIFT_CONFIG } from "./driftEngine";
+import { calculateTalentTier } from "./CareerProgression";
 
 /**
  * Talent Lifecycle System
@@ -227,6 +228,46 @@ export const TalentLifecycleSystem = {
 
     // One batched impact for the whole pass — replaces the per-entity fan-out
     // that cloned the ~2,500-entry talents map once per update.
+    // Canonical tier maintenance (Phase 7 item 9): talent.tier is a stored
+    // cache of calculateTalentTier(prestige), but it was only re-derived on
+    // release events — measured 73% of the steady-state pool diverged from
+    // their prestige-derived tier, and tier gates fees, TV recommendations,
+    // and casting. Re-derive weekly here (one cheap pass over the pool) so
+    // every reader of the stored field stays correct.
+    const pendingByTalent = new Map<string, Partial<Talent>>();
+    for (const u of talentUpdates) {
+      const existing = pendingByTalent.get(u.talentId) ?? {};
+      pendingByTalent.set(u.talentId, { ...existing, ...u.update });
+    }
+    for (const talentId in state.entities.talents || {}) {
+      if (!Object.prototype.hasOwnProperty.call(state.entities.talents, talentId)) continue;
+      const talent = state.entities.talents[talentId];
+      const pending = pendingByTalent.get(talentId);
+      const effectivePrestige = (pending?.prestige as number | undefined) ?? talent.prestige ?? 50;
+      const effectiveLegacy = (pending?.legacyPrestige as number | undefined) ?? talent.legacyPrestige ?? 0;
+      const derived = calculateTalentTier(Math.max(effectivePrestige, effectiveLegacy));
+      if (derived !== talent.tier) {
+        if (pending) {
+          pending.tier = derived;
+        } else {
+          talentUpdates.push({ talentId, update: { tier: derived } });
+        }
+      }
+    }
+    // Merge the in-place tier mutations back into the update list shape.
+    if (pendingByTalent.size > 0) {
+      const merged: typeof talentUpdates = [];
+      const seen = new Set<string>();
+      for (const u of talentUpdates) {
+        if (seen.has(u.talentId)) continue;
+        seen.add(u.talentId);
+        const merged2 = pendingByTalent.get(u.talentId);
+        merged.push({ talentId: u.talentId, update: merged2 ?? u.update });
+      }
+      talentUpdates.length = 0;
+      talentUpdates.push(...merged);
+    }
+
     if (talentUpdates.length > 0) {
       impacts.push({
         type: "TALENTS_BATCH_UPDATED",

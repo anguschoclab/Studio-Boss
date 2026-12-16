@@ -1,10 +1,9 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import { initializeGame } from "@/engine/core/gameInit";
 import { applyImpacts } from "@/engine/core/impactReducer";
 import type { StateImpact } from "@/engine/types";
-import type { PendingDecision } from "@/engine/types/modal.types";
 import { mapImpactsToModalEntries } from "@/store/decisionEventAdapter";
 
 /**

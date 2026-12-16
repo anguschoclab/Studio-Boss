@@ -1,6 +1,6 @@
 import { GameState } from "@/engine/types";
 import type {
-  TVRecommendationCreatedImpact,
+  TVRecommendationsBatchCreatedImpact,
   TVRecommendationAcceptedImpact,
   TVRecommendationStateUpdatedImpact,
 } from "@/engine/types/state.types";
@@ -10,21 +10,22 @@ import type {
  * Pure functions that apply TV-related state impacts
  */
 
-export function handleTVRecommendationCreated(
+export function handleTVRecommendationsBatchCreated(
   state: GameState,
-  impact: TVRecommendationCreatedImpact
+  impact: TVRecommendationsBatchCreatedImpact
 ): GameState {
-  if (!impact.payload) return state;
-  const { recommendation } = impact.payload;
-  if (!recommendation) return state;
-
+  if (!impact.payload?.recommendations?.length) return state;
+  const additions: Record<string, (typeof impact.payload.recommendations)[number]> = {};
+  for (const rec of impact.payload.recommendations) {
+    if (rec?.id) additions[rec.id] = rec;
+  }
   return {
     ...state,
     tvRecommendations: {
       ...state.tvRecommendations,
       recommendations: {
         ...state.tvRecommendations?.recommendations,
-        [recommendation.id]: recommendation,
+        ...additions,
       },
     },
   };
@@ -68,11 +69,16 @@ export function handleTVRecommendationStateUpdated(
   const { tvRecommendations } = impact.payload;
   if (!tvRecommendations) return state;
 
+  // Replace semantics — the payload carries the surviving record map. The
+  // pre-retention implementation merged the bare record INTO the wrapper
+  // object (writing entry ids as wrapper keys), which both corrupted the
+  // shape and made pruning impossible; the type was never emitted before
+  // Phase 7, so the defect was never exercised.
   return {
     ...state,
     tvRecommendations: {
       ...state.tvRecommendations,
-      ...tvRecommendations,
+      recommendations: tvRecommendations,
     },
   };
 }

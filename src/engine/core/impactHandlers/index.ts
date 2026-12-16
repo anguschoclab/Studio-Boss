@@ -107,9 +107,14 @@ const handlerRegistry: {
   IP_UPDATED: ipHandlers.handleIpUpdated,
 
   // TV handlers
-  TV_RECOMMENDATION_CREATED: tvHandlers.handleTVRecommendationCreated,
+  TV_RECOMMENDATIONS_BATCH_CREATED: tvHandlers.handleTVRecommendationsBatchCreated,
   TV_RECOMMENDATION_ACCEPTED: tvHandlers.handleTVRecommendationAccepted,
   TV_RECOMMENDATION_STATE_UPDATED: tvHandlers.handleTVRecommendationStateUpdated,
+
+  // Retention handlers (Phase 7) — bounded lifecycle for generated records
+  RELATIONSHIPS_BATCH_UPDATED: relationshipHandlers.handleRelationshipsBatchUpdated,
+  MARKETING_PROMOTIONS_UPDATED: relationshipHandlers.handleMarketingPromotionsUpdated,
+  WEEK_SUMMARIES_UPDATED: relationshipHandlers.handleWeekSummariesUpdated,
 
   // Deal handlers
   DEAL_UPDATED: dealHandlers.handleDealUpdated,

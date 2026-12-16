@@ -175,15 +175,13 @@ describe("TalentMind — dormant motivation fields activate", () => {
     const world = buildWorldAssessment(state);
 
     const impacts = tickTalentMinds(state, new RandomGenerator(3), world);
-    const upd = impacts.find(
-      (i) =>
-        i.type === "TALENT_UPDATED" &&
-        (i.payload as { talentId?: string }).talentId === "tal-1" &&
-        (i.payload as { update?: { currentMotivation?: string } }).update?.currentMotivation
+    // Phase 7 batching: motivation updates emit as one TALENTS_BATCH_UPDATED.
+    const batch = impacts.find((i) => i.type === "TALENTS_BATCH_UPDATED");
+    const entries = (batch?.payload as { updates?: { talentId: string; update: { currentMotivation?: string } }[] })?.updates ?? [];
+    const upd = entries.find(
+      (e) => e.talentId === "tal-1" && e.update?.currentMotivation
     );
     expect(upd).toBeDefined();
-    expect(
-      (upd!.payload as { update: { currentMotivation: string } }).update.currentMotivation
-    ).toBe("MONEY_GRABBER");
+    expect(upd!.update.currentMotivation).toBe("MONEY_GRABBER");
   });
 });

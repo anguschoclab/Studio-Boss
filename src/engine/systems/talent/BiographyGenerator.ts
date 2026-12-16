@@ -373,6 +373,22 @@ function generatePersonalitySection(talent: Talent): string {
  * for O(1) lookup per talent, and uses for...in to avoid intermediate array allocations
  * from Object.values().
  */
+/** Regeneration time-slicing modulus — each triggered talent refreshes at
+ * most once per this many weeks. 4 bounds the measured hot spot to ~1/4 of
+ * its pre-slicing cost while keeping pool prose fresh within a game-month. */
+export const BIO_REGENERATION_SLICES = 4;
+
+/** Deterministic non-cryptographic string hash (FNV-1a style) — stable across
+ * runs for the same id, used only for slice assignment, never for identity. */
+function hashString(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
 export function tickBiographyGenerator(state: GameState, rng: RandomGenerator): StateImpact[] {
   const impacts: StateImpact[] = [];
   const bioUpdates: { talentId: string; update: Partial<Talent> }[] = [];
@@ -430,7 +446,21 @@ export function tickBiographyGenerator(state: GameState, rng: RandomGenerator): 
       recentCliqueMemberIds.has(talent.id) ||
       activeScandalTalentIds.has(talent.id);
 
+    // Time-sliced regeneration (Phase 7 perf): prose flavor text for pool
+    // talent does not need weekly refresh. Measured cost pre-slicing was
+    // ~37ms/tick (542 regenerations × 0.046ms prose generation at the full
+    // 2,500-talent pool) — the single largest steady-state hot spot. Each
+    // talent is now eligible every BIO_REGENERATION_SLICES-th week, selected
+    // by a deterministic hash of its stable id plus the canonical week — no
+    // rng consumed, starvation-free, identical across save/load and replay.
+    // Empty/default bios always regenerate immediately (first impression).
     if (shouldUpdate) {
+      const eligibleNow =
+        isDefaultBio ||
+        currentBio.length === 0 ||
+        (hashString(talent.id) + state.week) % BIO_REGENERATION_SLICES === 0;
+      if (!eligibleNow) continue;
+
       const newBio = generateBiography(talent, state, rng);
 
       if (newBio !== currentBio) {

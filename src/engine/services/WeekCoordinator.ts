@@ -106,6 +106,9 @@ import { Agency } from "../types/talent.types";
 // Rival Systems
 import { RivalRevenueCalculator } from "../systems/rivals/RivalRevenueCalculator";
 import { getBudgetInflation } from "../systems/industry/MacroCycle";
+import { processPactLifecycle } from "../systems/deals/PactLifecycleSystem";
+import { processRetention } from "../systems/lifecycle/RetentionSystem";
+import { WEEK_SUMMARIES_RETAINED } from "../systems/lifecycle/retentionPolicy";
 
 /**
  * Studio Boss - Simulation Tick Context
@@ -258,6 +261,25 @@ export class WeekCoordinator {
       }
     }
 
+    // 2.75 Pact lifecycle (Phase 7): exactly-once weekly overhead charging,
+    // canonical endDate expiry, and retirement/death termination — the single
+    // production pact lifecycle.
+    const pactImpacts = processPactLifecycle(nextState);
+    if (pactImpacts.length > 0) {
+      nextState = applyImpacts(nextState, pactImpacts);
+      context.impacts.push(...pactImpacts);
+    }
+
+    // 2.8 Retention pass (Phase 7): bounded lifecycle for generated records —
+    // expired promotions/recommendations prune and the summary window compacts
+    // through typed impacts BEFORE finalization, so canonical state entering
+    // the summary is already within retention bounds.
+    const retentionImpacts = processRetention(nextState, context.week);
+    if (retentionImpacts.length > 0) {
+      nextState = applyImpacts(nextState, retentionImpacts);
+      context.impacts.push(...retentionImpacts);
+    }
+
     const finalizedState: GameState = {
       ...nextState,
       week: context.week,
@@ -273,7 +295,7 @@ export class WeekCoordinator {
 
     const stateWithSummary: GameState = {
       ...finalizedState,
-      weekSummaries: [...(finalizedState.weekSummaries || []), summary].slice(-200),
+      weekSummaries: [...(finalizedState.weekSummaries || []), summary].slice(-WEEK_SUMMARIES_RETAINED),
     };
 
     return {
@@ -434,6 +456,11 @@ export class WeekCoordinator {
     const agencyMap = new Map<string, Agency>(
       (state.industry.agencies || []).map((a) => [a.id, a])
     );
+    // Batched per Phase 6/7 fan-out discipline: the per-talent agent-evolution
+    // pass emitted hundreds of singular RELATIONSHIP_UPDATED impacts weekly
+    // (measured 464 in one mature tick), each cloning the full relationships
+    // record. Entries collect here and emit as one batch after the loop.
+    const agentRelationshipUpdates: { relationshipId: string; relationship: unknown }[] = [];
     for (const talentId in talentDict) {
       const talent = talentDict[talentId];
       if (!Object.prototype.hasOwnProperty.call(talentDict, talentId)) continue;
@@ -460,12 +487,9 @@ export class WeekCoordinator {
             agentPersonality,
             agency?.tier
           );
-          context.impacts.push({
-            type: "RELATIONSHIP_UPDATED",
-            payload: {
-              relationshipId: `${talentId}-${newAgent.id}`,
-              relationship: newRelationship,
-            },
+          agentRelationshipUpdates.push({
+            relationshipId: `${talentId}-${newAgent.id}`,
+            relationship: newRelationship,
           });
 
           context.impacts.push({
@@ -506,14 +530,18 @@ export class WeekCoordinator {
             context.rng
           );
           if (evolved !== relationship) {
-            context.impacts.push({
-              type: "RELATIONSHIP_UPDATED",
-              payload: { relationshipId, relationship: evolved },
-            });
+            agentRelationshipUpdates.push({ relationshipId, relationship: evolved });
           }
         }
       }
     }
+    if (agentRelationshipUpdates.length > 0) {
+      context.impacts.push({
+        type: "RELATIONSHIPS_BATCH_UPDATED",
+        payload: { agentRelationships: agentRelationshipUpdates },
+      });
+    }
+
   }
 
   private static derivePersonalityFromAgent(

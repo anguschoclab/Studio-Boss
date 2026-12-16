@@ -31,6 +31,7 @@ export type { GreenlightReport } from "./systems/greenlight";
 
 // ── Pure calculators: talent / casting / bidding ─────────────────────────
 export { calculateWillingness } from "./systems/talent/willingnessEngine";
+export { calculateTalentTier, TIER_TO_NUMBER, TIER_PRESTIGE_THRESHOLDS } from "./systems/talent/CareerProgression";
 export { getLiveCounterBid, calculateLiveCounterBid } from "./systems/ai/biddingEngine";
 
 // ── Pure calculators: release / ratings / identity / regulator ───────────

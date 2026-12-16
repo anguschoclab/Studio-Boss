@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useGameStore } from "@/store/gameStore";
 import { Talent, TalentRole } from "@/engine/types";
+import { calculateTalentTier } from "@/engine/public";
 import { TalentModal } from "./TalentProfileModal";
 import { TalentCard } from "./TalentCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -51,11 +52,15 @@ export const TalentHub = () => {
         const matchesRole = roleFilter === "all" || t.roles.includes(roleFilter as TalentRole);
         let matchesTier = true;
         if (tierFilter !== "all") {
-          const prestige = t.prestige;
-          if (tierFilter === "a-list") matchesTier = prestige >= 80;
-          else if (tierFilter === "b-list") matchesTier = prestige >= 60 && prestige < 80;
-          else if (tierFilter === "rising") matchesTier = prestige >= 40 && prestige < 60;
-          else if (tierFilter === "undiscovered") matchesTier = prestige < 40;
+          // Canonical derivation (Phase 7 item 9) — pre-consolidation this
+          // filter hand-coded thresholds (80/60/40) that diverged from the
+          // engine's calculateTalentTier bands (90/70/50/30), so the UI's
+          // tier buckets disagreed with every engine consumer of tier.
+          const tier = calculateTalentTier(Math.max(t.prestige ?? 0, t.legacyPrestige ?? 0));
+          if (tierFilter === "a-list") matchesTier = tier === "A_LIST";
+          else if (tierFilter === "b-list") matchesTier = tier === "B_LIST";
+          else if (tierFilter === "rising") matchesTier = tier === "C_LIST" || tier === "RISING_STAR";
+          else if (tierFilter === "undiscovered") matchesTier = tier === "NEWCOMER";
         }
         const matchesBookmark = !showBookmarksOnly || isBookmarked(t.id, "talent");
         return matchesSearch && matchesRole && matchesTier && matchesBookmark;

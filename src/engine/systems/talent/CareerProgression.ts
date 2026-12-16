@@ -19,11 +19,39 @@ import { clamp, getContractsByProjectId } from "../../utils";
  * contracted on the project — no random subset. Fully deterministic.
  */
 
+/**
+ * Canonical prestige→tier thresholds — the single definition for the whole
+ * codebase (Phase 7 item 9). Pre-consolidation there were three divergent
+ * derivations: this one (90/70/50/30), the TalentHub UI filter (80/60/40),
+ * and MetricsCollector's A-list counting (80) — the same prestige produced
+ * different "tiers" depending on who asked.
+ */
+export const TIER_PRESTIGE_THRESHOLDS = {
+  A_LIST: 90,
+  B_LIST: 70,
+  C_LIST: 50,
+  RISING_STAR: 30,
+} as const;
+
+/** Canonical numeric ordering for tier comparisons — LOWER is more
+ * prestigious (A_LIST=1 … NEWCOMER=5), matching the semantic every consumer
+ * was built on: `TIER_TO_NUMBER[tier] > 3` filters to "C-list or better".
+ * (A brief inversion of this mapping during Phase 7 consolidation silently
+ * flipped the TV-recommendation tier filter to generate for the WORST tiers —
+ * caught by the test names encoding the original direction.) */
+export const TIER_TO_NUMBER: Record<TalentTier, number> = {
+  A_LIST: 1,
+  B_LIST: 2,
+  C_LIST: 3,
+  RISING_STAR: 4,
+  NEWCOMER: 5,
+};
+
 export function calculateTalentTier(prestige: number): TalentTier {
-  if (prestige >= 90) return "A_LIST";
-  if (prestige >= 70) return "B_LIST";
-  if (prestige >= 50) return "C_LIST";
-  if (prestige >= 30) return "RISING_STAR";
+  if (prestige >= TIER_PRESTIGE_THRESHOLDS.A_LIST) return "A_LIST";
+  if (prestige >= TIER_PRESTIGE_THRESHOLDS.B_LIST) return "B_LIST";
+  if (prestige >= TIER_PRESTIGE_THRESHOLDS.C_LIST) return "C_LIST";
+  if (prestige >= TIER_PRESTIGE_THRESHOLDS.RISING_STAR) return "RISING_STAR";
   return "NEWCOMER";
 }
 
