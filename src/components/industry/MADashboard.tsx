@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { useGameStore } from "@/store/gameStore";
-import { RegulatorSystem } from "@/engine/systems/industry/RegulatorSystem";
+import { getMarketShare } from "@/engine/public";
 import { TrendingUp, ShieldAlert, History, Users, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { selectNewsHistory } from "@/store/selectors";
@@ -11,7 +11,7 @@ export const MADashboard: React.FC = () => {
   const industryData = useMemo(() => {
     if (!state) return { allStudios: [], mnaEvents: [], marketStress: 0 };
     const rivals = Object.values(state.entities?.rivals || {});
-    const playerShare = RegulatorSystem.getMarketShare(state, "player");
+    const playerShare = getMarketShare(state, "player");
 
     const allStudios = [
       {
@@ -24,7 +24,7 @@ export const MADashboard: React.FC = () => {
       ...rivals.map((r) => ({
         id: r.id,
         name: r.name,
-        share: RegulatorSystem.getMarketShare(state, r.id),
+        share: getMarketShare(state, r.id),
         isPlayer: false,
         archetype: r.archetype,
       })),

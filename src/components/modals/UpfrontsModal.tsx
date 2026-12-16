@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tv, CheckCircle2, XCircle, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { UpfrontResult } from "@/engine/systems/television/upfrontsEngine";
+import type { UpfrontResult } from "@/engine/public";
 
 export const UpfrontsModal: React.FC = () => {
   const { activeModal, resolveCurrentModal } = useUIStore();

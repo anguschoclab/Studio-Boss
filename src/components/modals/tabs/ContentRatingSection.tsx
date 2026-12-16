@@ -1,6 +1,6 @@
 import { Project, ContentFlag } from "@/engine/types";
 import { useGameStore } from "@/store/gameStore";
-import { getBuzzPenaltyForFlag } from "@/engine/systems/ratings/ratingEditing";
+import { getBuzzPenaltyForFlag } from "@/engine/public";
 import { MARKET_CONFIGS } from "@/engine/data/ratingMarkets";
 import { Badge } from "@/components/ui/badge";
 import { ShieldAlert, Scissors } from "lucide-react";

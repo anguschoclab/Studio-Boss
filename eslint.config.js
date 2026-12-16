@@ -42,22 +42,38 @@ export default tseslint.config(
     },
   },
   {
-    /* ARCHITECTURAL BOUNDARY: UI/PAGES */
-    files: ["src/components/**/*.{ts,tsx}", "src/pages/**/*.{ts,tsx}"],
+    /* ARCHITECTURAL BOUNDARY: UI/PAGES — the engine facade.
+     * Components consume the engine ONLY through:
+     *   - @/engine/public (the facade: types, static data, pure calculators)
+     *   - @/engine/types/** (pure type declarations)
+     *   - @/engine/data/** (static data tables)
+     *   - @/engine/utils/** (pure utilities)
+     *   - @/engine/generators/** (pure deterministic generators)
+     * Mutating systems, the reducer core, tick orchestration, and storage are
+     * engine-private. Enforced here and by src/test/store/engineFacade.test.ts. */
+    files: ["src/components/**/*.{ts,tsx}", "src/pages/**/*.{ts,tsx}", "src/hooks/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
-              group: ["**/engine/types/world", "**/engine/tick/*", "**/engine/storage/*"],
+              group: [
+                "@/engine/systems",
+                "@/engine/systems/**",
+                "**/engine/systems/**",
+                "@/engine/core",
+                "@/engine/core/**",
+                "**/engine/core/**",
+                "@/engine/tick",
+                "@/engine/tick/**",
+                "**/engine/tick/**",
+                "@/engine/storage",
+                "@/engine/storage/**",
+                "**/engine/storage/**",
+              ],
               message:
-                "UI components should only consume processed UIDigest. Direct access to raw engine state or systems is forbidden.",
-            },
-            {
-              group: ["**/engine/!(types/common|worker/*)"],
-              message:
-                "Importing logic from src/engine/ is forbidden. Use src/presenters/ or src/engine/types/common.",
+                "Engine internals are private. Import UI-consumable types, static data, and pure calculators from @/engine/public (or pure zones: types/, data/, utils/, generators/).",
             },
           ],
         },

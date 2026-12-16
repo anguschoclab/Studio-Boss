@@ -11,7 +11,7 @@ import { useGameStore } from "@/store/gameStore";
 import { useUIStore } from "@/store/uiStore";
 import { Film, Zap, DollarSign, X } from "lucide-react";
 import { formatMoney } from "@/engine/utils";
-import type { RebootProposal } from "@/engine/systems/ip/ipRebootEngine";
+import type { RebootProposal } from "@/engine/public";
 
 export const RebootOpportunityModal: React.FC = () => {
   const { activeModal, resolveCurrentModal } = useUIStore();

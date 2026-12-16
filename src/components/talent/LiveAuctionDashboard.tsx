@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { getLiveCounterBid } from "@/engine/systems/ai/biddingEngine";
+import { getLiveCounterBid } from "@/engine/public";
 
 interface LiveAuctionDashboardProps {
   opportunity: Opportunity;

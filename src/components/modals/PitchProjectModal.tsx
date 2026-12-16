@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { ProjectContractType } from "@/engine/types";
-import { calculateFitScore } from "@/engine/systems/buyers";
+import { calculateFitScore } from "@/engine/public";
 
 export const PitchProjectModal = () => {
   const { showPitchProject, closePitchProject, pitchingProjectId } = useUIStore();

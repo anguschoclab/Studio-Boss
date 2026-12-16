@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { useUIStore } from "@/store/uiStore";
 import { useGameStore } from "@/store/gameStore";
 import { cn } from "@/lib/utils";
-import { ReleaseStrategy, getReleaseStrategyEffect } from "@/engine/systems/ReleaseStrategySystem";
+import { ReleaseStrategy, getReleaseStrategyEffect } from "@/engine/public";
 
 // ─── Strategy display metadata ────────────────────────────────────────────────
 

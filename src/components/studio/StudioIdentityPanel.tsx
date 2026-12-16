@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
-import { getIdentityLabel } from "@/engine/systems/StudioIdentitySystem";
+import { getIdentityLabel } from "@/engine/public";
 import { StudioCulture } from "@/engine/types";
 
 // ---------------------------------------------------------------------------

@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatMoney } from "@/engine/utils";
-import { Loan } from "@/engine/systems/finance/LoanSystem";
+import type { Loan } from "@/engine/public";
 import { AlertTriangle, Banknote, CreditCard } from "lucide-react";
 
 // ---------------------------------------------------------------------------
