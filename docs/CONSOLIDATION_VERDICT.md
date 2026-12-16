@@ -185,6 +185,72 @@ format/git; `smoke:electron:dev` wired into package scripts.
 
 ---
 
+---
+
+## Appendix A — before/after against the Phase 0 freeze baseline
+
+Measured at freeze (2026-12-14, `8f32f735`) vs measured at close (2026-12-16, `ad33ddca`):
+
+| Dimension                       | Freeze baseline                                 | Final                                                      | Evidence                              |
+| ------------------------------- | ----------------------------------------------- | ---------------------------------------------------------- | ------------------------------------- |
+| Unit tests                      | 272 files / 2,032 tests passing                 | **297 files / 2,145 tests**                                | vitest run, both dates                |
+| `bun audit`                     | **66 vulns (2 critical, 15 high)** — failing    | **0 high/critical**; 4 moderate in dev-tooling chains only | audit output, both dates              |
+| `format:check`                  | failing (45+ files, 108 pre-Phase-11)           | **exit 0**, CI-gated                                       | prettier --check                      |
+| e2e                             | script did not exist                            | **4/4 green**                                              | playwright                            |
+| Electron packaging              | none                                            | unsigned artifact, smoke **10/10**                         | electron-builder + CDP harness        |
+| Steady-state tick               | mean 1,337ms at week 30 (unbounded growth)      | ~33–90ms uniform, spiking eliminated                       | `.consolidation-evidence/benchmarks/` |
+| State size trajectory           | linear growth ~230KB/week                       | plateau ~6.2MB at equilibrium                              | growth invariant + probes             |
+| Typecheck                       | pass with caveats (`tsconfig.node` failing)     | **0 errors both configs**                                  | tsc                                   |
+| Dead reserved impact vocabulary | present                                         | removed with handlers                                      | Phase 6 adjudication                  |
+| Persistence migration chain     | legacy `PersistenceService` + migrations module | deleted; single schema gate, rejection not migration       | Phase 8                               |
+| Gemini integration              | documented as required — actually zero usage    | documentation corrected; `.env.example` deleted            | Phase 12                              |
+
+## Appendix B — PR disposition record
+
+### Rounds 1–5 (prior program, PRs #820–#945)
+
+Adjudicated in the predecessor consolidation rounds; totals across rounds:
+**55+ integrated (several adapted/cherry-picked), 70+ superseded/rejected/moot,
+0 unresolved.** Per-PR tables are preserved in git history — the root
+`CONSOLIDATION-VERDICT.md` blob at commit `9dd43c2f` is the authoritative
+record (`git show 9dd43c2f:CONSOLIDATION-VERDICT.md`). Notable corrections
+recorded there: the sentinel navigation cluster was reimplemented as an
+extracted unit-testable module rather than picking any single variant; the
+news-refactor breakage was proven production-side, not test-side.
+
+### This consolidation (PRs #946–#968)
+
+| PR(s)                                                                                                                         | Verdict                                         | Evidence                                                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #949, #961, #965 (bolt micro-opts)                                                                                            | **Integrated**                                  | `45ce924d` — winning intents landed after characterization tests pinned rendered aggregates, bookmark resolution order, slate counting, inherited-key behavior                                         |
+| #952, #954, #955 (bolt slate counting)                                                                                        | **Reimplemented**                               | same commit — intent folded into the existing memoized active-project selector rather than a third divergent counting loop                                                                             |
+| #962 (bolt archetype generation)                                                                                              | **Integrated**                                  | `f42cfd0e`                                                                                                                                                                                             |
+| #963, #964 (palette aria)                                                                                                     | **Superseded**                                  | Phase 11's systematic sweep — lucide v1.91 hides decorative icons by default; library-level resolution                                                                                                 |
+| #946–#948, #950, #951, #953, #955-residual (bolt/palette dupes)                                                               | **Superseded/rejected**                         | duplicate-intent clusters adjudicated in the batch commits; per-PR diffs archived in `.consolidation-evidence/closed-pr-diffs-excerpt.txt`                                                             |
+| #956 sonner, #957/#967 react-resizable-panels, #958/#966 globals, #959/#968 framer-motion, #960 plugin-react-swc (dependabot) | **Superseded by the Phase 4 toolchain program** | the grouped dependency migration (`8d078b56`, `c9bf7a9a`, `8edc36b0`, `35fed147`) subsumed each bump with peer-compatibility evidence — see `.consolidation-evidence/dependency-disposition-ledger.md` |
+| #941–#945 (dependabot breaking majors: vite 5→8, electron 33→45, @types/node, etc.)                                           | **Subsumed or deferred**                        | vite/electron/types landed in the Phase 4 program; residual majors recorded as deliberate deferral                                                                                                     |
+
+### Late automation PR (accounted for explicitly per plan)
+
+| PR                                  | Verdict    | Evidence                                                                                                                                                                                                                                                      |
+| ----------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **#969 — typescript 6.0.3 → 7.0.2** | **REJECT** | typescript-eslint 8.75.0 peers `typescript >=4.8.4 <6.1.0` — TS7 is outside the retained lane's supported range, exactly the ceiling the plan and the dependency ledger pin. The PR's own CI `test` job **fails in 13s**. Closure awaits checkpoint approval. |
+
+## Appendix C — architecture verdicts
+
+- **Deterministic simulation orchestration:** approved — `WeekCoordinator` pipe-and-filter with domain-separated derived seeds; 52-week bit-identical determinism green; simulation parity bit-identical.
+- **State retention:** approved-with-fix — expiry/windowing/compaction enforced once per week; equilibrium plateau verified (~6.2MB, talent pool saturates ~2,500); the TV concurrent-cap regression found by the final matrix and fixed with measurements.
+- **RNG discipline:** approved — canonical seeded streams; `secureRandom` remains only as a cosmetic-debt alias (BUG-009).
+- **Impact union/dispatcher:** approved — exhaustive typed registry, shared constructors, zero casts in slices, boundary enforcement non-vacuous.
+- **Store write path:** approved — reducer-style `applyImpacts` everywhere; exactly-once batching pinned by tests.
+- **Persistence:** approved — single schema gate, two honest transports, rejection-not-migration, slot ownership, parity fixtures.
+- **Electron:** approved — protocol on correct partition, navigation/permission guards deny-all, packaging smoke-verified end to end.
+- **UI/engine boundary:** approved — `@/engine/public` facade enforced by eslint zones and ratchet tests.
+- **UI honesty:** approved — matrix-verified labels trace to state; fabricated chrome removed; prose/label typography per the design bible; a11y largely resolved at the lucide library level.
+- **CI/release policy:** approved — format/typecheck/dual-lint/stress/actionlint/electron-syntax/audit gates; SHA-pinned actions; dependabot cooldowns.
+
+---
+
 ## 4. Open items (honest inventory — nothing hidden)
 
 | Item                                      | Status                                                                                                                                                                                                                                  | Owner                 |
