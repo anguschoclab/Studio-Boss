@@ -34,7 +34,7 @@ function makeContract(projectId: string, talentId: string) {
   };
 }
 
-const wrap = (state: unknown) => ({ version: 3, savedAt: 1713552000000, state });
+const wrap = (state: unknown) => ({ format: "studio-boss-save", saveVersion: 4, savedAt: 1713552000000, state });
 
 describe("saveSchema integrity", () => {
   const validState = initializeGame("Integrity Test", "major");

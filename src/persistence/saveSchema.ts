@@ -2,15 +2,40 @@ import { z } from "zod";
 
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-function reviver(key: string, value: unknown): unknown {
-  if (FORBIDDEN_KEYS.has(key)) {
-    return undefined;
+/**
+ * Deep-scan for prototype-pollution keys. Phase 8 hardened semantics:
+ * REJECT, never strip — silently dropping a malicious key accepts an altered
+ * shape the writer did not intend, and backend parity requires identical
+ * rejection. (`JSON.parse` itself is safe: it creates "__proto__" as an own
+ * property rather than mutating the prototype chain.)
+ */
+function findForbiddenKey(value: unknown, path: string, depth = 0): string | null {
+  if (depth > 40) return null;
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      const found = findForbiddenKey(value[i], `${path}[${i}]`, depth + 1);
+      if (found) return found;
+    }
+    return null;
   }
-  return value;
+  if (value && typeof value === "object") {
+    for (const key of Object.keys(value as Record<string, unknown>)) {
+      if (FORBIDDEN_KEYS.has(key)) {
+        return `${path ? `${path}.` : ""}${key} is a forbidden prototype-pollution key`;
+      }
+      const found = findForbiddenKey(
+        (value as Record<string, unknown>)[key],
+        path ? `${path}.${key}` : key,
+        depth + 1
+      );
+      if (found) return found;
+    }
+  }
+  return null;
 }
 
 export function safeJsonParse(jsonString: string): unknown {
-  return JSON.parse(jsonString, reviver as (key: string, value: unknown) => unknown);
+  return JSON.parse(jsonString);
 }
 
 const STATE_SCHEMA = z
@@ -22,8 +47,8 @@ const STATE_SCHEMA = z
     finance: z
       .object({
         cash: z.number(),
-        ledger: z.array(z.unknown()).optional().default([]),
-        weeklyHistory: z.array(z.unknown()).optional().default([]),
+        ledger: z.array(z.unknown()),
+        weeklyHistory: z.array(z.unknown()),
         marketState: z.object({ baseRate: z.number() }).passthrough().optional(),
       })
       .passthrough(),
@@ -49,16 +74,16 @@ const STATE_SCHEMA = z
       .passthrough(),
     market: z
       .object({
-        buyers: z.array(z.unknown()).optional().default([]),
-        opportunities: z.array(z.unknown()).optional().default([]),
+        buyers: z.array(z.unknown()),
+        opportunities: z.array(z.unknown()),
         trends: z.array(z.unknown()).optional(),
       })
       .passthrough(),
     industry: z
       .object({
-        families: z.array(z.unknown()).default([]),
-        agencies: z.array(z.unknown()).default([]),
-        agents: z.array(z.unknown()).default([]),
+        families: z.array(z.unknown()),
+        agencies: z.array(z.unknown()),
+        agents: z.array(z.unknown()),
         awards: z.array(z.unknown()).optional(),
         rumors: z.array(z.unknown()).optional(),
         scandals: z.array(z.unknown()).optional(),
@@ -101,11 +126,13 @@ const STATE_SCHEMA = z
  * state carries neither. Backward compatibility with other versions is
  * intentionally unsupported — wrong-version saves are rejected, not migrated.
  */
-export const ENVELOPE_VERSION = 3;
+export const ENVELOPE_VERSION = 4;
+export const SAVE_FORMAT = "studio-boss-save" as const;
 
 export const SAVE_SCHEMA = z
   .object({
-    version: z.number().int().positive(),
+    format: z.literal(SAVE_FORMAT),
+    saveVersion: z.number().int().positive(),
     savedAt: z.number(),
     state: STATE_SCHEMA,
   })
@@ -310,15 +337,25 @@ function checkReferentialIntegrity(data: unknown): string | null {
 }
 
 export function validateSaveData(parsed: unknown): ValidationResult {
+  // Forbidden-key scan runs on the RAW input, before zod transformation —
+  // zod's object reconstruction can absorb "__proto__" own-properties during
+  // key copying, which would silently strip the evidence and accept an
+  // altered shape. Parity requires rejection of the original payload.
+  if (parsed && typeof parsed === "object") {
+    const forbiddenInput = findForbiddenKey(parsed, "");
+    if (forbiddenInput) {
+      return { success: false, error: forbiddenInput };
+    }
+  }
   const result = SAVE_SCHEMA.safeParse(parsed);
   if (!result.success) {
     return { success: false, error: JSON.stringify(result.error.issues, null, 2) };
   }
-  const envelope = result.data as { version: number; state: Record<string, unknown> };
-  if (envelope.version !== ENVELOPE_VERSION) {
+  const envelope = result.data as { saveVersion: number; state: Record<string, unknown> };
+  if (envelope.saveVersion !== ENVELOPE_VERSION) {
     return {
       success: false,
-      error: `Unsupported save version ${envelope.version}; expected ${ENVELOPE_VERSION}`,
+      error: `Unsupported save version ${envelope.saveVersion}; expected ${ENVELOPE_VERSION}`,
     };
   }
   for (const key of FORBIDDEN_STATE_KEYS) {
@@ -328,6 +365,10 @@ export function validateSaveData(parsed: unknown): ValidationResult {
         error: `runtime state carries forbidden legacy/persistence key '${key}'`,
       };
     }
+  }
+  const forbidden = findForbiddenKey(envelope.state, "state");
+  if (forbidden) {
+    return { success: false, error: forbidden };
   }
   const nonFinite = findNonFiniteNumber(envelope.state, "state");
   if (nonFinite) {

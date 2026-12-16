@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { defaultSimMemory, getSimMemory, CURRENT_SAVE_VERSION } from "@/engine/core/simMemory";
+import { defaultSimMemory, getSimMemory } from "@/engine/core/simMemory";
+import { ENVELOPE_VERSION } from "@/persistence/saveSchema";
 import type { GameState } from "@/engine/types";
 
 describe("simMemory", () => {
@@ -26,6 +27,7 @@ describe("simMemory", () => {
   });
 
   it("exposes a numeric save version >= 2", () => {
-    expect(CURRENT_SAVE_VERSION).toBeGreaterThanOrEqual(2);
+    // the single version gate lives in the persistence envelope schema
+    expect(ENVELOPE_VERSION).toBeGreaterThanOrEqual(4);
   });
 });

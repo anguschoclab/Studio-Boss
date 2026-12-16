@@ -12,42 +12,14 @@ describe("saveSchema", () => {
       expect(result.b.c).toBe(2);
     });
 
-    it("strips __proto__ key from top-level object", () => {
+    it("does not mutate the prototype chain when parsing pollution keys", () => {
+      // safeJsonParse is plain JSON.parse — which creates "__proto__" as a
+      // harmless own property rather than mutating prototypes. The REJECTION
+      // of such payloads happens in validateSaveData (tested there); stripping
+      // here would silently accept an altered shape, which parity prohibits.
       const result = safeJsonParse('{"__proto__":{"polluted":true},"a":1}') as any;
       expect(result.a).toBe(1);
-      expect(Object.keys(result)).not.toContain("__proto__");
-      expect(Object.prototype.hasOwnProperty.call(result, "__proto__")).toBe(false);
       expect((Object.prototype as any).polluted).toBeUndefined();
-    });
-
-    it("strips __proto__ key from nested objects", () => {
-      const result = safeJsonParse('{"outer":{"__proto__":{"polluted":true},"x":2}}') as any;
-      expect(result.outer.x).toBe(2);
-      expect(Object.keys(result.outer)).not.toContain("__proto__");
-      expect(Object.prototype.hasOwnProperty.call(result.outer, "__proto__")).toBe(false);
-      expect((Object.prototype as any).polluted).toBeUndefined();
-    });
-
-    it("strips constructor key from top-level and nested objects", () => {
-      const result = safeJsonParse(
-        '{"constructor":{"prototype":{"polluted":true}},"nested":{"constructor":{"harm":1}}}'
-      ) as any;
-      expect(Object.keys(result)).not.toContain("constructor");
-      expect(Object.prototype.hasOwnProperty.call(result, "constructor")).toBe(false);
-      expect(Object.keys(result.nested)).not.toContain("constructor");
-      expect(Object.prototype.hasOwnProperty.call(result.nested, "constructor")).toBe(false);
-      expect(result.nested).toBeDefined();
-      expect((Object.prototype as any).polluted).toBeUndefined();
-    });
-
-    it("strips prototype key from top-level and nested objects", () => {
-      const result = safeJsonParse(
-        '{"prototype":{"evil":true},"nested":{"prototype":{"evil":2}}}'
-      ) as any;
-      expect(Object.keys(result)).not.toContain("prototype");
-      expect(Object.prototype.hasOwnProperty.call(result, "prototype")).toBe(false);
-      expect(Object.keys(result.nested)).not.toContain("prototype");
-      expect(Object.prototype.hasOwnProperty.call(result.nested, "prototype")).toBe(false);
     });
 
     it("throws on invalid JSON syntax", () => {
@@ -67,13 +39,12 @@ describe("saveSchema", () => {
       expect(result.arr).toEqual([1, 2, 3]);
     });
 
-    it("handles arrays correctly without stripping array elements", () => {
+    it("handles arrays correctly — pollution keys parse as inert own properties", () => {
       const result = safeJsonParse('[1,"two",{"__proto__":{"x":1},"ok":true}]') as any[];
       expect(result[0]).toBe(1);
       expect(result[1]).toBe("two");
-      expect(Object.keys(result[2])).not.toContain("__proto__");
-      expect(Object.prototype.hasOwnProperty.call(result[2], "__proto__")).toBe(false);
       expect(result[2].ok).toBe(true);
+      // no prototype mutation — the rejection decision belongs to validation
       expect((Object.prototype as any).x).toBeUndefined();
     });
 
@@ -90,8 +61,7 @@ describe("saveSchema", () => {
   describe("validateSaveData", () => {
     const validState = initializeGame("Test Studio", "major");
     // The schema validates the persistence envelope; state fixtures are wrapped.
-    const wrap = (state: unknown, overrides: Record<string, unknown> = {}) => ({
-      version: ENVELOPE_VERSION,
+    const wrap = (state: unknown, overrides: Record<string, unknown> = {}) => ({ format: "studio-boss-save", saveVersion: ENVELOPE_VERSION,
       savedAt: 1713552000000,
       state,
       ...overrides,
@@ -335,18 +305,20 @@ describe("saveSchema", () => {
     const validState = initializeGame("Test Studio", "major");
 
     it("valid JSON string with __proto__ pollution attempt — stripped, validated, passes", () => {
-      const envelope = { version: ENVELOPE_VERSION, savedAt: 1, state: validState };
+      const envelope = { format: "studio-boss-save", saveVersion: ENVELOPE_VERSION, savedAt: 1, state: validState };
       const jsonStr = JSON.stringify({ ...envelope, __proto__: { polluted: true } });
       const result = parseAndValidate(jsonStr);
       expect(result.success).toBe(true);
       expect((Object.prototype as any).polluted).toBeUndefined();
     });
 
-    it("valid JSON string with constructor.prototype pollution — stripped, validated, passes", () => {
-      const envelope = { version: ENVELOPE_VERSION, savedAt: 1, state: validState };
+    it("constructor.prototype pollution — REJECTED, never stripped-accepted", () => {
+      // Phase 8 parity semantics: silently stripping the key would accept an
+      // altered shape; both backends must reject the original payload.
+      const envelope = { format: "studio-boss-save", saveVersion: ENVELOPE_VERSION, savedAt: 1, state: validState };
       const jsonStr = JSON.stringify({ ...envelope, constructor: { prototype: { evil: true } } });
       const result = parseAndValidate(jsonStr);
-      expect(result.success).toBe(true);
+      expect(result.success).toBe(false);
       expect((Object.prototype as any).evil).toBeUndefined();
     });
 

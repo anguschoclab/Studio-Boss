@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { initializeGame } from "@/engine/core/gameInit";
 import { parseAndValidate } from "@/persistence/saveSchema";
-import { CURRENT_SAVE_VERSION } from "@/engine/core/simMemory";
+import { ENVELOPE_VERSION, SAVE_FORMAT } from "@/persistence/saveSchema";
 
 /**
  * T3 — Canonical save-schema contract.
@@ -15,7 +15,8 @@ describe("canonical save schema", () => {
 
   function envelopeOf(state: unknown, overrides: Record<string, unknown> = {}) {
     return {
-      version: CURRENT_SAVE_VERSION,
+      format: SAVE_FORMAT,
+      saveVersion: ENVELOPE_VERSION,
       savedAt: 1713552000000,
       state,
       ...overrides,
@@ -40,13 +41,13 @@ describe("canonical save schema", () => {
 
   it("rejects a missing envelope version", () => {
     const env = envelopeOf(realState) as Record<string, unknown>;
-    delete env.version;
+    delete env.saveVersion;
     expect(parseAndValidate(serialize(env)).success).toBe(false);
   });
 
   it("rejects a wrong envelope version", () => {
     expect(
-      parseAndValidate(serialize(envelopeOf(realState, { version: CURRENT_SAVE_VERSION + 1 })))
+      parseAndValidate(serialize(envelopeOf(realState, { saveVersion: ENVELOPE_VERSION + 1 })))
         .success
     ).toBe(false);
   });
@@ -58,7 +59,7 @@ describe("canonical save schema", () => {
   });
 
   it("rejects persistence metadata leaked into runtime state", () => {
-    const leaked = { ...JSON.parse(serialize(realState)), saveVersion: CURRENT_SAVE_VERSION };
+    const leaked = { ...JSON.parse(serialize(realState)), saveVersion: 3 };
     expect(parseAndValidate(serialize(envelopeOf(leaked))).success).toBe(false);
   });
 

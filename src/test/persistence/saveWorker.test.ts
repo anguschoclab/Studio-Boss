@@ -1,212 +1,141 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { initializeGame } from "../../engine/core/gameInit";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 
-// Mock the OPFS APIs that saveWorker uses
-function createMockAccessHandle(fileContent: string) {
-  const encoder = new TextEncoder();
-  const buffer = encoder.encode(fileContent);
-  return {
-    getSize: () => buffer.length,
+/**
+ * OPFS worker transport tests (Phase 8).
+ *
+ * The worker is pure transport: it stores and returns raw envelope JSON
+ * strings with no semantic judgment. Validation lives in the facade — these
+ * tests pin the transport contract: writes serialize correctly, reads return
+ * the raw string verbatim (even content that validation would later reject),
+ * slots are strictly validated, list/delete behave honestly.
+ */
+
+function createMockFileSystem() {
+  const files = new Map<string, string>();
+  const makeAccessHandle = (name: string) => ({
+    getSize: () => new TextEncoder().encode(files.get(name) ?? "").length,
     read: (dataView: DataView, opts?: { at: number }) => {
+      const bytes = new TextEncoder().encode(files.get(name) ?? "");
       const offset = opts?.at ?? 0;
-      for (let i = 0; i < buffer.length; i++) {
-        dataView.setInt8(offset + i, buffer[i]);
-      }
+      for (let i = 0; i < bytes.length; i++) dataView.setInt8(offset + i, bytes[i]);
     },
-    write: vi.fn(),
+    write: (buffer: Uint8Array, opts?: { at: number }) => {
+      files.set(name, new TextDecoder().decode(buffer));
+    },
     truncate: vi.fn(),
     flush: vi.fn(),
     close: vi.fn(),
-  };
-}
-
-function createMockRoot(fileContent: string) {
-  return {
-    getFileHandle: vi.fn().mockResolvedValue({
-      createSyncAccessHandle: vi.fn().mockResolvedValue(createMockAccessHandle(fileContent)),
-    }),
-  };
-}
-
-function createMockWriteRoot() {
-  const accessHandle = {
-    getSize: () => 0,
-    read: vi.fn(),
-    write: vi.fn(),
-    truncate: vi.fn(),
-    flush: vi.fn(),
-    close: vi.fn(),
-  };
+  });
   const root = {
-    getFileHandle: vi.fn().mockResolvedValue({
-      createSyncAccessHandle: vi.fn().mockResolvedValue(accessHandle),
+    getFileHandle: vi.fn(async (name: string, opts?: { create?: boolean }) => {
+      if (!files.has(name) && !opts?.create) throw new Error("not found");
+      return { createSyncAccessHandle: vi.fn(async () => makeAccessHandle(name)) };
+    }),
+    removeEntry: vi.fn(async (name: string) => {
+      if (!files.has(name)) throw new Error("not found");
+      files.delete(name);
+    }),
+    keys: vi.fn(async function* () {
+      for (const k of files.keys()) yield k;
     }),
   };
-  return { root, accessHandle };
+  return { root, files };
 }
 
-describe("saveWorker handleLoad with validation", () => {
+type WorkerMessage = { type: string; requestId: number; payload?: unknown; message?: string };
+
+async function createWorkerHarness() {
+  const fs = createMockFileSystem();
+  (navigator as any).storage = { getDirectory: vi.fn(async () => fs.root) };
+
+  const posted: WorkerMessage[] = [];
+  const listeners: ((e: MessageEvent) => void)[] = [];
+  (globalThis as any).self = {
+    postMessage: (msg: WorkerMessage) => posted.push(msg),
+    set onmessage(fn) {
+      listeners.push(fn);
+    },
+    get onmessage() {
+      return listeners[0];
+    },
+  };
+
+  vi.resetModules();
+  await import("../../persistence/backends/saveWorker");
+
+  const dispatch = async (msg: object) => {
+    await listeners[0]!({ data: msg } as MessageEvent);
+    return posted[posted.length - 1]!;
+  };
+  return { dispatch, posted, fs };
+}
+
+describe("OPFS saveWorker transport contract", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.resetModules();
   });
 
-  it("returns parsed + validated envelope for valid save data", async () => {
-    const validState = initializeGame("Worker Test Studio", "indie");
-    const fileContent = JSON.stringify({ version: 3, savedAt: 1713552000000, state: validState });
+  it("round-trips envelope JSON verbatim — no semantic judgment", async () => {
+    const { dispatch } = await createWorkerHarness();
+    const json = '{"format":"studio-boss-save","saveVersion":4,"anything":"goes"}';
+    const save = await dispatch({ type: "SAVE_GAME", slotId: 1, envelopeJson: json, requestId: 1 });
+    expect(save.type).toBe("SUCCESS");
 
-    const mockRoot = createMockRoot(fileContent);
-    (navigator as any).storage = { getDirectory: vi.fn().mockResolvedValue(mockRoot) };
+    const load = await dispatch({ type: "LOAD_GAME", slotId: 1, requestId: 2 });
+    expect(load.type).toBe("SUCCESS");
+    expect(load.payload).toBe(json);
+  });
 
-    try {
-      const { handleLoad } = await import("../../persistence/saveWorker");
-      const result = await handleLoad(0);
-      expect(result).toBeTruthy();
-      expect((result as any).state.studio.name).toBe("Worker Test Studio");
-    } finally {
-      delete (navigator as any).storage;
+  it("returns null payload for empty slots", async () => {
+    const { dispatch } = await createWorkerHarness();
+    const load = await dispatch({ type: "LOAD_GAME", slotId: 2, requestId: 1 });
+    expect(load.type).toBe("SUCCESS");
+    expect(load.payload).toBeNull();
+  });
+
+  it("rejects out-of-range slots — strict three-slot contract", async () => {
+    const { dispatch } = await createWorkerHarness();
+    for (const bad of [3, 5, 99, -1]) {
+      const res = await dispatch({ type: "SAVE_GAME", slotId: bad, envelopeJson: "{}", requestId: bad });
+      expect(res.type).toBe("ERROR");
     }
   });
 
-  it("throws error for corrupt JSON in OPFS", async () => {
-    const fileContent = "{corrupt json!!!";
-
-    const mockRoot = createMockRoot(fileContent);
-    (navigator as any).storage = { getDirectory: vi.fn().mockResolvedValue(mockRoot) };
-
-    try {
-      const { handleLoad } = await import("../../persistence/saveWorker");
-      await expect(handleLoad(0)).rejects.toThrow();
-    } finally {
-      delete (navigator as any).storage;
-    }
+  it("rejects non-string save payloads", async () => {
+    const { dispatch } = await createWorkerHarness();
+    const res = await dispatch({ type: "SAVE_GAME", slotId: 1, envelopeJson: { not: "a string" }, requestId: 1 });
+    expect(res.type).toBe("ERROR");
   });
 
-  it("throws error for valid JSON but invalid save shape", async () => {
-    const fileContent = JSON.stringify({ hello: "world", not: "a save file" });
-
-    const mockRoot = createMockRoot(fileContent);
-    (navigator as any).storage = { getDirectory: vi.fn().mockResolvedValue(mockRoot) };
-
-    try {
-      const { handleLoad } = await import("../../persistence/saveWorker");
-      await expect(handleLoad(0)).rejects.toThrow();
-    } finally {
-      delete (navigator as any).storage;
-    }
+  it("lists only valid slot files", async () => {
+    const { dispatch, fs } = await createWorkerHarness();
+    fs.files.set("slot_0.sb", "{}");
+    fs.files.set("slot_2.sb", "{}");
+    fs.files.set("slot_5.sb", "{}"); // out of contract — ignored
+    fs.files.set("other.txt", "{}");
+    const res = await dispatch({ type: "LIST_SAVES", requestId: 1 });
+    expect(res.payload).toEqual([0, 2]);
   });
 
-  it("strips prototype pollution payload from OPFS file", async () => {
-    const validState = initializeGame("Proto Test", "mid-tier");
-    // Inject __proto__ pollution into the envelope JSON string directly
-    const envelope = { version: 3, savedAt: 1713552000000, state: validState };
-    const fileContent = JSON.stringify(envelope).replace(
-      '"week":1,',
-      '"week":1,"__proto__":{"polluted":true},'
-    );
-
-    const mockRoot = createMockRoot(fileContent);
-    (navigator as any).storage = { getDirectory: vi.fn().mockResolvedValue(mockRoot) };
-
-    try {
-      const { handleLoad } = await import("../../persistence/saveWorker");
-      const result = await handleLoad(0);
-      expect(result).toBeTruthy();
-      expect(Object.keys(result as any)).not.toContain("__proto__");
-      expect(Object.prototype.hasOwnProperty.call(result, "__proto__")).toBe(false);
-      expect((Object.prototype as any).polluted).toBeUndefined();
-    } finally {
-      delete (navigator as any).storage;
-    }
-  });
-});
-
-describe("saveWorker onmessage dispatch", () => {
-  let postMessage: ReturnType<typeof vi.fn>;
-  let consoleSpy: ReturnType<typeof vi.spyOn>;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.resetModules();
-    postMessage = vi.fn();
-    (self as any).postMessage = postMessage;
-    // The handler console.errors on failures — silence expected noise.
-    consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  it("deletes idempotently", async () => {
+    const { dispatch, fs } = await createWorkerHarness();
+    fs.files.set("slot_1.sb", "{}");
+    const res = await dispatch({ type: "DELETE_SAVE", slotId: 1, requestId: 1 });
+    expect(res.type).toBe("SUCCESS");
+    expect(fs.files.has("slot_1.sb")).toBe(false);
+    // second delete does not error
+    const res2 = await dispatch({ type: "DELETE_SAVE", slotId: 1, requestId: 2 });
+    expect(res2.type).toBe("SUCCESS");
   });
 
-  afterEach(() => {
-    delete (navigator as any).storage;
-    delete (self as any).postMessage;
-    consoleSpy.mockRestore();
-  });
-
-  it("responds SAVE_SUCCESS after writing state to OPFS", async () => {
-    const { root, accessHandle } = createMockWriteRoot();
-    (navigator as any).storage = { getDirectory: vi.fn().mockResolvedValue(root) };
-
-    await import("../../persistence/saveWorker");
-    const state = initializeGame("Dispatch Studio", "indie");
-    await (self as any).onmessage({
-      data: { type: "SAVE_GAME", slotId: 0, state, requestId: "req-1" },
-    });
-
-    expect(root.getFileHandle).toHaveBeenCalledWith("slot_0.sb", { create: true });
-    expect(accessHandle.truncate).toHaveBeenCalledWith(0);
-    expect(accessHandle.write).toHaveBeenCalled();
-    expect(accessHandle.flush).toHaveBeenCalled();
-    expect(accessHandle.close).toHaveBeenCalled();
-    expect(postMessage).toHaveBeenCalledWith({
-      type: "SAVE_SUCCESS",
-      slotId: 0,
-      requestId: "req-1",
-    });
-  });
-
-  it("responds ERROR when OPFS is unavailable during save", async () => {
-    (navigator as any).storage = {
-      getDirectory: vi.fn().mockRejectedValue(new Error("OPFS down")),
-    };
-
-    await import("../../persistence/saveWorker");
-    await (self as any).onmessage({
-      data: { type: "SAVE_GAME", slotId: 0, state: {}, requestId: "req-2" },
-    });
-
-    expect(postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "ERROR", requestId: "req-2" })
-    );
-  });
-
-  it("responds LOAD_SUCCESS with the parsed envelope for a valid save file", async () => {
-    const validState = initializeGame("Load Studio", "indie");
-    const envelope = { version: 3, savedAt: 1713552000000, state: validState };
-    const mockRoot = createMockRoot(JSON.stringify(envelope));
-    (navigator as any).storage = { getDirectory: vi.fn().mockResolvedValue(mockRoot) };
-
-    await import("../../persistence/saveWorker");
-    await (self as any).onmessage({
-      data: { type: "LOAD_GAME", slotId: 1, requestId: "req-3" },
-    });
-
-    expect(postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "LOAD_SUCCESS", slotId: 1, requestId: "req-3" })
-    );
-    // The worker posts the validated envelope under the message's `state` key.
-    const payload = postMessage.mock.calls[0][0];
-    expect(payload.state.state.studio.name).toBe("Load Studio");
-  });
-
-  it("responds ERROR when loading a corrupt save file", async () => {
-    const mockRoot = createMockRoot("{corrupt json!!!");
-    (navigator as any).storage = { getDirectory: vi.fn().mockResolvedValue(mockRoot) };
-
-    await import("../../persistence/saveWorker");
-    await (self as any).onmessage({
-      data: { type: "LOAD_GAME", slotId: 0, requestId: "req-4" },
-    });
-
-    expect(postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "ERROR", requestId: "req-4" })
-    );
+  it("even validation-rejectable content round-trips — judgment is the facade's", async () => {
+    // corruption detection happens at the facade on load; the worker itself
+    // must not editorialize, or backend parity becomes impossible to reason
+    // about. A truncated payload is stored and returned verbatim.
+    const { dispatch } = await createWorkerHarness();
+    const truncated = '{"format":"studio-boss-save","saveVersion":4';
+    await dispatch({ type: "SAVE_GAME", slotId: 0, envelopeJson: truncated, requestId: 1 });
+    const load = await dispatch({ type: "LOAD_GAME", slotId: 0, requestId: 2 });
+    expect(load.payload).toBe(truncated);
   });
 });

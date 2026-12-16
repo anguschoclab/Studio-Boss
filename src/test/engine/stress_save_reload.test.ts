@@ -33,7 +33,7 @@ describe("save/reload determinism checkpoints", () => {
         // Wrap in the same envelope the persistence layer writes, validate the
         // envelope through the canonical schema, then unwrap — the full
         // save/reload boundary.
-        const envelope = { version: 3, savedAt: Date.now(), state };
+        const envelope = { format: "studio-boss-save", saveVersion: 4, savedAt: Date.now(), state };
         const serialized = JSON.parse(JSON.stringify(envelope)) as { state: Record<string, unknown> };
         const validation = validateSaveData(serialized);
         if (!validation.success) {
