@@ -14,18 +14,16 @@ export const ARCHITECTURE_BOUNDARY_BASELINE: string[] = [
 
 export const FORBIDDEN_DEPENDENCY_BASELINE: string[] = [];
 
-export const MISSING_DOCUMENTED_SCRIPT_BASELINE = [
-  "docs/CONTRIBUTING.md: analyze",
-  "docs/CONTRIBUTING.md: lint:fix",
-  "docs/DEPLOYMENT.md: electron:build",
-  "docs/DEPLOYMENT.md: electron:build:all",
-  "docs/DEPLOYMENT.md: electron:build:win",
-  "docs/DEPLOYMENT.md: type-check",
-];
+// Zeroed in Phase 12: every documented command now exists — the docs were
+// corrected to reality rather than the commands invented. Empty baseline
+// stays as the regression tripwire.
+export const MISSING_DOCUMENTED_SCRIPT_BASELINE: string[] = [];
 
 export const DOCUMENTATION_DEBT_BASELINE = {
-  readmeLovableMatches: 4,
-  contributingGeminiMatches: 1,
-  envExampleGeminiMatches: 2,
-  userEventInstalledUnused: true,
+  // Zeroed in Phase 12: Lovable boilerplate removed from README, false
+  // Gemini requirement removed from CONTRIBUTING, and the Gemini-only
+  // .env.example deleted outright (no env vars are required at all).
+  readmeLovableMatches: 0,
+  contributingGeminiMatches: 0,
+  envExampleGeminiMatches: 0,
 };

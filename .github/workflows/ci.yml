@@ -35,17 +35,59 @@ jobs:
       - name: Audit Dependencies
         run: bun audit --audit-level=high
 
+      - name: Format check
+        run: bun run format:check
+
       - name: Typecheck
         run: bun run typecheck
 
       - name: Typos
         uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
 
-      - name: Lint
-        run: bun run lint
+      - name: Lint (Oxlint fast lane)
+        run: bun run lint:ox
+
+      - name: Lint (ESLint compatibility lane)
+        run: bun run lint:eslint
+
+      - name: Electron syntax check
+        run: node --check electron/main.cjs && node --check electron/preload.cjs
 
       - name: Test
         run: bun run test
+
+  stress:
+    # Deterministic long-horizon lane: 52-week bit-identical determinism,
+    # save/reload checkpoints, state-growth invariants, simulation parity,
+    # persistence parity. Runs parallel to the fast lanes — deterministic
+    # by design, never flaky, but slow by nature.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Stress lane
+        run: bun run test:stress
+
+  actionlint:
+    # Workflow-syntax gate — catches broken workflow YAML locally-in-CI
+    # rather than at the next push.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12
 
   build:
     needs: test
