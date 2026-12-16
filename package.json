@@ -21,7 +21,10 @@
     "electron:dev": "concurrently -k \"vite\" \"wait-on tcp:127.0.0.1:8081 && cross-env NODE_ENV=development electron .\"",
     "electron:start": "cross-env NODE_ENV=production electron .",
     "electron:package": "vite build && electron-builder --dir",
-    "electron:dist": "vite build && electron-builder"
+    "electron:dist": "vite build && electron-builder",
+    "smoke:electron": "node scripts/smoke-electron.mjs",
+    "lint:ox": "oxlint src",
+    "test:stress": "vitest run src/test/engine/stress_determinism.test.ts src/test/engine/stress_save_reload.test.ts src/test/engine/stateGrowthInvariant.test.ts src/test/engine/simulationParity.test.ts src/test/persistence"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

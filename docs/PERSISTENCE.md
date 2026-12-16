@@ -2,179 +2,55 @@
 
 ## Overview
 
-The Studio Boss persistence layer handles saving and loading game state across different environments (Electron desktop app and web browser). It uses a dual-strategy approach:
+The persistence layer stores and restores game state across the Electron desktop app and web browsers. The architecture separates **semantics** from **transport**:
 
-1. **Electron Environment**: Uses IPC (Inter-Process Communication) to access the native file system
-2. **Web Environment**: Uses Origin Private File System (OPFS) with a Web Worker for background I/O
+- **One semantic gate** — `src/persistence/persistenceFacade.ts` validates every save against the canonical zod schema before writing, and every load before state re-enters the game. No backend performs its own semantic validation.
+- **Two honest transports** — backends move bytes only:
+  - **Electron**: IPC to the main process, which writes per-slot files atomically (temp file + rename).
+  - **OPFS**: a Web Worker writing to the Origin Private File System in capable browsers. Writes are serialized but _not_ atomic — corruption is detected on load and surfaced honestly.
+- **No silent fallback**: where neither backend is available, persistence is reported unavailable (`PersistenceUnavailableError`) instead of degrading to lossy storage.
 
-## Architecture
+## Save envelope
 
-### Files
+Every save is a versioned envelope:
 
-- `src/persistence/saveLoad.ts` - High-level orchestration layer
-- `src/persistence/PersistenceService.ts` - Web Worker communication manager
-- `src/persistence/saveWorker.ts` - Background I/O worker for OPFS operations
+- a format marker and exact envelope/save version,
+- `savedAt` (Unix milliseconds),
+- the canonical `state`.
 
-### Data Flow
+**Wrong-version and legacy saves are rejected, not migrated.** Migration machinery was deliberately removed: semantic drift accumulates silently in migrated state, and an honest rejection beats a plausible-looking corrupted game. The version constant lives in `src/persistence/saveSchema.ts` — bumping it invalidates old saves by design.
 
-```
-UI/Store → saveLoad.ts → [Electron IPC or PersistenceService] → Storage
-```
+## Slots
 
-## Save/Load Operations
+Strict slot discipline, enforced identically across backends:
 
-### Saving Game State
+- **Slot 0** — autosave-owned. Manual saves may not write it.
+- **Slots 1–2** — manual saves.
+- Any other slot number is rejected.
 
-**Electron Path:**
+Slot metadata (week, studio name, cash, timestamp) is extracted during validation — not stored in a stale-prone sidecar — so corrupt occupied slots surface as corrupt rather than vanishing.
 
-1. `saveGame(slot, state)` called from store
-2. Detects Electron environment via `window.electronAPI`
-3. Calls `window.electronAPI.saveGame(slot, state)` via IPC
-4. Electron main process writes to file system
-5. Returns success/failure boolean
+## Hardening
 
-**Web Path:**
+- 10MB envelope cap enforced at the facade for identical cross-backend behavior.
+- Prototype-pollution keys (`__proto__` etc.) are scanned on the raw input _before_ zod transformation — scanning transformed output misses them.
+- Electron additionally transport-validates bounded size, JSON parseability, and strict slot/path handling in the main process.
+- Export/import flows through the same canonical validation as slots.
 
-1. `saveGame(slot, state)` called from store
-2. Detects web environment (no electronAPI)
-3. Dynamically imports `PersistenceService`
-4. Creates Web Worker message with `SAVE_GAME` type
-5. Worker writes to OPFS using `navigator.storage.getDirectory()`
-6. Worker responds with `SAVE_SUCCESS` message
-7. Promise resolved
+## Autosave
 
-### Loading Game State
+- Writes are coalesced: consecutive queued autosaves collapse to the newest state.
+- An epoch identifies the game session; starting/loading a game invalidates every queued write so a stale autosave can never overwrite fresh state.
+- Failures surface once per session (honest degraded indicator) — never one toast per week, never silently swallowed.
 
-**Electron Path:**
+## Files
 
-1. `loadGame(slot)` called from store
-2. Calls `window.electronAPI.loadGame(slot)` via IPC
-3. Electron main process reads from file system
-4. Returns `GameState` object or `null`
+- `src/persistence/persistenceFacade.ts` — the semantic gate and unified API
+- `src/persistence/saveSchema.ts` — canonical envelope schema and version
+- `src/persistence/backends/` — `electronBackend.ts`, `opfsBackend.ts`, `saveWorker.ts`, selection logic
+- `src/persistence/saveLoad.ts` — orchestration the store consumes
+- `electron/main.cjs` — transport validation + atomic writes in the main process
 
-**Web Path:**
+## Testing
 
-1. `loadGame(slot)` called from store
-2. Dynamically imports `PersistenceService`
-3. Creates Web Worker message with `LOAD_GAME` type
-4. Worker reads from OPFS
-5. Worker responds with `LOAD_SUCCESS` message containing state
-6. Returns `GameState` object or `null`
-
-## Save Slots
-
-The game supports 3 save slots (0, 1, 2) by default.
-
-### Save Slot Metadata
-
-```typescript
-interface SaveSlotInfo {
-  slot: number;
-  exists: boolean;
-  studioName: string;
-  archetype: string;
-  week: number;
-  cash: number;
-  timestamp: number;
-}
-```
-
-### Getting Save Slots
-
-`getSaveSlots()` returns an array of all 3 slots with their current state, allowing the UI to display available saves.
-
-## Web Worker Architecture
-
-### PersistenceService
-
-Manages Web Worker lifecycle and message passing:
-
-- **Worker Initialization**: Creates module worker from `saveWorker.ts`
-- **Request Management**: Uses request IDs to track pending operations
-- **Promise Resolution**: Maps worker responses to pending promises
-- **Error Handling**: Catches and logs worker errors
-
-### Message Protocol
-
-**Save Request:**
-
-```typescript
-{
-  type: 'SAVE_GAME',
-  slotId: string | number,
-  requestId: string,
-  state: GameState
-}
-```
-
-**Load Request:**
-
-```typescript
-{
-  type: 'LOAD_GAME',
-  slotId: string | number,
-  requestId: string
-}
-```
-
-**Worker Response:**
-
-```typescript
-{
-  type: 'SAVE_SUCCESS' | 'LOAD_SUCCESS' | 'ERROR',
-  slotId: string | number,
-  requestId: string,
-  state?: GameState,
-  message?: string
-}
-```
-
-## OPFS (Origin Private File System)
-
-Used in web environments to provide persistent storage:
-
-- **Directory Access**: `navigator.storage.getDirectory()`
-- **File Operations**: `getFileHandle`, `createWritable`, `write`
-- **File Naming**: `slot_{slotId}.sb`
-- **Storage Scope**: Private to origin (not accessible across websites)
-
-## Electron IPC
-
-In the Electron desktop app, the persistence layer uses IPC to communicate with the main process:
-
-- **saveGame**: Writes JSON to `userData/saves/slot_{n}.json`
-- **loadGame**: Reads JSON from `userData/saves/slot_{n}.json`
-- **listSaves**: Returns array of existing slot numbers
-- **deleteSave**: Removes save file
-- **exportSave**: Exports save to user-selected location
-- **importSave**: Imports save from user-selected file
-
-## Error Handling
-
-All persistence operations include try-catch blocks:
-
-- Save failures are logged to console
-- Load failures return `null` instead of throwing
-- Worker errors are caught and promises resolved with `null`
-
-## Performance Considerations
-
-- **Web Worker**: I/O operations run off main thread to prevent UI blocking
-- **Debouncing**: Store should debounce save operations (recommended)
-- **Async Operations**: All operations are async to prevent blocking
-- **Dynamic Imports**: Web-specific code only loaded when needed
-
-## Migration & Compatibility
-
-The persistence layer handles game state serialization automatically via JSON. No explicit migration logic is currently implemented, but the structure allows for:
-
-- Adding new fields to `GameState` (will be ignored on load)
-- Version checking (can be added to save metadata)
-- Data transformation (can be added to load path)
-
-## Security Notes
-
-- **OPFS**: Private to origin, requires HTTPS in production
-- **Electron**: Access to full file system (user data directory)
-- **Data Validation**: Loaded state should be validated before use
-- **Serialization**: Uses JSON.stringify/parse (no custom serializers)
+`src/test/persistence/` covers the schema gate, both backends, and `parityFixtures.test.ts` — the proof that identical inputs are accepted/rejected identically across backends. `bun run test:stress` includes the persistence lane.

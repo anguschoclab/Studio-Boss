@@ -79,3 +79,6 @@ vitest_output.txt
 vitest.out
 test-results.json
 verification/
+
+# local registry config — never commit (BUG-016)
+.npmrc
