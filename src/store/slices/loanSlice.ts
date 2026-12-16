@@ -1,3 +1,5 @@
+import { applyImpacts } from "@/engine/core/impactReducer";
+import { impacts as I } from "@/engine/core/impacts";
 import { StateCreator } from "zustand";
 import { GameStore } from "../gameStore";
 import { createLoan } from "@/engine/systems/finance/LoanSystem";
@@ -30,20 +32,10 @@ export const createLoanSlice: StateCreator<GameStore, [], [], LoanSlice> = (set,
       const existingLoans = state.studio.loans || [];
       const updatedLoans = [...existingLoans, loan];
 
-      const newCash = state.finance.cash + amount;
-
+      // Single typed write path: the principal credit and the loan registration
+      // reduce once through shared handlers.
       return {
-        gameState: {
-          ...state,
-          finance: {
-            ...state.finance,
-            cash: newCash,
-          },
-          studio: {
-            ...state.studio,
-            loans: updatedLoans,
-          },
-        },
+        gameState: applyImpacts(state, [I.fundsChanged(amount), I.studioUpdated({ loans: updatedLoans })]),
       };
     });
   },

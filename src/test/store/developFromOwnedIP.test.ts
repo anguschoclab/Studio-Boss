@@ -65,6 +65,22 @@ vi.mock("@/engine/systems/awards", () => ({
   submitForAward: vi.fn(),
 }));
 
+// Capture the impacts the slice emits while still applying them through the
+// real reducer — NEWS_ADDED is summary-only in canonical state, so the
+// correct contract is emission shape, not a state.news field (removed).
+const emittedImpacts: any[] = [];
+vi.mock("@/engine/core/impactReducer", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/engine/core/impactReducer")>();
+  return {
+    ...actual,
+    applyImpacts: (state: any, impacts: any) => {
+      const arr = Array.isArray(impacts) ? impacts : [impacts];
+      emittedImpacts.push(...arr);
+      return actual.applyImpacts(state, impacts);
+    },
+  };
+});
+
 vi.mock("@/store/storeUtils", () => ({
   buildProjectAndContracts: vi.fn(() => ({
     project: {
@@ -163,6 +179,7 @@ function makeState(overrides: any = {}) {
 
 describe("developFromOwnedIP", () => {
   beforeEach(() => {
+    emittedImpacts.length = 0;
     vi.clearAllMocks();
   });
 
@@ -182,14 +199,13 @@ describe("developFromOwnedIP", () => {
     expect(state.entities.projects["new-proj-1"]).toBeDefined();
   });
 
-  it("adds a news headline containing the asset title", () => {
+  it("emits a NEWS_ADDED impact containing the asset title", () => {
     useGameStore.setState({ gameState: makeState() } as any);
     const store = useGameStore.getState() as any;
     store.developFromOwnedIP("ip-1");
-    const state = useGameStore.getState().gameState as any;
-    const headlines = state.news.headlines;
-    expect(headlines.length).toBeGreaterThan(0);
-    expect(headlines.some((h: any) => h.headline.includes("Test IP"))).toBe(true);
+    const news = emittedImpacts.filter((i) => i.type === "NEWS_ADDED");
+    expect(news.length).toBeGreaterThan(0);
+    expect(news.some((i) => i.payload.headline?.includes("Test IP"))).toBe(true);
   });
 
   it("does NOT deduct funds (cash unchanged)", () => {

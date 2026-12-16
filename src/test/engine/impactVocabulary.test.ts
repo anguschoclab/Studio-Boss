@@ -24,11 +24,11 @@ function walk(dir: string, files: string[] = []): string[] {
  */
 describe("impact vocabulary discipline", () => {
   // Deliberate retentions — command types for scheduled phase wiring:
-  // - DEAL_UPDATED: pact lifecycle commands (Phase 7/T5 pact economics wiring)
   // - TV_RECOMMENDATION_STATE_UPDATED: canonical TV-recommendation record
   //   replace (Phase 10 end-to-end TV wiring)
+  // (DEAL_UPDATED graduated in Phase 6 item 8 — the pact-acceptance write
+  // paths in talentSlice now emit it through the typed reducer.)
   const RETAINED_COMMAND_TYPES = new Set([
-    "DEAL_UPDATED",
     "TV_RECOMMENDATION_STATE_UPDATED",
   ]);
 

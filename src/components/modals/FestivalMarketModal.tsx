@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Gavel, Users } from "lucide-react";
 import type { FestivalAuctionResult } from "@/engine/systems/festivals/festivalAuctionEngine";
 import { formatMoney } from "@/engine/utils";
-import { applyStateImpact } from "@/store/storeUtils";
 
 /**
  * FestivalMarketModal: presents the festival auction results for the player's
@@ -14,7 +13,7 @@ import { applyStateImpact } from "@/store/storeUtils";
  */
 export const FestivalMarketModal: React.FC = () => {
   const gameState = useGameStore((s) => s.gameState);
-  const addFunds = useGameStore((s) => s.addFunds);
+  const settleFestivalMarket = useGameStore((s) => s.settleFestivalMarket);
   const { activeModal, resolveCurrentModal } = useUIStore();
 
   const results =
@@ -37,33 +36,13 @@ export const FestivalMarketModal: React.FC = () => {
     return bid?.bidderName ?? gameState.entities.rivals[r.winnerId]?.name ?? "Unknown Studio";
   };
 
-  const settleSubmissions = (status: "selected" | "rejected") => {
-    const state = useGameStore.getState().gameState;
-    const subs = state?.industry?.festivalSubmissions;
-    if (!state || !subs?.length) return;
-    const soldIds = new Set(results.map((r) => r.projectId));
-    const updated = subs.map((s) =>
-      soldIds.has(s.projectId) && (s.status === "submitted" || s.status === "selected")
-        ? { ...s, status }
-        : s
-    );
-    useGameStore.setState({
-      gameState: applyStateImpact(state, {
-        type: "FESTIVAL_SUBMISSIONS_UPDATED",
-        payload: { submissions: updated },
-      }),
-    });
-  };
-
   const handleAccept = () => {
-    const total = results.reduce((sum, r) => sum + (r.winningAmount || 0), 0);
-    if (total > 0) addFunds(total);
-    settleSubmissions("selected");
+    settleFestivalMarket(results, "selected");
     resolveCurrentModal();
   };
 
   const handleDecline = () => {
-    settleSubmissions("rejected");
+    settleFestivalMarket(results, "rejected");
     resolveCurrentModal();
   };
 

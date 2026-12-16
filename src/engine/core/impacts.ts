@@ -14,7 +14,8 @@ import type {
   PrestigeChangedImpact,
   BuyerUpdateImpact,
   RivalUpdateImpact,
-  FranchiseUpdatedImpact,  FinanceTransactionImpact,
+  FranchiseUpdatedImpact,
+  FinanceTransactionImpact,
 } from "@/engine/types/state.types";
 
 /**
@@ -108,6 +109,49 @@ export const impacts = {
 
   decisionResolved(decisionId: string): import("../types/state.types").DecisionResolvedImpact {
     return { type: "DECISION_RESOLVED", payload: { decisionId } };
+  },
+
+  // ── Store write-path constructors (Phase 6 item 8) ─────────────────────
+  // Player actions construct batches with these and reduce them once through
+  // applyImpacts — the shared handlers own entity insertion, index
+  // synchronization, and cash arithmetic exactly once.
+
+  projectCreated(project: Project): import("../types/state.types").StateImpact {
+    return { type: "PROJECT_CREATED", payload: { project } } as import("../types/state.types").StateImpact;
+  },
+
+  contractAdded(contract: import("@/engine/types").Contract): import("../types/state.types").StateImpact {
+    return { type: "CONTRACT_ADDED", payload: { contract } } as import("../types/state.types").StateImpact;
+  },
+
+  contractRemoved(projectId: string, talentId: string): import("../types/state.types").StateImpact {
+    return { type: "CONTRACT_REMOVED", payload: { projectId, talentId } } as import("../types/state.types").StateImpact;
+  },
+
+  dealAdded(deal: import("../types/talent.types").TalentPact): import("../types/state.types").StateImpact {
+    return { type: "DEAL_UPDATED", payload: { action: "add", deal } } as import("../types/state.types").StateImpact;
+  },
+
+  vaultUpdated(vault: import("@/engine/types").IPAsset[]): import("../types/state.types").StateImpact {
+    return { type: "VAULT_UPDATED", payload: { vault } } as import("../types/state.types").StateImpact;
+  },
+
+  opportunitiesUpdated(
+    opportunities: import("../types/project.types").Opportunity[]
+  ): import("../types/state.types").StateImpact {
+    return { type: "OPPORTUNITIES_UPDATED", payload: { opportunities } } as import("../types/state.types").StateImpact;
+  },
+
+  festivalSubmissionsUpdated(
+    submissions: import("../types/project.types").FestivalSubmission[]
+  ): import("../types/state.types").StateImpact {
+    return { type: "FESTIVAL_SUBMISSIONS_UPDATED", payload: { submissions } } as import("../types/state.types").StateImpact;
+  },
+
+  studioUpdated(
+    update: Partial<import("../types/studio.types").GameState["studio"]>
+  ): import("../types/state.types").StateImpact {
+    return { type: "STUDIO_UPDATED", payload: { update } } as import("../types/state.types").StateImpact;
   },
 
 };

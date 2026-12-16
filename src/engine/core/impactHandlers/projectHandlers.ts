@@ -93,11 +93,21 @@ export function handleProjectCreated(
   const { project } = impact.payload as { project: import("@/engine/types").Project };
   const projects = { ...state.entities.projects };
   projects[project.id] = project;
+  // Keep the released index consistent with the batch-update handler: a
+  // project created directly into a released-tier state registers exactly once.
+  const isReleasedTier =
+    project.state === "released" || project.state === "post_release" || project.state === "archived";
+  const currentReleased = state.entities.releasedProjectIds ?? [];
+  const releasedProjectIds =
+    isReleasedTier && !currentReleased.includes(project.id)
+      ? [...currentReleased, project.id]
+      : state.entities.releasedProjectIds;
   return {
     ...state,
     entities: {
       ...state.entities,
       projects,
+      releasedProjectIds,
     },
   };
 }

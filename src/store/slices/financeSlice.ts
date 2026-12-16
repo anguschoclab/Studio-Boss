@@ -1,3 +1,5 @@
+import { applyImpacts } from "@/engine/core/impactReducer";
+import { impacts as I } from "@/engine/core/impacts";
 import { StateCreator } from "zustand";
 import { GameStore } from "../gameStore";
 import { WeeklyFinancialReport } from "@/engine/types";
@@ -47,15 +49,9 @@ export const createFinanceSlice: StateCreator<GameStore, [], [], FinanceSlice> =
   addFunds: (amount) => {
     set((s) => {
       if (!s.gameState) return s;
-      const newCash = s.gameState.finance.cash + amount;
+      // Typed write path — the handler owns the cash mutation exactly once.
       return {
-        gameState: {
-          ...s.gameState,
-          finance: {
-            ...s.gameState.finance,
-            cash: newCash,
-          },
-        },
+        gameState: applyImpacts(s.gameState, [I.fundsChanged(amount)]),
       };
     });
   },
