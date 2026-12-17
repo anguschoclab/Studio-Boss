@@ -16,6 +16,8 @@ function stateWithScandalFuel(
   const talent = createMockTalent({
     id: "TAL-1",
     name: "Troubled Star",
+    starMeter: 100,
+    draw: 100,
     psychology: { ego: 80, mood: 50, scandalRisk, synergyAffinities: [], synergyConflicts: [] },
   });
   const contract = createMockContract({ id: "CON-1", talentId: "TAL-1", projectId: "PRJ-1" });
