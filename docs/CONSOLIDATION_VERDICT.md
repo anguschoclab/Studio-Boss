@@ -271,18 +271,41 @@ Everything else in `docs/BUG-AUDIT.md` is resolved with measured evidence.
 - `dependabot/bun/build-b7ceb5d816` (PR #969, pre-deletion): `1bbf51f191ccb854d9e17e161179b84adcfe2ed0`
 - `backup/pre-consolidation-8f32f735` (local): `8f32f7354e88f212c4eebf17fe049bf53a2da9a4`
 
-## 5. Checkpoint items — require explicit user approval
+## 5. Checkpoint record — executed 2026-12-16/17 with explicit user approval
 
-None of the following have been performed. Each is a separate decision:
-
-1. **Push** local `main` (40+ commits ahead) to origin.
-2. **Gemini key rotation** (user-side, provider console) — prerequisite to any
-   optional history purge.
-3. **History rewrite/purge** of the leaked key — destructive, requires its own
-   approval independent of the push decision.
-4. **Repository security settings** changes (secret scanning, push protection).
-5. **Branch/PR cleanup** — the prior program already closed/deleted the remote
-   PR branches; verify current remote state before assuming anything further.
+1. **Gemini key rotation:** user confirmed **already rotated** — the leaked key
+   is dead at the provider. BUG-001 resolution path cleared.
+2. **History rewrite — executed.** `git filter-repo --replace-text` replaced
+   the key value with `GEMINI_API_KEY_REDACTED` across all 2,539 commits
+   (commit structure preserved; only the key bytes changed). First attempt
+   silently no-op'd because the rule used `:` instead of filter-repo's `==>`
+   separator — caught by the plan-required post-rewrite scan and redone.
+   Post-rewrite scan: **zero occurrences of the key pattern in all rewritten
+   history**. Pre-rewrite mirror backup retained locally at
+   `/tmp/studio-boss-prerewrite-backup.git` (local-only disaster recovery;
+   delete after acceptance). Post-rewrite integrity: typecheck 0 errors,
+   infra+TV suites green.
+3. **Force-push executed:** `git push origin main --force-with-lease` —
+   remote main `df6731a2` → `40742cbb` (rewritten). Notably, the push succeeded
+   _with push protection enabled_ — live validation that the rewritten history
+   no longer contains a scannable secret.
+   Honest limitation: GitHub retains `refs/pull/*` objects and cached views for
+   closed PRs outside any force-push's reach; since the key is already rotated
+   this is cosmetic hygiene, but a GitHub support purge request is the only way
+   to fully expunge dangling objects. Recorded, not hidden.
+4. **Security settings:** secret scanning **enabled**, push protection
+   **enabled**, dependabot security updates enabled. `validity_checks` and
+   `non_provider_patterns` could not be enabled — the API accepts the PATCH but
+   the fields remain `disabled` on this plan; the refusal is recorded here per
+   the plan, not laundered as success.
+5. **PR #969 closed** with the evidence-based rejection (typescript-eslint
+   peers `<6.1.0`; PR's own CI failed in 13s) and its branch
+   `dependabot/bun/build-b7ceb5d816` deleted (pre-deletion tip
+   `1bbf51f191ccb854d9e17e161179b84adcfe2ed0`, recorded in §4a).
+   Zero reviewed non-main branches remain — verified `git ls-remote --heads
+origin` = `main` only.
+6. **Post-rewrite head:** `40742cbb` at execution time; the verdict-update
+   commit documenting this record follows as the final push.
 
 Rollback path if anything goes wrong after push: the pre-consolidation state is
 preserved at `backup/pre-consolidation-8f32f735` (tip SHA recorded above);
