@@ -8,7 +8,7 @@ import * as utils from "@/engine/utils";
 
 describe("Consolidation Engine", () => {
   beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.5);
+    vi.spyOn(utils, "rand").mockReturnValue(0.5);
   });
 
   function makeStateWithMajors(majors: any[], otherRivals: any[] = []): GameState {
@@ -33,7 +33,7 @@ describe("Consolidation Engine", () => {
   it("returns empty array on 20% skip roll", () => {
     const richMajor = createMockRival({ id: "major-1", archetype: "major", cash: 500_000_000 });
     const state = makeStateWithMajors([richMajor]);
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.85);
+    vi.spyOn(utils, "rand").mockReturnValue(0.85);
     const impacts = tickConsolidation(state);
     expect(impacts).toHaveLength(0);
   });
@@ -48,7 +48,7 @@ describe("Consolidation Engine", () => {
     });
     const state = makeStateWithMajors([richMajor], [target]);
     // First call: skip check (≥ 0.20 to proceed), second call: roll (< 0.5 for strategic)
-    vi.spyOn(utils, "secureRandom")
+    vi.spyOn(utils, "rand")
       .mockReturnValueOnce(0.5) // skip check
       .mockReturnValueOnce(0.1); // roll → strategic acquisition
     const impacts = tickConsolidation(state);
@@ -69,7 +69,7 @@ describe("Consolidation Engine", () => {
       strength: 30,
     });
     const state = makeStateWithMajors([richMajor], [target]);
-    vi.spyOn(utils, "secureRandom")
+    vi.spyOn(utils, "rand")
       .mockReturnValueOnce(0.5) // skip check
       .mockReturnValueOnce(0.1); // roll → strategic
 
@@ -84,7 +84,7 @@ describe("Consolidation Engine", () => {
   it("respects antitrust block and produces news about freeze", () => {
     const richMajor = createMockRival({ id: "major-1", archetype: "major", cash: 500_000_000 });
     const state = makeStateWithMajors([richMajor]);
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.5);
+    vi.spyOn(utils, "rand").mockReturnValue(0.5);
 
     // Set antitrust block via simMemory
     state.simMemory = {

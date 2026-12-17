@@ -24,7 +24,7 @@ function findDistressLogImpact(impacts: StateImpact[]): DistressEvent[] | undefi
 
 describe("DistressCascade simMemory log migration", () => {
   beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.5);
+    vi.spyOn(utils, "rand").mockReturnValue(0.5);
   });
 
   describe("tickDistressCascade writes to simMemory.eventLogs.distress", () => {
@@ -133,7 +133,7 @@ describe("DistressCascade simMemory log migration", () => {
 
   describe("stage2AssetLiquidation writes to simMemory.eventLogs.distress", () => {
     it("emits log impact with backend-sale event", () => {
-      vi.spyOn(utils, "secureRandom").mockReturnValue(0.85);
+      vi.spyOn(utils, "rand").mockReturnValue(0.85);
       const seller = createMockRival({
         id: "seller-1",
         name: "Seller Studio",

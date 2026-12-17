@@ -1,6 +1,6 @@
 import { GameState, StateImpact, StreamerPlatform, RivalStudio } from "@/engine/types";
 import { RegulatorSystem } from "./RegulatorSystem";
-import { pick, secureRandom } from "../../utils";
+import { pick, rand } from "../../utils";
 import { isAcquirerBlockedByAntitrust } from "./Antitrust";
 import {} from "../../core/simMemory";
 import { impacts as I } from "../../core/impacts";
@@ -74,7 +74,7 @@ export function tickConsolidation(
   // Rivals now deploy capital proactively via FlopMechanics and other systems
 
   // Reduced skip probability for headless simulation (20% vs 60%)
-  if (majors.length === 0 || secureRandom() < 0.2) return [];
+  if (majors.length === 0 || rand() < 0.2) return [];
 
   // Prefer non-antitrust-frozen acquirers so a single dominant frozen player doesn't
   // starve the whole engine for years.
@@ -121,7 +121,7 @@ export function tickConsolidation(
   ) as StreamerPlatform[];
 
   // Choose acquisition type
-  const roll = secureRandom();
+  const roll = rand();
   if (roll < 0.5 && targets.length > 0) {
     const target = pick(targets);
     const cost = target.cash + target.strength * 2_000_000;

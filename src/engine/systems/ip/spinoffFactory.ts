@@ -1,5 +1,5 @@
 import { Project, TvFormatKey, BudgetTierKey, UnscriptedFormatKey } from "../../types";
-import { secureRandom } from "../../utils";
+import { rand } from "../../utils";
 
 /**
  * Spinoff Factory.
@@ -96,10 +96,10 @@ export function generateSpinoffProposal(
   relatedCount: number = 0
 ): Partial<Project> {
   const pool = SPINOFF_TEMPLATES[status];
-  const template = pool[Math.floor(secureRandom() * pool.length)];
+  const template = pool[Math.floor(rand() * pool.length)];
 
   // Standard Sequel Check: If healthy and not reached many entries
-  if (status === "HEALTHY" && secureRandom() > 0.5) {
+  if (status === "HEALTHY" && rand() > 0.5) {
     const sequelNum = relatedCount + 2;
     return {
       title: `${sourceProject.title} ${sequelNum}`,

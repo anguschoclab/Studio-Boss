@@ -8,7 +8,7 @@ import {
   AgencyMotivation,
   MotivationProfile,
 } from "@/engine/types";
-import { pick, randRange, secureRandom, generateId } from "../utils";
+import { pick, randRange, rand, generateId } from "../utils";
 
 const POWERHOUSE_PREFIXES = [
   "United Global",
@@ -157,7 +157,7 @@ export function generateAgencies(count: number): Agency[] {
     let archetype: AgencyArchetype;
     let actualName: string;
 
-    const r = secureRandom();
+    const r = rand();
 
     if (i < 2) {
       archetype = "powerhouse";

@@ -62,7 +62,7 @@ describe("Antitrust System", () => {
         entities: { projects: {}, talents: {}, contracts: {}, rivals } as any,
       });
 
-      // First call triggers an action (secureRandom returns 0.001 ≤ 0.005)
+      // First call triggers an action (rand returns 0.001 ≤ 0.005)
       tickAntitrust(state, mockRng);
       // Second call should be blocked by cooldown (260 weeks) — simMemory carries lastActionWeek
       const impacts2 = tickAntitrust(

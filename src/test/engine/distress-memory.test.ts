@@ -48,7 +48,7 @@ function makeState(simMemory?: unknown): GameState {
 
 describe("distress cascade simMemory", () => {
   beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.5);
+    vi.spyOn(utils, "rand").mockReturnValue(0.5);
     vi.spyOn(utils, "pick").mockReturnValue({ id: "r2", name: "r2", cash: 500_000_000 } as any);
   });
 

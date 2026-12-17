@@ -1,5 +1,5 @@
 import { GameState, RivalStudio, StateImpact } from "@/engine/types";
-import { secureRandom, randRange, pick } from "../../utils";
+import { rand, randRange, pick } from "../../utils";
 import { getMarketHeat, getMarketRegime, getBudgetInflation } from "./MacroCycle";
 
 /**
@@ -62,7 +62,7 @@ function chooseName(usedNames: Set<string>, pool: string[], suffixPool: string[]
     const n = `${pick(pool)} ${pick(suffixPool)}`;
     if (!usedNames.has(n)) return n;
   }
-  return `${pick(pool)} ${pick(suffixPool)} ${Math.floor(secureRandom() * 999)}`;
+  return `${pick(pool)} ${pick(suffixPool)} ${Math.floor(rand() * 999)}`;
 }
 
 function makeIndie(state: GameState, usedNames: Set<string>): RivalStudio {
@@ -70,15 +70,15 @@ function makeIndie(state: GameState, usedNames: Set<string>): RivalStudio {
   const cash = randRange(50_000_000, 200_000_000) * inflation;
   const name = chooseName(usedNames, INDIE_NAMES, INDIE_SUFFIX);
   return {
-    id: `indie-${state.week}-${Math.floor(secureRandom() * 1e6)}`,
+    id: `indie-${state.week}-${Math.floor(rand() * 1e6)}`,
     name,
     motto: "Art over algorithms.",
     archetype: "indie",
     foundedWeek: state.week,
     parentBrand: name.split(" ")[0],
-    strength: 25 + Math.floor(secureRandom() * 20),
+    strength: 25 + Math.floor(rand() * 20),
     cash,
-    prestige: 55 + Math.floor(secureRandom() * 25),
+    prestige: 55 + Math.floor(rand() * 25),
     recentActivity: "A prestige-focused boutique launches amid industry downturn.",
     projects: {},
     contracts: [],
@@ -96,15 +96,15 @@ function makeDisruptor(state: GameState, usedNames: Set<string>): RivalStudio {
   const cash = randRange(500_000_000, 2_000_000_000) * inflation;
   const name = chooseName(usedNames, DISRUPTOR_NAMES, suffix);
   return {
-    id: `disruptor-${state.week}-${Math.floor(secureRandom() * 1e6)}`,
+    id: `disruptor-${state.week}-${Math.floor(rand() * 1e6)}`,
     name,
     motto: "Scale changes everything.",
     archetype: "mid-tier",
     foundedWeek: state.week,
     parentBrand: name.split(" ")[0],
-    strength: 55 + Math.floor(secureRandom() * 25),
+    strength: 55 + Math.floor(rand() * 25),
     cash,
-    prestige: 30 + Math.floor(secureRandom() * 20),
+    prestige: 30 + Math.floor(rand() * 20),
     recentActivity: "A tech-adjacent entrant launches with platform ambitions.",
     projects: {},
     contracts: [],
@@ -124,7 +124,7 @@ export function tickRivalSpawner(state: GameState): StateImpact[] {
   // Baseline 2%/week spawn chance per missing slot, amplified when below hard floor.
   const urgency = count < MIN_FLOOR ? 3.0 : 1.0;
   const pSpawn = Math.min(0.6, 0.03 * deficit * urgency);
-  if (secureRandom() > pSpawn) return impacts;
+  if (rand() > pSpawn) return impacts;
 
   const heat = getMarketHeat(state.week);
   const regime = getMarketRegime(state.week);
@@ -145,7 +145,7 @@ export function tickRivalSpawner(state: GameState): StateImpact[] {
   }
   state.market.buyers.forEach((b) => usedNames.add(b.name));
 
-  const isIndie = secureRandom() < indieWeight;
+  const isIndie = rand() < indieWeight;
   const newRival = isIndie ? makeIndie(state, usedNames) : makeDisruptor(state, usedNames);
 
   impacts.push({
@@ -184,7 +184,7 @@ export function tickHardBankruptcy(state: GameState): StateImpact[] {
     const deeplyInsolvent = (r.cash || 0) < -300_000_000 && r.strength < 25;
     if (!deeplyInsolvent) continue;
     // 8% weekly conversion from flagged to hard-bankrupt once truly in distress.
-    if (secureRandom() > 0.08) continue;
+    if (rand() > 0.08) continue;
     impacts.push({
       type: "RIVAL_REMOVED",
       payload: { rivalId: r.id },

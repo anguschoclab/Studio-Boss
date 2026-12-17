@@ -21,7 +21,7 @@ function findShingleLogImpact(impacts: StateImpact[]): ShingleLogEntry[] | undef
 
 describe("ShingleSystem simMemory log migration", () => {
   beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.5);
+    vi.spyOn(utils, "rand").mockReturnValue(0.5);
   });
 
   it("cancelHighestOverheadDeal writes to simMemory.eventLogs.shingle via INDUSTRY_UPDATE", () => {

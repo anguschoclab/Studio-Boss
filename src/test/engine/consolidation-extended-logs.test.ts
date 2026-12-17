@@ -22,8 +22,10 @@ function findConsolidationLogImpact(impacts: StateImpact[]): ConsolidationEvent[
 
 describe("ConsolidationEngine simMemory log migration", () => {
   beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.3);
-    vi.spyOn(utils, "rand").mockReturnValue(0);
+    // Single ambient stream post-consolidation: 0.3 both passes the 0.2
+    // skip-check and selects the strategic path (roll < 0.5) — reproducing
+    // the original split-mock semantics exactly.
+    vi.spyOn(utils, "rand").mockReturnValue(0.3);
     vi.spyOn(RegulatorSystem, "isBlocked").mockReturnValue({ blocked: false, sharePreview: 0 });
   });
 
@@ -56,7 +58,7 @@ describe("ConsolidationEngine simMemory log migration", () => {
       } as any,
     });
 
-    // secureRandom 0.5 → strategic M&A path (roll < 0.5)
+    // roll 0.3 < 0.5 → strategic M&A path
     const impacts = tickConsolidation(state);
     const log = findConsolidationLogImpact(impacts);
 

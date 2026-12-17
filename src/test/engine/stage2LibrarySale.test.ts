@@ -62,7 +62,7 @@ function makeStage2State(): GameState {
 describe("stage2AssetLiquidation — library sale rightsOwner", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.6);
+    vi.spyOn(utils, "rand").mockReturnValue(0.6);
   });
 
   it("sets rightsOwner to RIVAL when a rival buyer exists", () => {

@@ -1,6 +1,6 @@
 import { GameState, RivalStudio, StateImpact, StreamerPlatform } from "@/engine/types";
 import { BrandSystem } from "../../generators/BrandSystem";
-import { secureRandom, randRange } from "../../utils";
+import { rand, randRange } from "../../utils";
 import { ARCHETYPES } from "../../data/archetypes";
 import { generateMotto } from "../../generators/names";
 
@@ -33,20 +33,20 @@ export function tickIndustryUpstarts(state: GameState): StateImpact[] {
   const MIN_STREAMERS = 10;
 
   // Spawn Studio Upstart
-  if (currentRivals < MIN_RIVALS && secureRandom() < 0.1) {
+  if (currentRivals < MIN_RIVALS && rand() < 0.1) {
     const ident = BrandSystem.generateIdentity(usedNames);
     const name = BrandSystem.getStudioName(ident);
     const archetype: import("@/engine/types").ArchetypeKey = "indie"; // Upstarts usually start small
     const archData = ARCHETYPES[archetype];
 
     const newStudio: RivalStudio = {
-      id: `upstart-studio-${Math.floor(secureRandom() * 1_000_000_000)}`,
+      id: `upstart-studio-${Math.floor(rand() * 1_000_000_000)}`,
       name,
       motto: generateMotto(),
       archetype,
       foundedWeek: state.week,
       parentBrand: ident.core,
-      strength: 30 + Math.floor(secureRandom() * 20),
+      strength: 30 + Math.floor(rand() * 20),
       cash: archData.startingCash * 0.8,
       prestige: 50 + Math.floor(randRange(0, 20)),
       recentActivity: "A new boutique studio enters the fray with big ambitions.",
@@ -75,12 +75,12 @@ export function tickIndustryUpstarts(state: GameState): StateImpact[] {
   }
 
   // Spawn Streamer Upstart
-  if (currentStreamers < MIN_STREAMERS && secureRandom() < 0.1) {
+  if (currentStreamers < MIN_STREAMERS && rand() < 0.1) {
     const ident = BrandSystem.generateIdentity(usedNames);
     const name = BrandSystem.getStreamingName(ident);
 
     const newStreamer: StreamerPlatform = {
-      id: `upstart-streamer-${Math.floor(secureRandom() * 1_000_000_000)}`,
+      id: `upstart-streamer-${Math.floor(rand() * 1_000_000_000)}`,
       name,
       archetype: "streamer",
       foundedWeek: state.week,

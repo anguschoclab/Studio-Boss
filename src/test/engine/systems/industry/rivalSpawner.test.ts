@@ -18,7 +18,7 @@ function makeRivalDict(
 
 describe("RivalSpawner", () => {
   beforeEach(() => {
-    vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
+    vi.spyOn(utils, "rand").mockReturnValue(0.001);
   });
 
   describe("tickRivalSpawner", () => {
@@ -36,7 +36,7 @@ describe("RivalSpawner", () => {
         week: 50,
         entities: { projects: {}, talents: {}, contracts: {}, rivals: makeRivalDict(5) } as any,
       });
-      vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
+      vi.spyOn(utils, "rand").mockReturnValue(0.001);
       const impacts = tickRivalSpawner(state);
       const hasIndustryUpdate = impacts.some((i) => i.type === "RIVAL_ADDED");
       const hasNews = impacts.some((i) => i.type === "NEWS_ADDED");
@@ -49,7 +49,7 @@ describe("RivalSpawner", () => {
         week: 50,
         entities: { projects: {}, talents: {}, contracts: {}, rivals: makeRivalDict(5) } as any,
       });
-      vi.spyOn(utils, "secureRandom").mockReturnValue(0.999);
+      vi.spyOn(utils, "rand").mockReturnValue(0.999);
       const impacts = tickRivalSpawner(state);
       expect(impacts).toHaveLength(0);
     });
@@ -59,7 +59,7 @@ describe("RivalSpawner", () => {
         week: 50,
         entities: { projects: {}, talents: {}, contracts: {}, rivals: {} } as any,
       });
-      vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
+      vi.spyOn(utils, "rand").mockReturnValue(0.001);
       expect(() => tickRivalSpawner(state)).not.toThrow();
     });
   });
@@ -86,7 +86,7 @@ describe("RivalSpawner", () => {
         week: 50,
         entities: { projects: {}, talents: {}, contracts: {}, rivals } as any,
       });
-      vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
+      vi.spyOn(utils, "rand").mockReturnValue(0.001);
       const impacts = tickHardBankruptcy(state);
       const hasBankruptcy = impacts.some((i) => i.type === "RIVAL_REMOVED");
       const hasNews = impacts.some(
@@ -102,7 +102,7 @@ describe("RivalSpawner", () => {
         week: 50,
         entities: { projects: {}, talents: {}, contracts: {}, rivals } as any,
       });
-      vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
+      vi.spyOn(utils, "rand").mockReturnValue(0.001);
       const impacts = tickHardBankruptcy(state);
       expect(impacts).toHaveLength(0);
     });
@@ -125,7 +125,7 @@ describe("RivalSpawner", () => {
         week: 50,
         entities: { projects: {}, talents: {}, contracts: {}, rivals } as any,
       });
-      vi.spyOn(utils, "secureRandom").mockReturnValue(0.001);
+      vi.spyOn(utils, "rand").mockReturnValue(0.001);
       const impacts = tickHardBankruptcy(state);
       const bankruptcyImpacts = impacts.filter((i) => i.type === "RIVAL_REMOVED");
       expect(bankruptcyImpacts.length).toBe(1);

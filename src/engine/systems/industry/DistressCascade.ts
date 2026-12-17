@@ -7,7 +7,7 @@ import {
   Franchise,
   Project,
 } from "@/engine/types";
-import { pick, secureRandom } from "../../utils";
+import { pick, rand } from "../../utils";
 import { getMarketHeat } from "./MacroCycle";
 import { isAcquirerBlockedByAntitrust } from "./Antitrust";
 import { cancelHighestOverheadDeal } from "../deals/ShingleSystem";
@@ -439,7 +439,7 @@ export function stage2AssetLiquidation(
   // layoffs, backlot sale, or platform divestiture. Talent are free-agents on per-project
   // contracts (see talent.types.ts Contract) — there is no studio payroll to shed.
   const ownsPlatform = (seller.ownedPlatforms || []).length > 0;
-  const roll = secureRandom();
+  const roll = rand();
 
   // Shingle-cancellation branch: if the rival has an overhead deal, there's a real-world
   // precedent (WB dropping first-looks during 2023 cuts) to use it as the first-stage-2 move.
@@ -504,7 +504,7 @@ export function stage2AssetLiquidation(
 
   if (roll < 0.36) {
     // Backlot / facility sale — flat one-time, prestige tax.
-    const proceeds = Math.round(50_000_000 + secureRandom() * 150_000_000);
+    const proceeds = Math.round(50_000_000 + rand() * 150_000_000);
     impacts.push(
       I.financeTransaction(proceeds, "Backlot sale", seller.id),
       I.rivalUpdated(seller.id, {}, { prestige: -10 })
@@ -613,7 +613,7 @@ export function stage2AssetLiquidation(
         buyers.length > 0
           ? selectStrategicBuyer(state, buyers, "vault", ownedAssets[0]?.id || "")
           : undefined;
-      const bundleSize = Math.min(ownedAssets.length, 3 + Math.floor(secureRandom() * 4));
+      const bundleSize = Math.min(ownedAssets.length, 3 + Math.floor(rand() * 4));
       const bundle = ownedAssets.slice(0, bundleSize);
       const rawValue = bundle.reduce((s, a) => s + (a.baseValue || 50_000_000), 0);
       const prestigeMult = 0.8 + (seller.prestige || 30) / 100;
@@ -680,7 +680,7 @@ export function stage2AssetLiquidation(
       (seller.prestige || 30) * 2_000_000 + (seller.strength || 30) * 1_500_000;
     const proceeds = Math.max(
       50_000_000,
-      Math.min(300_000_000, Math.round(franchiseProxy * (0.4 + secureRandom() * 0.4)))
+      Math.min(300_000_000, Math.round(franchiseProxy * (0.4 + rand() * 0.4)))
     );
     impacts.push(I.financeTransaction(proceeds, "Slate-backend financing", seller.id));
     impacts.push(
@@ -707,7 +707,7 @@ export function stage2AssetLiquidation(
 
   // Layoffs / overhead cuts — trim non-talent staff (execs, dev, marketing, post).
   // Smaller cash recovery than asset sales, prestige and morale tax.
-  const proceeds = Math.round(20_000_000 + secureRandom() * 60_000_000);
+  const proceeds = Math.round(20_000_000 + rand() * 60_000_000);
   impacts.push(
     I.financeTransaction(proceeds, "Overhead layoffs", seller.id),
     I.rivalUpdated(seller.id, {}, { prestige: -5 })
@@ -773,7 +773,7 @@ function stage3DistressedMA(
     50_000_000,
     (target.strength || 20) * 2_000_000 + (target.prestige || 30) * 500_000
   );
-  const price = Math.round(assetValue * (0.3 + secureRandom() * 0.2));
+  const price = Math.round(assetValue * (0.3 + rand() * 0.2));
 
   impacts.push(
     I.financeTransaction(-price, `Rescue acquisition of ${target.name}`, acquirer.id),

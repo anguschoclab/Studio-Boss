@@ -16,15 +16,15 @@ function walk(dir: string, files: string[] = []): string[] {
 /**
  * T3 — RNG boundary contract (source scan).
  *
- * The ambient engine stream (`rand`, `generateId`, `randRange`, `pick`,
- * `secureRandom` from engine/utils) is a legacy compatibility layer confined
+ * The ambient engine stream (`rand`, `generateId`, `randRange`, `pick`
+ * from engine/utils) is a legacy compatibility layer confined
  * to atomic engine boundaries: world initialization and the weekly tick.
  * Store, UI, and persistence layers must never consume it — player-action
  * randomness flows through explicit RandomGenerator instances threaded from
  * the persisted rngState.
  */
 describe("RNG boundary", () => {
-  const AMBIENT_TOKENS = /\b(generateId|randRange|secureRandom)\s*\(|\b(rand|pick)\s*\(/;
+  const AMBIENT_TOKENS = /\b(generateId|randRange|rand|pick)\s*\(/;
 
   function ambientConsumersIn(dirs: string[]): string[] {
     const violations: string[] = [];

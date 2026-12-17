@@ -90,16 +90,6 @@ export function generateId(prefix: string = ""): string {
 }
 
 /**
- * Legacy alias for rand() — same ambient stream, same boundary contract.
- * Retained for compatibility with pre-consolidation call sites; new code
- * inside tick/init boundaries should call rand() directly, and anything
- * outside those boundaries must use an explicit RandomGenerator instead.
- */
-export function secureRandom(): number {
-  return rand();
-}
-
-/**
  * Randomly selects an element from an array using the engine's PRNG.
  *
  * @param arr - The array to pick from
