@@ -12,7 +12,7 @@ import {
 } from "@/engine/types";
 import { getContractsByTalentId } from "../../utils";
 import { defaultSimMemory } from "../simMemory";
-import { isPlayerOwner } from "../../utils/ownership";
+import { isPlayerOwner, isPlayerProject } from "../../utils/ownership";
 
 /**
  * Industry-related impact handlers
@@ -23,10 +23,6 @@ export function handleScandalAdded(state: GameState, impact: StateImpact): GameS
   const { scandal } = impact.payload as {
     scandal: import("@/engine/types/talent.types").Scandal;
   };
-  let newPrestige = state.studio.prestige;
-
-  const prestigeHit = Math.floor((scandal.severity / 5) * 3.0);
-  newPrestige = Math.max(0, newPrestige - prestigeHit);
 
   const projectIds = new Set<string>();
   const scandalTalentContracts = getContractsByTalentId(
@@ -37,6 +33,22 @@ export function handleScandalAdded(state: GameState, impact: StateImpact): GameS
   for (const c of scandalTalentContracts) {
     projectIds.add(c.projectId);
   }
+
+  // Prestige damage is attachment-gated (BUG-017): scandals tarnish the
+  // player studio only when the talent is contracted on a player project.
+  // Industry scandals involving rival or unattached talent are tabloid
+  // noise for the player — they never tax player prestige.
+  let attachedToPlayerProject = false;
+  for (const pid of projectIds) {
+    const project = state.entities.projects[pid];
+    if (project && isPlayerProject(state, project)) {
+      attachedToPlayerProject = true;
+      break;
+    }
+  }
+
+  const prestigeHit = attachedToPlayerProject ? Math.floor((scandal.severity / 5) * 3.0) : 0;
+  const newPrestige = Math.max(0, state.studio.prestige - prestigeHit);
 
   let projects = state.entities.projects;
 

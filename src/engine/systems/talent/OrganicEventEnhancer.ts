@@ -2,6 +2,7 @@ import { GameState, StateImpact, Project } from "../../types";
 import { RandomGenerator } from "../../utils/rng";
 import { TalentRelationship } from "../../types/relationship.types";
 import { getContractsByProjectId } from "../../utils";
+import { createScandal } from "../scandals/createScandal";
 
 /**
  * Organic Event Enhancer
@@ -195,16 +196,15 @@ export function generateRelationshipScandals(
         impacts.push({
           type: "SCANDAL_ADDED",
           payload: {
-            scandal: {
-              id: rng.uuid("SND"),
+            scandal: createScandal({
+              rng,
+              week: state.week,
               talentId: romance.talentAId,
-              weekDiscovered: state.week,
               type: "personal",
               description: `${talentA.name} rumored to be having an affair with ${talentB.name}`,
               severity: 75,
               weeksRemaining: 4,
-              isPublic: true,
-            },
+            }),
           },
         });
 
@@ -212,16 +212,15 @@ export function generateRelationshipScandals(
         impacts.push({
           type: "SCANDAL_ADDED",
           payload: {
-            scandal: {
-              id: rng.uuid("SND"),
+            scandal: createScandal({
+              rng,
+              week: state.week,
               talentId: romance.talentBId,
-              weekDiscovered: state.week,
               type: "personal",
               description: `${talentB.name} involved in affair scandal with ${talentA.name}`,
               severity: 75,
               weeksRemaining: 4,
-              isPublic: true,
-            },
+            }),
           },
         });
 

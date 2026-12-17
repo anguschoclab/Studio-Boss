@@ -1,6 +1,7 @@
 import { PROMOTION_MEMORY_WEEKS } from "../lifecycle/retentionPolicy";
 import { GameState, StateImpact, Talent, Project } from "../../types";
 import { RandomGenerator } from "../../utils/rng";
+import { createScandal } from "../scandals/createScandal";
 import { getContractsByProjectId } from "../../utils";
 import {
   TalkShowAppearance,
@@ -45,7 +46,9 @@ const PHOTOSHOOT_TYPES: PhotoshootType[] = [
 // Performance factors
 const BASE_PERFORMANCE = 50;
 const CHARISMA_BONUS = 15;
-const SCANDAL_RISK_BASE = 5;
+// BUG-017 calibration: trimmed 5 -> 1 so appearances scandalize rarely
+// (difficult-personality/show-type modifiers still dominate the risk).
+const SCANDAL_RISK_BASE = 1;
 
 /**
  * Generate talk show appearance for a talent
@@ -324,16 +327,15 @@ export function tickMarketingPromotionSystem(
           impacts.push({
             type: "SCANDAL_ADDED",
             payload: {
-              scandal: {
-                id: rng.uuid("SCD"),
+              scandal: createScandal({
+                rng,
+                week: state.week,
                 talentId: talent.id,
                 type: "personal",
                 severity: 60,
                 weeksRemaining: 6,
                 description: `${talent.name} made controversial remarks during their ${appearance.showName} appearance`,
-                isPublic: true,
-                weekDiscovered: state.week,
-              },
+              }),
             },
           });
         }

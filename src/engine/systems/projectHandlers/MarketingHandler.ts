@@ -1,5 +1,6 @@
 import { Project, Contract, Talent, StateImpact, MarketingCampaign } from "@/engine/types";
 import { RandomGenerator } from "../../utils/rng";
+import { createScandal } from "../scandals/createScandal";
 
 type ExtendedMarketingAngle =
   | import("@/engine/types").MarketingAngle
@@ -73,7 +74,8 @@ export function handleMarketingPhase(
   p: Project,
   talentPool: Record<string, Talent>,
   projectContracts: Contract[],
-  rng: RandomGenerator
+  rng: RandomGenerator,
+  week: number
 ): StateImpact[] {
   const impacts: StateImpact[] = [];
   let newBuzz = p.buzz;
@@ -87,16 +89,15 @@ export function handleMarketingPhase(
           impacts.push({
             type: "SCANDAL_ADDED",
             payload: {
-              scandal: {
-                id: rng.uuid("SND"),
+              scandal: createScandal({
+                rng,
+                week,
                 type: "director_speaks_out",
                 talentId: director.id,
                 severity: 70,
                 weeksRemaining: 8,
                 description: `Renowned director ${director.name} has publicly disowned the studio's "sanitized" cut of "${p.title}", claiming their creative vision was compromised for commercial gain.`,
-                isPublic: true,
-                weekDiscovered: 0,
-              },
+              }),
             },
           });
           newBuzz = Math.max(0, p.buzz - 15);

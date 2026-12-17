@@ -39,6 +39,11 @@ export function generateCrisis(project: Project): StateImpact[] | null {
 }
 
 export function checkAndTriggerCrisis(project: Project): StateImpact[] | null {
+  // Clobber guard: a project already carrying an unresolved crisis keeps
+  // it — resolveCrisis and CrisisModal both read the LIVE activeCrisis, so
+  // overwriting would strand the first crisis without a player decision.
+  if (project.activeCrisis && !project.activeCrisis.resolved) return null;
+
   // 3% base chance of a production crisis per week
   if (rand() < 0.03) {
     return generateCrisis(project);

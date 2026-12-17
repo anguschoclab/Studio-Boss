@@ -85,7 +85,13 @@ describe("emitter conformance — ambient GeneratorModule", () => {
       id: "TAL-1",
       starMeter: 100,
       draw: 100,
-      psychology: { ego: 50, mood: 50, scandalRisk: 100, synergyAffinities: [], synergyConflicts: [] },
+      psychology: {
+        ego: 50,
+        mood: 50,
+        scandalRisk: 100,
+        synergyAffinities: [],
+        synergyConflicts: [],
+      },
     });
     const state = createMockGameState({
       week: 9,
@@ -151,7 +157,12 @@ describe("emitter conformance — MarketingHandler director disowning", () => {
       name: "Auteur",
       directorArchetype: "auteur",
     } as Partial<ReturnType<typeof createMockTalent>>);
-    const contract = createMockContract({ id: "CON-1", talentId: "DIR-1", projectId: "PRJ-1", role: "director" });
+    const contract = createMockContract({
+      id: "CON-1",
+      talentId: "DIR-1",
+      projectId: "PRJ-1",
+      role: "director",
+    });
     const project = createMockProject({
       id: "PRJ-1",
       title: "Sanitized Film",
@@ -164,7 +175,8 @@ describe("emitter conformance — MarketingHandler director disowning", () => {
           project,
           { "DIR-1": director },
           [contract],
-          new RandomGenerator(seed)
+          new RandomGenerator(seed),
+          state.week
         );
         const scandals = scandalsFrom(impacts);
         if (scandals.length > 0) return scandals;
@@ -182,7 +194,13 @@ describe("emitter conformance — ratingEditing director backlash", () => {
     const director = createMockTalent({
       id: "DIR-1",
       name: "Auteur",
-      psychology: { ego: 80, mood: 30, scandalRisk: 50, synergyAffinities: [], synergyConflicts: [] },
+      psychology: {
+        ego: 80,
+        mood: 30,
+        scandalRisk: 50,
+        synergyAffinities: [],
+        synergyConflicts: [],
+      },
     });
     const project = createMockProject({ id: "PRJ-1", title: "Edited Film" });
     const state = createMockGameState({

@@ -79,7 +79,11 @@ describe("crises system", () => {
 
     it("should trigger a typed crisis impact in production with rand probability", () => {
       vi.spyOn(utils, "rand").mockReturnValue(0.01);
-      const impacts = checkAndTriggerCrisis(mockProject);
+      // generation requires a crisis-free project — the shared fixture carries
+      // an unresolved crisis for the resolveCrisis tests, which the clobber
+      // guard (correctly) treats as suppressing new generation.
+      const crisisFreeProject = { ...mockProject, activeCrisis: undefined };
+      const impacts = checkAndTriggerCrisis(crisisFreeProject as unknown as Project);
       expect(impacts).not.toBeNull();
       const projectUpdate = impacts!.find((i) => i.type === "PROJECT_UPDATED");
       expect(projectUpdate).toBeDefined();

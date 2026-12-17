@@ -41,13 +41,25 @@ describe("fame-weighted tabloid attention", () => {
       id: "STAR",
       starMeter: 95,
       draw: 95,
-      psychology: { ego: 50, mood: 50, scandalRisk: 60, synergyAffinities: [], synergyConflicts: [] },
+      psychology: {
+        ego: 50,
+        mood: 50,
+        scandalRisk: 60,
+        synergyAffinities: [],
+        synergyConflicts: [],
+      },
     });
     const nobody = createMockTalent({
       id: "NOBODY",
       starMeter: 2,
       draw: 5,
-      psychology: { ego: 50, mood: 50, scandalRisk: 60, synergyAffinities: [], synergyConflicts: [] },
+      psychology: {
+        ego: 50,
+        mood: 50,
+        scandalRisk: 60,
+        synergyAffinities: [],
+        synergyConflicts: [],
+      },
     });
     const seeds = Array.from({ length: 52 }, (_, i) => i + 1);
 
@@ -68,7 +80,13 @@ describe("concurrent-scandal dedup", () => {
       id: "TAL-1",
       starMeter: 100,
       draw: 100,
-      psychology: { ego: 50, mood: 50, scandalRisk: 100, synergyAffinities: [], synergyConflicts: [] },
+      psychology: {
+        ego: 50,
+        mood: 50,
+        scandalRisk: 100,
+        synergyAffinities: [],
+        synergyConflicts: [],
+      },
     });
     const active: Scandal = {
       id: "SND-existing",
@@ -80,7 +98,10 @@ describe("concurrent-scandal dedup", () => {
     const state = poolState([talent], [active]);
     // even at maximum risk and meter across many rolls, no second concurrent
     // scandal may be generated for this talent.
-    const spawns = countSpawns(state, Array.from({ length: 200 }, (_, i) => i + 1));
+    const spawns = countSpawns(
+      state,
+      Array.from({ length: 200 }, (_, i) => i + 1)
+    );
     expect(spawns).toBe(0);
   });
 });
@@ -107,12 +128,12 @@ describe("studio attention modifier — bounded, sub-linear", () => {
 
 describe("aggregate cadence — rare & memorable coverage band", () => {
   it("pool-scale spawn rate lands in the 4-6% equilibrium coverage band", () => {
-    // synthetic pool mirroring a mature low-peak fame distribution:
-    // 80% working unknowns, 15% recognized, 5% stars.
+    // synthetic pool mirroring the measured mature-pool distribution
+    // (probe-meter-dist, week 25): meter mean ~46.5, p10 ~31, p90 ~62;
+    // scandalRisk uniform-ish mean ~48.5.
     const talents: Talent[] = [];
     for (let i = 0; i < 500; i++) {
-      const band = i % 100;
-      const meter = band < 80 ? 5 + (i % 25) : band < 95 ? 30 + (i % 30) : 60 + (i % 40);
+      const meter = 30 + ((i * 53) % 40); // uniform-ish 30-69, mean ~50
       talents.push(
         createMockTalent({
           id: `TAL-${i}`,
@@ -130,7 +151,10 @@ describe("aggregate cadence — rare & memorable coverage band", () => {
     }
     const state = poolState(talents);
     const WEEKS = 40;
-    const spawns = countSpawns(state, Array.from({ length: WEEKS }, (_, i) => i * 131 + 7));
+    const spawns = countSpawns(
+      state,
+      Array.from({ length: WEEKS }, (_, i) => i * 131 + 7)
+    );
 
     // coverage ~= per-talent-week spawn rate x mean duration (8w).
     // 4-6% coverage band => rate in [0.5%, 0.75%] per talent-week.

@@ -5,6 +5,7 @@ import { hasCreativeControl } from "../directors";
 import { evaluateRegionalRatings } from "./regionalRatings";
 import { evaluateRating } from "./ratingEvaluation";
 import { RandomGenerator } from "../../utils/rng";
+import { createScandal } from "../scandals/createScandal";
 
 export interface EditRatingResult {
   success: boolean;
@@ -186,17 +187,22 @@ export function requestStudioEdit(
             : 0;
 
       if (scandalChance > 0 && rng.next() < scandalChance) {
+        const severity = 40 + Math.floor(rng.next() * 40);
+        const weeksRemaining = 3 + Math.floor(rng.next() * 4);
+        const directorName = director.name;
         impacts.push(
           {
             type: "SCANDAL_ADDED",
             payload: {
-              scandal: {
-                id: rng.uuid("SND"),
+              scandal: createScandal({
+                rng,
+                week: state.week,
                 talentId: request.directorId,
-                severity: 40 + Math.floor(rng.next() * 40),
+                severity,
                 type: "director_speaks_out",
-                weeksRemaining: 3 + Math.floor(rng.next() * 4),
-              } as import("@/engine/types").Scandal,
+                weeksRemaining,
+                description: `${directorName} has publicly disowned the studio-mandated edit, claiming creative interference.`,
+              }),
             },
           },
           {
