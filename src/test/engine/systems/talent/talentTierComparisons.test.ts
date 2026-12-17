@@ -300,8 +300,8 @@ describe("TalentTier string comparisons (cross-system)", () => {
       const rng = makeMockRng(0.001); // low rng to trigger photoshoot
       const impacts = tickMarketingPromotionSystem(state, rng);
       // With A_LIST, photoshootChance = PHOTOSHOOT_CHANCE * 2
-      // Look for a PHOTOSHOOT_CREATED impact
-      const _photoshoot = impacts.find((i: any) => i.type === "PHOTOSHOOT_CREATED");
+      // Creation emits in batch form post-consolidation
+      const _photoshoot = impacts.find((i: any) => i.type === "PHOTOSHOOTS_BATCH_CREATED");
       // May or may not trigger depending on PHOTOSHOOT_CHANCE base value
       // But the test verifies the code runs without crashing on tier comparison
       expect(impacts).toBeDefined();

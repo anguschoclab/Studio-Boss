@@ -63,6 +63,10 @@ describe("impact vocabulary discipline", () => {
   it("deleted vocabulary stays deleted", () => {
     // Verdict executed: these were never emitted and carry no wiring intent.
     for (const deleted of [
+      // Creation is always batched (batch conversion in the BUG-008 perf
+      // work) — singular types carry no remaining wiring intent.
+      "TALK_SHOW_APPEARANCE_CREATED",
+      "PHOTOSHOOT_CREATED",
       "FORMAT_LICENSED",
       "SYNC_M_A_FUNDS",
       "AWARD_WON",

@@ -372,6 +372,82 @@ describe("tickBiographyGenerator", () => {
     expect((impacts[0] as any).payload?.updates[0].talentId).toBe("t1");
   });
 
+  it("does not regenerate when bio already reflects the active scandal", () => {
+    // Content-driven trigger: a bio carrying the scandal prose needs no
+    // regeneration for the scandal's remaining duration — the interior
+    // regenerations were byte-identical prose at measured dominant cost.
+    const talent = createMockTalent("t1", {
+      bio: "Award winner. Recently navigated through personal challenges that captured public attention.",
+    });
+    const state = createMockState({
+      entities: {
+        projects: {},
+        releasedProjectIds: [],
+        talents: { t1: talent },
+        contracts: {},
+        rivals: {},
+        contractsByProjectId: {},
+        contractsByTalentId: {},
+      },
+      industry: {
+        families: [],
+        agencies: [],
+        agents: [],
+        scandals: [
+          {
+            id: "sc1",
+            talentId: "t1",
+            severity: 60,
+            type: "personal",
+            weeksRemaining: 3,
+          },
+        ],
+      },
+    });
+    const impacts = tickBiographyGenerator(state, rng());
+    expect(impacts).toEqual([]);
+  });
+
+  it("regenerates to clear stale scandal prose after the scandal resolves", () => {
+    const talent = createMockTalent("t1", {
+      bio: "Award winner. Recently navigated through personal challenges that captured public attention.",
+    });
+    const state = createMockState({
+      entities: {
+        projects: {},
+        releasedProjectIds: [],
+        talents: { t1: talent },
+        contracts: {},
+        rivals: {},
+        contractsByProjectId: {},
+        contractsByTalentId: {},
+      },
+      industry: {
+        families: [],
+        agencies: [],
+        agents: [],
+        scandals: [
+          {
+            id: "sc1",
+            talentId: "t1",
+            severity: 60,
+            type: "personal",
+            weeksRemaining: 0,
+          },
+        ],
+      },
+    });
+    // week 10 default — check slice eligibility dependence: either regenerates
+    // now or defers to its slice week; assert the trigger fired by probing a
+    // slice-eligible week directly.
+    const week10 = tickBiographyGenerator({ ...state, week: 10 } as never, rng());
+    const week11 = tickBiographyGenerator({ ...state, week: 11 } as never, rng());
+    const week12 = tickBiographyGenerator({ ...state, week: 12 } as never, rng());
+    const week13 = tickBiographyGenerator({ ...state, week: 13 } as never, rng());
+    const fired = [week10, week11, week12, week13].some((impacts) => impacts.length > 0);
+    expect(fired).toBe(true);
+  });
+
   it("does not update bio for resolved scandal", () => {
     const talent = createMockTalent("t1", {
       bio: "Custom bio no default markers here.",

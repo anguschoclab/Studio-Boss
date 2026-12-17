@@ -10,9 +10,7 @@ import type {
   ProductionAdditionCreatedImpact,
   CreditSceneCreatedImpact,
   CreditSceneUpdatedImpact,
-  TalkShowAppearanceCreatedImpact,
   TalkShowAppearancesBatchCreatedImpact,
-  PhotoshootCreatedImpact,
   PhotoshootsBatchCreatedImpact,
   PressTourCreatedImpact,
   BreakoutStarCreatedImpact,
@@ -290,60 +288,6 @@ export function handleCreditSceneCreatedOrUpdated(
           ...existingScenes,
           [scene.id]: scene,
         },
-      },
-    },
-  };
-}
-
-export function handleTalkShowAppearanceCreated(
-  state: GameState,
-  impact: TalkShowAppearanceCreatedImpact
-): GameState {
-  if (!impact.payload) return state;
-  const { appearance } = impact.payload;
-  if (!appearance) return state;
-
-  const existingAppearances = state.relationships?.marketingPromotions?.talkShowAppearances || {};
-
-  return {
-    ...state,
-    relationships: {
-      ...state.relationships,
-      marketingPromotions: {
-        ...state.relationships?.marketingPromotions,
-        talkShowAppearances: {
-          ...existingAppearances,
-          [appearance.id]: appearance,
-        },
-        photoshoots: state.relationships?.marketingPromotions?.photoshoots || {},
-        activePressTours: state.relationships?.marketingPromotions?.activePressTours || {},
-      },
-    },
-  };
-}
-
-export function handlePhotoshootCreated(
-  state: GameState,
-  impact: PhotoshootCreatedImpact
-): GameState {
-  if (!impact.payload) return state;
-  const { photoshoot } = impact.payload;
-  if (!photoshoot) return state;
-
-  const existingPhotoshoots = state.relationships?.marketingPromotions?.photoshoots || {};
-
-  return {
-    ...state,
-    relationships: {
-      ...state.relationships,
-      marketingPromotions: {
-        ...state.relationships?.marketingPromotions,
-        talkShowAppearances: state.relationships?.marketingPromotions?.talkShowAppearances || {},
-        photoshoots: {
-          ...existingPhotoshoots,
-          [photoshoot.id]: photoshoot,
-        },
-        activePressTours: state.relationships?.marketingPromotions?.activePressTours || {},
       },
     },
   };

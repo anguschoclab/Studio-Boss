@@ -378,6 +378,10 @@ function generatePersonalitySection(talent: Talent): string {
  * its pre-slicing cost while keeping pool prose fresh within a game-month. */
 export const BIO_REGENERATION_SLICES = 4;
 
+/** Shared prefix of every scandal-prose variant (canonical + event-driven) —
+ * the content-driven trigger keys on its presence in the current bio. */
+const SCANDAL_PROSE_MARKER = "Recently navigated through";
+
 /** Deterministic non-cryptographic string hash (FNV-1a style) — stable across
  * runs for the same id, used only for slice assignment, never for identity. */
 function hashString(id: string): number {
@@ -438,13 +442,24 @@ export function tickBiographyGenerator(state: GameState, rng: RandomGenerator): 
     const currentBio = talent.bio || "";
     const isDefaultBio = currentBio.includes("Tier") && currentBio.includes("is a");
 
-    // Check for triggers that warrant bio update
+    // Check for triggers that warrant bio update. The scandal trigger is
+    // content-driven rather than duration-driven: regeneration fires only
+    // when the bio does not already reflect the current scandal state —
+    // once at onset (line absent, scandal active) and once at resolution
+    // (line present, scandal expired, so the stale prose clears). Measured
+    // driver of the largest steady-state system cost: duration-driven
+    // triggering regenerated ~27% of the pool (690/2,504 scandal-active
+    // talents at week 26) quarter-weekly, and each regeneration during a
+    // scandal's interior produced byte-identical scandal prose anyway.
+    const hasActiveScandal = activeScandalTalentIds.has(talent.id);
+    const bioReflectsScandal = currentBio.includes(SCANDAL_PROSE_MARKER);
+    const scandalMismatch = hasActiveScandal !== bioReflectsScandal;
     const shouldUpdate =
       isDefaultBio ||
       Boolean(talent.isBreakout) ||
       recentRelTalentIds.has(talent.id) ||
       recentCliqueMemberIds.has(talent.id) ||
-      activeScandalTalentIds.has(talent.id);
+      scandalMismatch;
 
     // Time-sliced regeneration (Phase 7 perf): prose flavor text for pool
     // talent does not need weekly refresh. Measured cost pre-slicing was
