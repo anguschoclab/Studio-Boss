@@ -11,7 +11,9 @@ import type {
   CreditSceneCreatedImpact,
   CreditSceneUpdatedImpact,
   TalkShowAppearanceCreatedImpact,
+  TalkShowAppearancesBatchCreatedImpact,
   PhotoshootCreatedImpact,
+  PhotoshootsBatchCreatedImpact,
   PressTourCreatedImpact,
   BreakoutStarCreatedImpact,
   BreakoutStarUpdatedImpact,
@@ -342,6 +344,60 @@ export function handlePhotoshootCreated(
           [photoshoot.id]: photoshoot,
         },
         activePressTours: state.relationships?.marketingPromotions?.activePressTours || {},
+      },
+    },
+  };
+}
+
+/**
+ * Batch variants: one record clone per tick instead of one per creation.
+ * Measured driver of half of all handler time at maturity — hundreds of
+ * appearances/photoshoots are created weekly, and each singular impact
+ * spread-cloned the entire accumulated record (quadratic churn).
+ */
+export function handleTalkShowAppearancesBatchCreated(
+  state: GameState,
+  impact: TalkShowAppearancesBatchCreatedImpact
+): GameState {
+  if (!impact.payload?.appearances?.length) return state;
+  const mp = state.relationships?.marketingPromotions;
+  const merged = { ...(mp?.talkShowAppearances ?? {}) };
+  for (const appearance of impact.payload.appearances) {
+    if (appearance?.id) merged[appearance.id] = appearance;
+  }
+  return {
+    ...state,
+    relationships: {
+      ...state.relationships,
+      marketingPromotions: {
+        ...mp,
+        talkShowAppearances: merged,
+        photoshoots: mp?.photoshoots || {},
+        activePressTours: mp?.activePressTours || {},
+      },
+    },
+  };
+}
+
+export function handlePhotoshootsBatchCreated(
+  state: GameState,
+  impact: PhotoshootsBatchCreatedImpact
+): GameState {
+  if (!impact.payload?.photoshoots?.length) return state;
+  const mp = state.relationships?.marketingPromotions;
+  const merged = { ...(mp?.photoshoots ?? {}) };
+  for (const photoshoot of impact.payload.photoshoots) {
+    if (photoshoot?.id) merged[photoshoot.id] = photoshoot;
+  }
+  return {
+    ...state,
+    relationships: {
+      ...state.relationships,
+      marketingPromotions: {
+        ...mp,
+        talkShowAppearances: mp?.talkShowAppearances || {},
+        photoshoots: merged,
+        activePressTours: mp?.activePressTours || {},
       },
     },
   };

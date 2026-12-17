@@ -217,7 +217,9 @@ export type ImpactType =
   | "CREDIT_SCENE_CREATED"
   | "CREDIT_SCENE_UPDATED"
   | "TALK_SHOW_APPEARANCE_CREATED"
+  | "TALK_SHOW_APPEARANCES_BATCH_CREATED"
   | "PHOTOSHOOT_CREATED"
+  | "PHOTOSHOOTS_BATCH_CREATED"
   | "PRESS_TOUR_CREATED"
   | "BREAKOUT_STAR_CREATED"
   | "BREAKOUT_STAR_UPDATED"
@@ -612,6 +614,14 @@ export interface PhotoshootCreatedImpact extends BaseImpact {
   type: "PHOTOSHOOT_CREATED";
   payload: { talentId?: string; photoshoot: import("./marketing.types").MagazinePhotoshoot };
 }
+export interface TalkShowAppearancesBatchCreatedImpact extends BaseImpact {
+  type: "TALK_SHOW_APPEARANCES_BATCH_CREATED";
+  payload: { appearances: import("./marketing.types").TalkShowAppearance[] };
+}
+export interface PhotoshootsBatchCreatedImpact extends BaseImpact {
+  type: "PHOTOSHOOTS_BATCH_CREATED";
+  payload: { photoshoots: import("./marketing.types").MagazinePhotoshoot[] };
+}
 export interface PressTourCreatedImpact extends BaseImpact {
   type: "PRESS_TOUR_CREATED";
   payload: {
@@ -766,7 +776,9 @@ export type StateImpact =
   | CreditSceneCreatedImpact
   | CreditSceneUpdatedImpact
   | TalkShowAppearanceCreatedImpact
+  | TalkShowAppearancesBatchCreatedImpact
   | PhotoshootCreatedImpact
+  | PhotoshootsBatchCreatedImpact
   | PressTourCreatedImpact
   | BreakoutStarCreatedImpact
   | BreakoutStarUpdatedImpact

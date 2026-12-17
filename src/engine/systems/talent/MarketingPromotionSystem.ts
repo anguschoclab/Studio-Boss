@@ -273,6 +273,12 @@ export function tickMarketingPromotionSystem(
   const impacts: StateImpact[] = [];
   const talentUpdates: { talentId: string; update: Partial<import("@/engine/types").Talent> }[] =
     [];
+  // Creations collect here and emit as one batch impact each after the loop:
+  // hundreds are minted weekly at pool scale, and the singular impacts each
+  // spread-cloned the entire accumulated record — measured as half of all
+  // handler time at maturity (quadratic churn).
+  const appearancesCreated: import("@/engine/types").TalkShowAppearance[] = [];
+  const photoshootsCreated: import("@/engine/types").MagazinePhotoshoot[] = [];
   const talentsRecord = state.entities.talents || {};
 
   // 1 & 2. Individual talk show appearances & photoshoots
@@ -284,13 +290,7 @@ export function tickMarketingPromotionSystem(
       const appearance = generateTalkShowAppearance(talent, state, rng);
 
       if (appearance) {
-        impacts.push({
-          type: "TALK_SHOW_APPEARANCE_CREATED",
-          payload: {
-            talentId: talent.id,
-            appearance,
-          },
-        });
+        appearancesCreated.push(appearance);
 
         // Apply star meter boost
         if (appearance.starMeterBoost !== 0) {
@@ -348,13 +348,7 @@ export function tickMarketingPromotionSystem(
       const photoshoot = generatePhotoshoot(talent, state, rng);
 
       if (photoshoot) {
-        impacts.push({
-          type: "PHOTOSHOOT_CREATED",
-          payload: {
-            talentId: talent.id,
-            photoshoot,
-          },
-        });
+        photoshootsCreated.push(photoshoot);
 
         // Apply boosts when published
         if (photoshoot.publicationWeek === state.week) {
@@ -479,6 +473,18 @@ export function tickMarketingPromotionSystem(
 
   if (talentUpdates.length > 0) {
     impacts.push({ type: "TALENTS_BATCH_UPDATED", payload: { updates: talentUpdates } });
+  }
+  if (appearancesCreated.length > 0) {
+    impacts.push({
+      type: "TALK_SHOW_APPEARANCES_BATCH_CREATED",
+      payload: { appearances: appearancesCreated },
+    });
+  }
+  if (photoshootsCreated.length > 0) {
+    impacts.push({
+      type: "PHOTOSHOOTS_BATCH_CREATED",
+      payload: { photoshoots: photoshootsCreated },
+    });
   }
 
   return impacts;
