@@ -1,6 +1,4 @@
-import { Project, Contract, Talent, StateImpact, MarketingCampaign } from "@/engine/types";
-import { RandomGenerator } from "../../utils/rng";
-import { createScandal } from "../scandals/createScandal";
+import { Project, MarketingCampaign } from "@/engine/types";
 
 type ExtendedMarketingAngle =
   | import("@/engine/types").MarketingAngle
@@ -68,78 +66,4 @@ export function computeCampaignMultiplier(
   }
 
   return combined;
-}
-
-export function handleMarketingPhase(
-  p: Project,
-  talentPool: Record<string, Talent>,
-  projectContracts: Contract[],
-  rng: RandomGenerator,
-  week: number
-): StateImpact[] {
-  const impacts: StateImpact[] = [];
-  let newBuzz = p.buzz;
-
-  if (p.activeCut === "sanitized") {
-    const directorContract = projectContracts.find((c) => c.role === "director");
-    if (directorContract) {
-      const director = talentPool[directorContract.talentId];
-      if (director && director.directorArchetype === "auteur") {
-        if (rng.next() < 0.8) {
-          impacts.push({
-            type: "SCANDAL_ADDED",
-            payload: {
-              scandal: createScandal({
-                rng,
-                week,
-                type: "director_speaks_out",
-                talentId: director.id,
-                severity: 70,
-                weeksRemaining: 8,
-                description: `Renowned director ${director.name} has publicly disowned the studio's "sanitized" cut of "${p.title}", claiming their creative vision was compromised for commercial gain.`,
-              }),
-            },
-          });
-          newBuzz = Math.max(0, p.buzz - 15);
-        }
-      }
-    }
-  }
-
-  if (p.marketingCampaign) {
-    const campaignWithSecondary = p.marketingCampaign as MarketingCampaign & {
-      secondaryAngle?: ExtendedMarketingAngle;
-    };
-    const multiplier = computeCampaignMultiplier(campaignWithSecondary, p);
-    const angleBuzzBonus = Math.round((multiplier - 1.0) * 20);
-    newBuzz = Math.min(100, newBuzz + angleBuzzBonus);
-  }
-
-  impacts.push({
-    type: "PROJECT_UPDATED",
-    payload: {
-      projectId: p.id,
-      update: {
-        state: "marketing",
-        weeksInPhase: 0,
-        buzz: newBuzz,
-      },
-    },
-  });
-
-  return impacts;
-}
-
-export function executeMarketing(
-  project: Project,
-  campaign: MarketingCampaign
-): { project: Project } {
-  const p = {
-    ...project,
-    marketingCampaign: {
-      ...campaign,
-      weeksInMarketing: 1,
-    },
-  };
-  return { project: p };
 }

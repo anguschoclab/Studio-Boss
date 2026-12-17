@@ -1,5 +1,12 @@
 import { GameState, StateImpact } from "@/engine/types";
 import { RandomGenerator } from "@/engine/utils/rng";
+import { getContractsByProjectId } from "../utils";
+import { createScandal } from "./scandals/createScandal";
+
+// Probability an auteur director publicly disowns the studio's sanitized cut
+// when the film enters marketing — the public-facing consequence beat of the
+// studio-edit decision (BUG-019: wired from the dead handleMarketingPhase).
+const AUTEUR_DISOWN_CHANCE = 0.8;
 
 // Default number of weeks a project spends in post-production
 const DEFAULT_POST_PRODUCTION_WEEKS = 3;
@@ -89,6 +96,48 @@ export function tickPostProduction(state: GameState, rng: RandomGenerator): Stat
           },
         },
       });
+
+      // ── Sanitized-cut consequence: the auteur disowns the film publicly ────
+      // as the marketing machine spins up. Designed in the legacy marketing
+      // phase handler but never wired; this is the real transition point.
+      if (project.activeCut === "sanitized") {
+        const projectContracts = getContractsByProjectId(
+          state.entities.contractsByProjectId,
+          state.entities.contracts || {},
+          project.id
+        );
+        const directorContract = projectContracts.find((c) => c.role === "director");
+        const director = directorContract
+          ? state.entities.talents?.[directorContract.talentId]
+          : undefined;
+        if (
+          director &&
+          director.directorArchetype === "auteur" &&
+          rng.next() < AUTEUR_DISOWN_CHANCE
+        ) {
+          impacts.push({
+            type: "SCANDAL_ADDED",
+            payload: {
+              scandal: createScandal({
+                rng,
+                week: state.week,
+                type: "director_speaks_out",
+                talentId: director.id,
+                severity: 70,
+                weeksRemaining: 8,
+                description: `Renowned director ${director.name} has publicly disowned the studio's "sanitized" cut of "${project.title}", claiming their creative vision was compromised for commercial gain.`,
+              }),
+            },
+          });
+          impacts.push({
+            type: "PROJECT_UPDATED",
+            payload: {
+              projectId: project.id,
+              update: { buzz: Math.max(0, (project.buzz || 0) - 15) },
+            },
+          });
+        }
+      }
 
       impacts.push({
         type: "NEWS_ADDED",

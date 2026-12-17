@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { generateScandals } from "@/engine/systems/scandals";
 import { createScandal } from "@/engine/systems/scandals/createScandal";
 import { generateRelationshipScandals } from "@/engine/systems/talent/OrganicEventEnhancer";
-import { handleMarketingPhase } from "@/engine/systems/projectHandlers/MarketingHandler";
 import { requestStudioEdit } from "@/engine/systems/ratings/ratingEditing";
 import { RandomGenerator } from "@/engine/utils/rng";
 import {
@@ -21,6 +20,10 @@ import { GameState, Scandal, StateImpact } from "@/engine/types";
  * weekDiscovered set to the emission week, defined isPublic, non-empty
  * description. The shared createScandal constructor is the single factory;
  * these tests pin both its contract and each emitter's conformance.
+ *
+ * The fifth emitter (sanitized-cut director disowning) moved from the dead
+ * handleMarketingPhase into the live post-production transition — its
+ * conformance is pinned in postProductionSanitizedCut.test.ts (BUG-019).
  */
 
 function scandalsFrom(impacts: StateImpact[]): Scandal[] {
@@ -147,45 +150,6 @@ describe("emitter conformance — OrganicEventEnhancer affair scandals", () => {
       }
     }
     throw new Error("no seed produced an affair scandal — fixture cannot force generation");
-  });
-});
-
-describe("emitter conformance — MarketingHandler director disowning", () => {
-  it("emits harmonized scandals", () => {
-    const director = createMockTalent({
-      id: "DIR-1",
-      name: "Auteur",
-      directorArchetype: "auteur",
-    } as Partial<ReturnType<typeof createMockTalent>>);
-    const contract = createMockContract({
-      id: "CON-1",
-      talentId: "DIR-1",
-      projectId: "PRJ-1",
-      role: "director",
-    });
-    const project = createMockProject({
-      id: "PRJ-1",
-      title: "Sanitized Film",
-      activeCut: "sanitized",
-    } as Parameters<typeof createMockProject>[0]);
-    const state = createMockGameState({ week: 20 } as Partial<GameState>);
-    const rngScan = () => {
-      for (let seed = 1; seed < 200; seed++) {
-        const impacts = handleMarketingPhase(
-          project,
-          { "DIR-1": director },
-          [contract],
-          new RandomGenerator(seed),
-          state.week
-        );
-        const scandals = scandalsFrom(impacts);
-        if (scandals.length > 0) return scandals;
-      }
-      return [];
-    };
-    const scandals = rngScan();
-    expect(scandals.length).toBeGreaterThan(0);
-    for (const s of scandals) expectHarmonized(s, state.week);
   });
 });
 
