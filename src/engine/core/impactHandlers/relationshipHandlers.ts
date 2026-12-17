@@ -305,7 +305,7 @@ export function handleTalkShowAppearancesBatchCreated(
 ): GameState {
   if (!impact.payload?.appearances?.length) return state;
   const mp = state.relationships?.marketingPromotions;
-  const merged = { ...(mp?.talkShowAppearances ?? {}) };
+  const merged = { ...mp?.talkShowAppearances };
   for (const appearance of impact.payload.appearances) {
     if (appearance?.id) merged[appearance.id] = appearance;
   }
@@ -329,7 +329,7 @@ export function handlePhotoshootsBatchCreated(
 ): GameState {
   if (!impact.payload?.photoshoots?.length) return state;
   const mp = state.relationships?.marketingPromotions;
-  const merged = { ...(mp?.photoshoots ?? {}) };
+  const merged = { ...mp?.photoshoots };
   for (const photoshoot of impact.payload.photoshoots) {
     if (photoshoot?.id) merged[photoshoot.id] = photoshoot;
   }

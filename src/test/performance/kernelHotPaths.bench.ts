@@ -93,16 +93,13 @@ describe("kernel hot paths (BUG-010)", () => {
   }, 60_000);
 
   test("calculateNominationWeight — 100-project awards field scan", async ({ bench }) => {
-    await bench(
-      "calculateNominationWeight — 100-project awards field scan",
-      () => {
-        let total = 0;
-        for (const entry of awardsField) {
-          total += calculateNominationWeight(entry.project, entry.talent, 10);
-        }
-        return total;
+    await bench("calculateNominationWeight — 100-project awards field scan", () => {
+      let total = 0;
+      for (const entry of awardsField) {
+        total += calculateNominationWeight(entry.project, entry.talent, 10);
       }
-    ).run();
+      return total;
+    }).run();
   });
 
   test("calculateWeeklyCosts — 200-project slate consolidation", async ({ bench }) => {
