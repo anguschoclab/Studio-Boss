@@ -265,6 +265,12 @@ news-refactor breakage was proven production-side, not test-side.
 
 Everything else in `docs/BUG-AUDIT.md` is resolved with measured evidence.
 
+## 4a. Branch tip SHAs recorded before approved push/deletion
+
+- `main` (pre-rewrite local tip): `df6731a21936d6d0d957d495a835ff91011c618b`
+- `dependabot/bun/build-b7ceb5d816` (PR #969, pre-deletion): `1bbf51f191ccb854d9e17e161179b84adcfe2ed0`
+- `backup/pre-consolidation-8f32f735` (local): `8f32f7354e88f212c4eebf17fe049bf53a2da9a4`
+
 ## 5. Checkpoint items — require explicit user approval
 
 None of the following have been performed. Each is a separate decision:
