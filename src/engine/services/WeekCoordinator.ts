@@ -131,14 +131,6 @@ export interface TickContext {
  * The "Pipe and Filter" Orchestrator.
  * Deconstructs the monolithic simulation into discrete, testable stages.
  */
-export const TICK_PHASE_TIMINGS: Record<string, number> = {};
-function timePhase<T>(label: string, fn: () => T): T {
-  const t0 = performance.now();
-  const out = fn();
-  TICK_PHASE_TIMINGS[label] = (TICK_PHASE_TIMINGS[label] ?? 0) + (performance.now() - t0);
-  return out;
-}
-
 export class WeekCoordinator {
   /**
    * Main entry point for the weekly simulation tick.
@@ -169,22 +161,22 @@ export class WeekCoordinator {
     // Rival planning happens once, before any filter runs: the slate executor
     // (production filter) and the auction/awards/talent executors (AI filter)
     // all consume the same plans so a rival's week is coherent.
-    context.rivalPlans = timePhase("tickRivalPlans", () => tickRivalPlans(state, context));
+    context.rivalPlans = tickRivalPlans(state, context);
 
     // 2. The Filter Pipeline
-    timePhase("runMarketFilter", () => this.runMarketFilter(state, context));
-    timePhase("runProductionFilter", () => this.runProductionFilter(state, context));
-    timePhase("runTalentFilter", () => this.runTalentFilter(state, context));
-    timePhase("runIPFilter", () => this.runIPFilter(state, context));
-    timePhase("runAIFilter", () => this.runAIFilter(state, context));
-    timePhase("runScandalFilter", () => this.runScandalFilter(state, context));
-    timePhase("runFinanceFilter", () => this.runFinanceFilter(state, context));
+    this.runMarketFilter(state, context);
+    this.runProductionFilter(state, context);
+    this.runTalentFilter(state, context);
+    this.runIPFilter(state, context);
+    this.runAIFilter(state, context);
+    this.runScandalFilter(state, context);
+    this.runFinanceFilter(state, context);
 
     // 2.6 Achievements Check
-    timePhase("checkAchievements", () => context.impacts.push(...checkAchievements(state)));
+    context.impacts.push(...checkAchievements(state));
 
     // 3. Consolidation Phase (The Merge)
-    let nextState = timePhase("applyImpacts-main", () => applyImpacts(state, context.impacts));
+    let nextState = applyImpacts(state, context.impacts);
 
     // 3.5 Check for franchise breakouts on newly released projects
     // ⚡ The Framerate Fanatic: Replaced Object.values().filter() with a direct for...in loop
@@ -319,35 +311,25 @@ export class WeekCoordinator {
   }
 
   private static runMarketFilter(state: GameState, context: TickContext) {
-    context.impacts.push(...timePhase("tickPlatforms", () => tickPlatforms(state, context.rng)));
+    context.impacts.push(...tickPlatforms(state, context.rng));
     context.impacts.push(...InterestRateSimulator.advance(state));
-    context.impacts.push(
-      ...timePhase("tickWorldEvents", () => tickWorldEvents(state, context.rng))
-    );
+    context.impacts.push(...tickWorldEvents(state, context.rng));
     context.impacts.push(...advanceTrends(state.market.trends || []));
     context.impacts.push(...advanceMarketEvents(state));
     context.impacts.push(...advanceBuyers(state));
-    context.impacts.push(
-      ...timePhase("tickBuyerMandates", () => tickBuyerMandates(state, context.rng, context.world))
-    );
+    context.impacts.push(...tickBuyerMandates(state, context.rng, context.world));
 
     // New Industry Filters
-    context.impacts.push(
-      ...timePhase("tickVerticalIntegration", () => tickVerticalIntegration(state, context.rng))
-    );
+    context.impacts.push(...tickVerticalIntegration(state, context.rng));
     context.impacts.push(...tickIndustryUpstarts(state));
     context.impacts.push(...tickConsolidation(state, context.rivalPlans));
     context.impacts.push(...tickRivalSpawner(state));
     context.impacts.push(...tickDistressCascade(state));
     context.impacts.push(...tickDistressedOffers(state));
-    context.impacts.push(
-      ...timePhase("tickShingleSystem", () => tickShingleSystem(state, context.rng))
-    );
-    context.impacts.push(
-      ...timePhase("tickShinglePitchRouter", () => tickShinglePitchRouter(state, context.rng))
-    );
+    context.impacts.push(...tickShingleSystem(state, context.rng));
+    context.impacts.push(...tickShinglePitchRouter(state, context.rng));
     context.impacts.push(...tickHardBankruptcy(state));
-    context.impacts.push(...timePhase("tickAntitrust", () => tickAntitrust(state, context.rng)));
+    context.impacts.push(...tickAntitrust(state, context.rng));
     context.impacts.push(...tickReleaseStrategy(state));
     context.impacts.push(...tickStudioIdentity(state));
 
@@ -363,9 +345,7 @@ export class WeekCoordinator {
     // buyer → greenlight → production → marketing → release), driven by this
     // week's rival plans. Replaces tickRivalProduction; there is no second
     // headless pipeline.
-    context.impacts.push(
-      ...timePhase("tickRivalSlate", () => tickRivalSlate(state, context.rng, context.rivalPlans))
-    );
+    context.impacts.push(...tickRivalSlate(state, context.rng, context.rivalPlans));
 
     // 0.5 Marketing awareness accrual — runs before core production so released
     // projects carry up-to-date awareness into release simulation. Rival spend
@@ -374,22 +354,14 @@ export class WeekCoordinator {
     for (const rid in context.rivalPlans) {
       rivalSpend += context.rivalPlans[rid].rivalSpend;
     }
-    context.impacts.push(
-      ...timePhase("tickMarketing", () => tickMarketing(state, context.rng, rivalSpend))
-    );
+    context.impacts.push(...tickMarketing(state, context.rng, rivalSpend));
 
     // 0. Production Enhancement (on-set chemistry bonuses) — runs before core production
-    context.impacts.push(
-      ...timePhase("tickProductionEnhancementSystem", () =>
-        tickProductionEnhancementSystem(state, context.rng)
-      )
-    );
+    context.impacts.push(...tickProductionEnhancementSystem(state, context.rng));
 
     // 1. Core Production Tick
-    context.impacts.push(...timePhase("tickProduction", () => tickProduction(state, context.rng)));
-    context.impacts.push(
-      ...timePhase("tickPostProduction", () => tickPostProduction(state, context.rng))
-    );
+    context.impacts.push(...tickProduction(state, context.rng));
+    context.impacts.push(...tickPostProduction(state, context.rng));
 
     // 1a. Crisis auto-trigger for active production projects
     // ⚡ The Framerate Fanatic: Replaced Object.values() with a direct for...in loop
@@ -410,12 +382,10 @@ export class WeekCoordinator {
       }
     }
 
-    context.impacts.push(
-      ...timePhase("tickTelevision", () => tickTelevision(state, context.rng, context.rivalPlans))
-    );
+    context.impacts.push(...tickTelevision(state, context.rng, context.rivalPlans));
 
     // 3. Pilot Evaluator
-    context.impacts.push(...timePhase("tickPilots", () => tickPilots(state, context.rng)));
+    context.impacts.push(...tickPilots(state, context.rng));
 
     // 4. TV Recommendations
     context.impacts.push(...tickTVRecommendationSystem(state, undefined, context.rng));
@@ -445,53 +415,25 @@ export class WeekCoordinator {
   private static runTalentFilter(state: GameState, context: TickContext) {
     // Talent motivation layer — activates the dormant currentMotivation/
     // motivationImpulse fields that willingness/poach systems already read.
-    context.impacts.push(
-      ...timePhase("tickTalentMinds", () => tickTalentMinds(state, context.rng, context.world))
-    );
+    context.impacts.push(...tickTalentMinds(state, context.rng, context.world));
 
     // Talent lifecycle systems — all follow (state, rng) → StateImpact[] pattern
-    context.impacts.push(
-      ...timePhase("tickRelationshipSystem", () => tickRelationshipSystem(state, context.rng))
-    );
-    context.impacts.push(
-      ...timePhase("tickCliqueSystem", () => tickCliqueSystem(state, context.rng))
-    );
-    context.impacts.push(
-      ...timePhase("tickTalentDiscoverySystem", () => tickTalentDiscoverySystem(state, context.rng))
-    );
-    context.impacts.push(
-      ...timePhase("tickDeathSystem", () => tickDeathSystem(state, context.rng))
-    );
-    context.impacts.push(
-      ...timePhase("tickDynastySystem", () => tickDynastySystem(state, context.rng))
-    );
-    context.impacts.push(
-      ...timePhase("tickOrganicEvents", () => tickOrganicEvents(state, context.rng))
-    );
-    context.impacts.push(
-      ...timePhase("tickMarketingPromotionSystem", () =>
-        tickMarketingPromotionSystem(state, context.rng)
-      )
-    );
-    context.impacts.push(
-      ...timePhase("tickBiographyGenerator", () => tickBiographyGenerator(state, context.rng))
-    );
-    context.impacts.push(...timePhase("tickMorale", () => tickMorale(state, context.rng)));
+    context.impacts.push(...tickRelationshipSystem(state, context.rng));
+    context.impacts.push(...tickCliqueSystem(state, context.rng));
+    context.impacts.push(...tickTalentDiscoverySystem(state, context.rng));
+    context.impacts.push(...tickDeathSystem(state, context.rng));
+    context.impacts.push(...tickDynastySystem(state, context.rng));
+    context.impacts.push(...tickOrganicEvents(state, context.rng));
+    context.impacts.push(...tickMarketingPromotionSystem(state, context.rng));
+    context.impacts.push(...tickBiographyGenerator(state, context.rng));
+    context.impacts.push(...tickMorale(state, context.rng));
 
     // Ported from dead TalentFilter.ts:
     // Talent lifecycle (aging/retirement)
-    context.impacts.push(
-      ...timePhase("TalentLifecycleSystem.tick", () =>
-        TalentLifecycleSystem.tick(state, context.rng)
-      )
-    );
+    context.impacts.push(...TalentLifecycleSystem.tick(state, context.rng));
 
     // Casting constraints
-    context.impacts.push(
-      ...timePhase("tickCastingConstraintSystem", () =>
-        tickCastingConstraintSystem(state, context.rng)
-      )
-    );
+    context.impacts.push(...tickCastingConstraintSystem(state, context.rng));
 
     // Weekly morale updates via TalentMoraleSystem
     const talentDict = state.entities.talents;
@@ -634,29 +576,17 @@ export class WeekCoordinator {
     context.impacts.push(...tickIPVault(state));
     // ⚡ Bolt: Passed record directly instead of Object.values allocation
     context.impacts.push(...advanceIPRights(state.entities.projects, context.week));
-    timePhase("AnnualScans", () => AnnualScans.execute(state, context));
+    AnnualScans.execute(state, context);
   }
 
   private static runAIFilter(state: GameState, context: TickContext) {
-    context.impacts.push(
-      ...timePhase("tickAIMinds", () => tickAIMinds(state, context.rng, context.rivalPlans))
-    );
-    context.impacts.push(
-      ...timePhase("tickRivalAwardsCampaigns", () =>
-        tickRivalAwardsCampaigns(state, context.rng, context.rivalPlans)
-      )
-    );
-    context.impacts.push(...timePhase("tickAgencies", () => tickAgencies(state, context.rng)));
-    context.impacts.push(
-      ...timePhase("tickAuctions", () => tickAuctions(state, context.rng, context.rivalPlans))
-    );
+    context.impacts.push(...tickAIMinds(state, context.rng, context.rivalPlans));
+    context.impacts.push(...tickRivalAwardsCampaigns(state, context.rng, context.rivalPlans));
+    context.impacts.push(...tickAgencies(state, context.rng));
+    context.impacts.push(...tickAuctions(state, context.rng, context.rivalPlans));
 
     // Talent competition between rivals (plan intents + legacy fallback)
-    context.impacts.push(
-      ...timePhase("tickTalentCompetition", () =>
-        tickTalentCompetition(state, context.rng, context.rivalPlans)
-      )
-    );
+    context.impacts.push(...tickTalentCompetition(state, context.rng, context.rivalPlans));
 
     // Festival market
     context.impacts.push(...runFestivalMarket(state, context.rng));
@@ -674,12 +604,10 @@ export class WeekCoordinator {
   }
 
   private static runFinanceFilter(state: GameState, context: TickContext) {
-    context.impacts.push(
-      ...timePhase("tickFinance", () => tickFinance(state, context.rng, context.impacts))
-    );
+    context.impacts.push(...tickFinance(state, context.rng, context.impacts));
 
     // Loan payments + bankruptcy check
-    context.impacts.push(...timePhase("tickLoans", () => tickLoans(state, context.rng)));
+    context.impacts.push(...tickLoans(state, context.rng));
     // Decrement weeksRemaining on loans and remove paid-off ones
     const currentLoans: import("@/engine/types").Loan[] = state.studio.loans || [];
     if (currentLoans.length > 0) {

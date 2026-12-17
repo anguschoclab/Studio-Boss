@@ -172,12 +172,7 @@ export function applySingleImpact(state: GameState, impact: StateImpact): GameSt
   // typeof guard, not truthiness: "__proto__"/"constructor"/"hasOwnProperty"
   // resolve truthy non-functions through the prototype chain.
   if (typeof handler === "function") {
-    const t0 = performance.now();
-    const out = handler(state, impact);
-    (globalThis as any).__IMPACT_TIMINGS ??= {};
-    (globalThis as any).__IMPACT_TIMINGS[impact.type] =
-      ((globalThis as any).__IMPACT_TIMINGS[impact.type] ?? 0) + (performance.now() - t0);
-    return out;
+    return handler(state, impact);
   }
 
   // Unregistered impact types are a bug (see F-069: silent drops hide whole
