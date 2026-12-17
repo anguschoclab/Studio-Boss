@@ -197,6 +197,50 @@ const PROJECT_STATES = new Set([
 const TALENT_TIERS = new Set(["A_LIST", "B_LIST", "C_LIST", "RISING_STAR", "NEWCOMER"]);
 const ARCHETYPES = new Set(["major", "mid-tier", "indie"]);
 
+/**
+ * Optional-collection shape invariants, grounded in the entity types every
+ * collection declares: array items are non-null objects carrying a non-empty
+ * string `id`. Cross-references inside these collections are deliberately NOT
+ * resolved — several are historical records (awards, expired deals, event
+ * logs) that legitimately outlive the entities they reference.
+ */
+function checkIdBearingCollection(label: string, items: unknown): string | null {
+  if (!Array.isArray(items)) return null;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      return `${label}[${i}] is not an object`;
+    }
+    const id = (item as { id?: unknown }).id;
+    if (typeof id !== "string" || id.length === 0) {
+      return `${label}[${i}] is missing an id`;
+    }
+  }
+  return null;
+}
+
+/** Object-array items whose identity is a scalar field other than `id` (trends, snapshots, ledger rows). */
+function checkObjectArray(
+  label: string,
+  items: unknown,
+  requiredNumericField?: string
+): string | null {
+  if (!Array.isArray(items)) return null;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      return `${label}[${i}] is not an object`;
+    }
+    if (requiredNumericField) {
+      const value = (item as Record<string, unknown>)[requiredNumericField];
+      if (typeof value !== "number" || !Number.isFinite(value)) {
+        return `${label}[${i}] has invalid ${requiredNumericField}`;
+      }
+    }
+  }
+  return null;
+}
+
 function checkReferentialIntegrity(data: unknown): string | null {
   const state = data as {
     entities?: {
@@ -205,10 +249,29 @@ function checkReferentialIntegrity(data: unknown): string | null {
       talents?: Record<string, unknown>;
       contracts?: Record<string, unknown>;
       rivals?: Record<string, unknown>;
+      shingles?: Record<string, unknown>;
       contractsByProjectId?: Record<string, string[]>;
       contractsByTalentId?: Record<string, string[]>;
     };
     studio?: { internal?: { projects?: Record<string, unknown> } };
+    finance?: { ledger?: unknown[]; weeklyHistory?: unknown[] };
+    market?: { buyers?: unknown[]; opportunities?: unknown[]; trends?: unknown[] };
+    industry?: {
+      families?: unknown[];
+      agencies?: unknown[];
+      agents?: unknown[];
+      awards?: unknown[];
+      rumors?: unknown[];
+      scandals?: unknown[];
+      festivalSubmissions?: unknown[];
+      distressedOffers?: unknown[];
+      activeMergers?: unknown[];
+    };
+    history?: unknown[];
+    eventHistory?: unknown[];
+    deals?: { activeDeals?: unknown[]; expiredDeals?: unknown[] };
+    talentAgentRelationships?: Record<string, unknown>;
+    pendingDecisions?: unknown[];
   };
   const entities = state.entities;
   if (!entities) return null;
@@ -330,6 +393,79 @@ function checkReferentialIntegrity(data: unknown): string | null {
   for (const id of entities.releasedProjectIds ?? []) {
     if (!(id in projects)) {
       return `entities.releasedProjectIds references missing project '${id}'`;
+    }
+  }
+
+  // Shingles are entity records like their siblings: object, id, key match.
+  const shingles = entities.shingles ?? {};
+  for (const key in shingles) {
+    if (!Object.prototype.hasOwnProperty.call(shingles, key)) continue;
+    const shingle = shingles[key];
+    if (!shingle || typeof shingle !== "object") {
+      return `entities.shingles['${key}'] is not an object`;
+    }
+    const id = (shingle as { id?: unknown }).id;
+    if (typeof id !== "string" || id.length === 0) {
+      return `entities.shingles['${key}'] is missing an id`;
+    }
+    if (id !== key) {
+      return `entities.shingles key '${key}' does not match entity.id '${id}'`;
+    }
+  }
+
+  // Optional collections: structural identity invariants (see helper docs —
+  // historical collections deliberately keep unresolved cross-references).
+  const market = state.market ?? {};
+  const industry = state.industry ?? {};
+  const deals = state.deals ?? {};
+  const finance = state.finance ?? {};
+  const idCollections: [string, unknown][] = [
+    ["market.buyers", market.buyers],
+    ["market.opportunities", market.opportunities],
+    ["industry.families", industry.families],
+    ["industry.agencies", industry.agencies],
+    ["industry.agents", industry.agents],
+    ["industry.awards", industry.awards],
+    ["industry.rumors", industry.rumors],
+    ["industry.scandals", industry.scandals],
+    ["industry.festivalSubmissions", industry.festivalSubmissions],
+    ["industry.distressedOffers", industry.distressedOffers],
+    ["industry.activeMergers", industry.activeMergers],
+    ["eventHistory", state.eventHistory],
+    ["deals.activeDeals", deals.activeDeals],
+    ["deals.expiredDeals", deals.expiredDeals],
+    ["pendingDecisions", state.pendingDecisions],
+  ];
+  for (const [label, items] of idCollections) {
+    const violation = checkIdBearingCollection(label, items);
+    if (violation) return violation;
+  }
+  const objectCollections: [string, unknown, string?][] = [
+    ["market.trends", market.trends, undefined],
+    ["finance.ledger", finance.ledger, "week"],
+    ["finance.weeklyHistory", finance.weeklyHistory, "week"],
+    ["history", state.history, "week"],
+  ];
+  for (const [label, items, field] of objectCollections) {
+    const violation = checkObjectArray(label, items, field);
+    if (violation) return violation;
+  }
+
+  // Talent-agent relationships are keyed by opaque relationshipId — no key
+  // composition invariant — but values must carry both endpoints.
+  const taRels = state.talentAgentRelationships ?? {};
+  for (const key in taRels) {
+    if (!Object.prototype.hasOwnProperty.call(taRels, key)) continue;
+    const rel = taRels[key];
+    if (!rel || typeof rel !== "object") {
+      return `talentAgentRelationships['${key}'] is not an object`;
+    }
+    const { talentId, agentId } = rel as { talentId?: unknown; agentId?: unknown };
+    if (typeof talentId !== "string" || talentId.length === 0) {
+      return `talentAgentRelationships['${key}'] is missing talentId`;
+    }
+    if (typeof agentId !== "string" || agentId.length === 0) {
+      return `talentAgentRelationships['${key}'] is missing agentId`;
     }
   }
 

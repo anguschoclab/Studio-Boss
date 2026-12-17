@@ -286,3 +286,107 @@ describe("saveSchema load-bearing fields", () => {
     expect(validateSaveData(wrap(state)).success).toBe(false);
   });
 });
+
+describe("saveSchema optional-collection hardening (BUG-012)", () => {
+  const validState = initializeGame("Optional-Collection Test", "major");
+
+  const withTopLevel = (patch: Record<string, unknown>) => ({ ...validState, ...patch });
+
+  it("rejects a buyer missing id", () => {
+    const state = withTopLevel({
+      market: { ...validState.market, buyers: [{ name: "Nameless Network" }] },
+    });
+    const result = validateSaveData(wrap(state));
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error).toContain("market.buyers[0]");
+  });
+
+  it("rejects a non-object item in industry.families", () => {
+    const state = withTopLevel({
+      industry: { ...validState.industry, families: ["not-an-object"] },
+    });
+    expect(validateSaveData(wrap(state)).success).toBe(false);
+  });
+
+  it("rejects a shingle whose key does not match its id", () => {
+    const state = withTopLevel({
+      entities: {
+        ...validState.entities,
+        shingles: { "shingle-key": { id: "different-id", name: "Test Shingle" } },
+      },
+    });
+    const result = validateSaveData(wrap(state));
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error).toContain("shingles");
+  });
+
+  it("rejects an eventHistory entry missing id", () => {
+    const state = withTopLevel({
+      eventHistory: [{ week: 1, type: "test", title: "t", description: "d" }],
+    });
+    const result = validateSaveData(wrap(state));
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error).toContain("eventHistory[0]");
+  });
+
+  it("rejects a ledger row with a non-numeric week", () => {
+    const state = withTopLevel({
+      finance: { ...validState.finance, ledger: [{ week: "three", revenue: 0 }] },
+    });
+    const result = validateSaveData(wrap(state));
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error).toContain("finance.ledger[0]");
+  });
+
+  it("rejects a talentAgentRelationships value missing talentId", () => {
+    const state = withTopLevel({
+      talentAgentRelationships: { rel1: { agentId: "a1", relationshipScore: 50 } },
+    });
+    const result = validateSaveData(wrap(state));
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error).toContain("talentId");
+  });
+
+  it("rejects a pendingDecision missing id", () => {
+    const state = withTopLevel({
+      pendingDecisions: [{ type: "greenlight", payload: {}, createdWeek: 1 }],
+    });
+    const result = validateSaveData(wrap(state));
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error).toContain("pendingDecisions[0]");
+  });
+
+  it("accepts historical collections with dangling references by design", () => {
+    // Awards, expired deals, and event history legitimately outlive the
+    // entities they reference — the hardening validates shape, never
+    // cross-reference resolution, for historical collections. Pinning that
+    // decision so future hardening cannot silently tighten it.
+    const state = withTopLevel({
+      industry: {
+        ...validState.industry,
+        awards: [
+          {
+            id: "award-1",
+            projectId: "long-deleted-project",
+            name: "Best Picture",
+            category: "picture",
+            body: "oscar",
+            status: "won",
+            year: 1980,
+          },
+        ],
+      },
+      eventHistory: [
+        {
+          id: "evt-1",
+          week: 1,
+          type: "project",
+          title: "Ancient history",
+          description: "references a project long since archived away",
+          data: { projectId: "long-deleted-project" },
+        },
+      ],
+    });
+    expect(validateSaveData(wrap(state)).success).toBe(true);
+  });
+});
