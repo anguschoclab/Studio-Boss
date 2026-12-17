@@ -6,12 +6,22 @@ Written 2026-12-16. Supersedes the historical root `CONSOLIDATION-VERDICT.md`
 root after extraction — every still-valid unresolved item it contained is tracked
 here or in `docs/BUG-AUDIT.md`. Git history preserves all predecessor documents.
 
-- **Backup branch (pre-consolidation):** `backup/pre-consolidation-8f32f735`
-  tip `8f32f7354e88f212c4eebf17fe049bf53a2da9a4`
-- **Consolidation head:** `dee09dcb7c2fed040e931c8cc074be1262d6d859`
+- **SHA caveat:** SHAs cited in this document predate the approved history
+  rewrite (§5 item 2, executed 2026-12-17) — they are pre-rewrite identifiers.
+  `.git/filter-repo/commit-map` (local, uncommitted) maps old → new:
+  consolidation head `dee09dcb…` → `b28f8385…`; pre-consolidation tip
+  `8f32f735…` → `de9f514f…` (verified ancestor of rewritten `main`).
+- **Consolidation head (pre-rewrite identifier):**
+  `dee09dcb7c2fed040e931c8cc074be1262d6d859`
   (Phase 12 part 4 — the final batch described in §3, containing this document)
-- **Remote state:** no push, no force-push, no branch deletion, no settings
-  mutation has been performed. Local `main` is intentionally ahead of origin.
+- **Backup branch:** `backup/pre-consolidation-8f32f735` — **deleted
+  2026-12-17 after user acceptance.** Post-rewrite it pointed at `de9f514f`
+  (the rewritten pre-consolidation content), not the literal `8f32f735` its
+  name claimed, making it misleading as a label. The content itself is
+  unaffected: it remains a permanent ancestor of `main`.
+- **Remote state (2026-12-17):** rewritten history live on `origin/main`;
+  secret scanning + push protection enabled; zero non-main branches, zero open
+  PRs. See §5 for the full checkpoint record.
 
 ---
 
@@ -269,7 +279,9 @@ Everything else in `docs/BUG-AUDIT.md` is resolved with measured evidence.
 
 - `main` (pre-rewrite local tip): `df6731a21936d6d0d957d495a835ff91011c618b`
 - `dependabot/bun/build-b7ceb5d816` (PR #969, pre-deletion): `1bbf51f191ccb854d9e17e161179b84adcfe2ed0`
-- `backup/pre-consolidation-8f32f735` (local): `8f32f7354e88f212c4eebf17fe049bf53a2da9a4`
+- `backup/pre-consolidation-8f32f735` (local, pre-rewrite tip): `8f32f7354e88f212c4eebf17fe049bf53a2da9a4`
+  — post-rewrite the branch pointed at `de9f514f…`; **branch deleted 2026-12-17**
+  after user acceptance (content remains an ancestor of `main`)
 
 ## 5. Checkpoint record — executed 2026-12-16/17 with explicit user approval
 
@@ -281,10 +293,11 @@ Everything else in `docs/BUG-AUDIT.md` is resolved with measured evidence.
    silently no-op'd because the rule used `:` instead of filter-repo's `==>`
    separator — caught by the plan-required post-rewrite scan and redone.
    Post-rewrite scan: **zero occurrences of the key pattern in all rewritten
-   history**. Pre-rewrite mirror backup retained locally at
-   `/tmp/studio-boss-prerewrite-backup.git` (local-only disaster recovery;
-   delete after acceptance). Post-rewrite integrity: typecheck 0 errors,
-   infra+TV suites green.
+   history**. The pre-rewrite mirror backup at
+   `/tmp/studio-boss-prerewrite-backup.git` was **deleted 2026-12-17 after user
+   acceptance** — with it went the last local copy of the unredacted key, the
+   security-positive end state given the key is already dead at the provider.
+   Post-rewrite integrity: typecheck 0 errors, infra+TV suites green.
 3. **Force-push executed:** `git push origin main --force-with-lease` —
    remote main `df6731a2` → `40742cbb` (rewritten). Notably, the push succeeded
    _with push protection enabled_ — live validation that the rewritten history
@@ -307,7 +320,11 @@ origin` = `main` only.
 6. **Post-rewrite head:** `40742cbb` at execution time; the verdict-update
    commit documenting this record follows as the final push.
 
-Rollback path if anything goes wrong after push: the pre-consolidation state is
-preserved at `backup/pre-consolidation-8f32f735` (tip SHA recorded above);
-every phase is an independent commit series with measured green gates at each
-boundary, so revert granularity is per-phase, not all-or-nothing.
+Rollback reality after the 2026-12-17 cleanup: the rewrite is now irreversible
+in the literal sense — the mirror backup is deleted — which is safe because the
+rewrite changed only the key bytes, scan-verified. Revert granularity for the
+consolidation work itself is unchanged: every phase is an independent commit
+series in the rewritten history with measured green gates at each boundary, and
+the pre-consolidation content remains reachable at `de9f514f…` (verified
+ancestor of `main`; the `backup/pre-consolidation-8f32f735` label was deleted
+as misleading post-rewrite).
